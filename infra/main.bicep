@@ -27,6 +27,9 @@ param registryPassword string
 @secure()
 param registryName string
 
+@description('DNS zone name — the domain to create (e.g. example.com). Must be a domain you own.')
+param dnsZoneName string
+
 var tags = { 'azd-env-name': name }
 
 resource resourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
@@ -44,8 +47,11 @@ module resources 'resources.bicep' = {
     triplyKeyR: triplyKeyR
     registryPassword: registryPassword
     registryName: registryName
+    dnsZoneName: dnsZoneName
   }
 }
 
 output webUrl string = resources.outputs.webUrl
+output appGwIp string = resources.outputs.appGwIp
 output appGwFqdn string = resources.outputs.appGwFqdn
+output nameServers array = resources.outputs.nameServers

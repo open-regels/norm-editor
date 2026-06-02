@@ -11,6 +11,9 @@ param registryPassword string
 
 param registryName string
 
+@description('DNS zone name — the domain to create (e.g. example.com). Must be a domain you own.')
+param dnsZoneName string
+
 @description('Vault name')
 param vaultName string = '${registryName}v'
 
@@ -465,5 +468,35 @@ resource appGw 'Microsoft.Network/applicationGateways@2023-05-01' = {
   dependsOn: [web]
 }
 
-output webUrl string = 'http://${appGwPip.properties.ipAddress}'
+// ── DNS Zone ──────────────────────────────────────────────────────────────────
+// Creates a public DNS zone for the domain. After deployment, delegate the zone
+// by pointing your registrar's nameservers to the four NS records printed below.
+resource dnsZone 'Microsoft.Network/dnsZones@2018-05-01' = {
+  name: dnsZoneName
+  location: 'global'
+}
+
+// Apex A record → Application Gateway public IP
+resource apexRecord 'Microsoft.Network/dnsZones/A@2018-05-01' = {
+  parent: dnsZone
+  name: '@'
+  properties: {
+    TTL: 300
+    ARecords: [{ ipv4Address: appGwPip.properties.ipAddress }]
+  }
+}
+
+// www CNAME → apex domain
+resource wwwRecord 'Microsoft.Network/dnsZones/CNAME@2018-05-01' = {
+  parent: dnsZone
+  name: 'www'
+  properties: {
+    TTL: 300
+    CNAMERecord: { cname: dnsZoneName }
+  }
+}
+
+output webUrl string = 'http://${dnsZoneName}'
+output appGwIp string = appGwPip.properties.ipAddress
 output appGwFqdn string = appGwPip.properties.ipAddress
+output nameServers array = dnsZone.properties.nameServers

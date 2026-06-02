@@ -140,6 +140,7 @@ Running `./deploy.sh` creates or updates the following:
 | Key Vault | Stores registry credentials |
 | Log Analytics Workspace | Centralised logs for all Container Apps |
 | Managed Identity | Used by Container Apps to pull images from ACR |
+| Azure DNS Zone | Public DNS zone for your domain; A record points to the App Gateway IP |
 
 ### Prerequisites
 
@@ -162,6 +163,7 @@ Non-secret deployment parameters live in `infra/main.parameters.json`:
 | `location` | Azure region (default: `westeurope`) |
 | `name` | Application name — used as a prefix for all resources |
 | `resourceGroupName` | Resource group suffix: full name = `{name}-{suffix}` |
+| `dnsZoneName` | Domain name for the Azure DNS zone (e.g. `example.com`) |
 
 The `deploy.sh` script also reads the following optional environment variables:
 
@@ -171,6 +173,7 @@ The `deploy.sh` script also reads the following optional environment variables:
 | `APP_NAME` | Value of `name` parameter | Overrides the application name |
 | `RESOURCE_GROUP` | `{APP_NAME}-{suffix}` | Overrides the full resource group name |
 | `LOCATION` | `westeurope` | Overrides the Azure region |
+| `DNS_ZONE_NAME` | Value of `dnsZoneName` parameter | Overrides the DNS zone domain name |
 | `TEMPLATE_FILE` | `infra/main.bicep` | Path to the Bicep template |
 | `PARAMETERS_FILE` | `infra/main.parameters.json` | Path to the parameters file |
 
@@ -184,7 +187,22 @@ export REGISTRY_NAME=...
 ./deploy.sh
 ```
 
-The script prints the Application Gateway's public IP when complete. The app is accessible at `http://<public-ip>`.
+The script prints the Application Gateway's public IP, the web URL, and the DNS nameservers when complete.
+
+### DNS delegation
+
+After the first deploy, Azure creates a DNS zone for your domain but you must tell your domain registrar to use Azure's nameservers. The deploy script prints four NS values like:
+
+```
+ns1-xx.azure-dns.com.
+ns2-xx.azure-dns.net.
+ns3-xx.azure-dns.org.
+ns4-xx.azure-dns.info.
+```
+
+Log in to your domain registrar and replace the existing NS records with these four values. DNS propagation typically takes a few minutes but can take up to 48 hours.
+
+Once propagated, the application is accessible at `http://<your-domain>`.
 
 ### Deploy a specific version
 

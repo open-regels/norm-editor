@@ -10,6 +10,9 @@
     },
     "name": {
       "value": "regels-production"
+    },
+    "dnsZoneName": {
+      "value": "example.com"
     }
   }
 }

@@ -10,6 +10,7 @@ TEMPLATE_FILE="${TEMPLATE_FILE:-infra/main.bicep}"
 PARAMETERS_FILE="${PARAMETERS_FILE:-infra/main.parameters.json}"
 WEB_APP_NAME="${WEB_APP_NAME:-web}"
 IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD)}"
+DNS_ZONE_NAME="${DNS_ZONE_NAME:-}"
 
 # ── Required secrets (no defaults) ───────────────────────────────────────────
 if [[ -z "${TRIPLY_KEY_R:-}" ]]; then
@@ -30,7 +31,12 @@ fi
 # ── Deploy ────────────────────────────────────────────────────────────────────
 echo "Deploying '$APP_NAME' to '$RESOURCE_GROUP' in '$LOCATION' (image tag: $IMAGE_TAG)..."
 
-az deployment sub create \
+EXTRA_PARAMS=""
+if [[ -n "$DNS_ZONE_NAME" ]]; then
+  EXTRA_PARAMS="dnsZoneName=$DNS_ZONE_NAME"
+fi
+
+DEPLOY_OUTPUT=$(az deployment sub create \
   --location "$LOCATION" \
   --template-file "$TEMPLATE_FILE" \
   --parameters "$PARAMETERS_FILE" \
@@ -38,11 +44,18 @@ az deployment sub create \
     imageTag="$IMAGE_TAG" \
     triplyKeyR="$TRIPLY_KEY_R" \
     registryPassword="$REGISTRY_PASSWORD" \
-    registryName="$REGISTRY_NAME"
+    registryName="$REGISTRY_NAME" \
+    ${EXTRA_PARAMS:+"$EXTRA_PARAMS"} \
+  --query "properties.outputs" -o json)
 
 echo ""
 echo "Application Gateway public IP:"
-az network public-ip show \
-  --name regelc-appgw-pip \
-  --resource-group "$RESOURCE_GROUP" \
-  --query "ipAddress" -o tsv
+echo "$DEPLOY_OUTPUT" | jq -r '.appGwIp.value'
+
+echo ""
+echo "Web URL:"
+echo "$DEPLOY_OUTPUT" | jq -r '.webUrl.value'
+
+echo ""
+echo "DNS nameservers (point your registrar's NS records to these):"
+echo "$DEPLOY_OUTPUT" | jq -r '.nameServers.value[]'
