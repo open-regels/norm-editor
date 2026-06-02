@@ -1,0 +1,49 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:4c470a44-2276-4ac0-9ff6-bf9482ec38c2 a Flint:Act ;
+    Flint:hasPrecondition Editor:1922bb60-3573-4880-b07c-117e7c4547cc20231217133653671201 ;
+    DC1:description ". . . ."^^xsd:string ;
+    DC:alternative ". . . ."^^xsd:string .
+
+Editor:559a5ce7-fd7c-4e08-b48f-922b9c8fec8620231217133653671201 a Flint:NegatedFact ;
+    Flint:hasOperand Editor:1922bb60-3573-4880-b07c-117e7c4547cc20231217133653671201 .
+
+Editor:5d36827e-5349-4cec-8f79-26a2deea8ca6 a Flint:Fact ;
+    rdfs:label "on the protection of natural persons with regard to"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 51]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[445, 228]"^^xsd:string ;
+    DC1:description "on the protection of natu..."^^xsd:string ;
+    DC:alternative "on the protection of natural persons with regard to"^^xsd:string .
+
+Editor:89866c08-f0ea-4174-8dc2-c33569f05ed420231217133653671201 a Flint:NegatedFact ;
+    Flint:hasOperand Editor:09971230-98fc-4d96-af0b-a7e6603f3ce5 .
+
+Editor:dd783064-de1d-448b-85c4-2bbaf422152a20231217133653671201 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:09971230-98fc-4d96-af0b-a7e6603f3ce5,
+        Editor:5d36827e-5349-4cec-8f79-26a2deea8ca6,
+        Editor:89866c08-f0ea-4174-8dc2-c33569f05ed420231217133653671201 .
+
+Editor:f74b263c-36fa-49ea-b08a-176e84681740 a Flint:Fact ;
+    rdfs:label """and in particular Article 16 thereof,
+Having regard to the proposal from the """^^xsd:string ;
+    Editor:hasCharacterRange "[39, 70]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[386, 233]"^^xsd:string ;
+    DC1:description "and in particular Article..."^^xsd:string ;
+    DC:alternative """and in particular Article 16 thereof,
+Having regard to the proposal from the """^^xsd:string .
+
+Editor:09971230-98fc-4d96-af0b-a7e6603f3ce5 a Flint:Fact ;
+    rdfs:label " of the draft legislative act to the"^^xsd:string ;
+    Editor:hasCharacterRange "[18, 54]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[250, 403]"^^xsd:string ;
+    DC1:description " of the draft legislative..."^^xsd:string ;
+    DC:alternative " of the draft legislative act to the"^^xsd:string .
+
+Editor:1922bb60-3573-4880-b07c-117e7c4547cc20231217133653671201 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:dd783064-de1d-448b-85c4-2bbaf422152a20231217133653671201,
+        Editor:f74b263c-36fa-49ea-b08a-176e84681740 .

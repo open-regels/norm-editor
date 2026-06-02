@@ -1,0 +1,54 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:40955955-d703-45bf-a8cc-15445e7d35b3 a Flint:Fact ;
+    Flint:hasOperand Editor:b6b4a7f5-c0ac-4a5b-bc11-5da1923c6af420231217153117511054 ;
+    DC1:description "yes"^^xsd:string ;
+    DC:alternative "fact negated simple"^^xsd:string .
+
+Editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b a Flint:Fact ;
+    rdfs:label "on the protection of natura"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 27]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[304, 312]"^^xsd:string ;
+    DC1:description "on the protection of natu..."^^xsd:string ;
+    DC:alternative "on the protection of natura"^^xsd:string .
+
+Editor:49fc7d1b-1e81-43cb-a191-c7cc60102ea820231217153117511054 a Flint:DisjunctiveFact ;
+    Flint:hasOperand Editor:4f4b7832-de6f-4a37-a948-17b6e14f17ac20231217153117511054,
+        Editor:a90956da-45ea-46f4-8933-00028e51c86420231217153117512042 .
+
+Editor:4f4b7832-de6f-4a37-a948-17b6e14f17ac20231217153117511054 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b,
+        Editor:7da81de4-f854-420c-8e0b-1f5379bc5411 .
+
+Editor:7da81de4-f854-420c-8e0b-1f5379bc5411 a Flint:Fact ;
+    rdfs:label " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string ;
+    Editor:hasCharacterRange "[36, 155]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[360, 265]"^^xsd:string ;
+    DC1:description " with regard to the proce..."^^xsd:string ;
+    DC:alternative " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string .
+
+Editor:a90956da-45ea-46f4-8933-00028e51c86420231217153117512042 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453,
+        Editor:d9ec72d1-194d-41bc-b9ec-8a76426193c9 .
+
+Editor:b6b4a7f5-c0ac-4a5b-bc11-5da1923c6af420231217153117511054 a Flint:NegatedFact ;
+    Flint:hasOperand Editor:49fc7d1b-1e81-43cb-a191-c7cc60102ea820231217153117511054 .
+
+Editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453 a Flint:Fact ;
+    rdfs:label "General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[157, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[369, 499]"^^xsd:string ;
+    DC1:description "General Data Protection R..."^^xsd:string ;
+    DC:alternative "General Data Protection Regulation)"^^xsd:string .
+
+Editor:d9ec72d1-194d-41bc-b9ec-8a76426193c9 a Flint:Fact ;
+    rdfs:label "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 62]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[343, 382]"^^xsd:string ;
+    DC1:description "THE EUROPEAN PARLIAMENT A..."^^xsd:string ;
+    DC:alternative "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string .

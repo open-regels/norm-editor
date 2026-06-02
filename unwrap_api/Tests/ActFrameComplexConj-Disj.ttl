@@ -1,0 +1,111 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:085cb90c-a5f4-4bb0-9828-92c0675b7461 a Flint:Fact ;
+    rdfs:label "personal data"^^xsd:string ;
+    Editor:hasCharacterRange "[70, 83]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1114, 52]"^^xsd:string ;
+    DC1:description "personal data"^^xsd:string ;
+    DC:alternative "personal data"^^xsd:string .
+
+Editor:3a39ee0a-98c0-4a89-a546-6b485265080a a Flint:Act ;
+    rdfs:label "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[445, 516]"^^xsd:string ;
+    Flint:hasAction Editor:0bf06966-ae28-4b50-bda7-ec269adb3df3 ;
+    Flint:hasActor Editor:0fdd21f6-9ef0-47a0-a0f2-079459514798 ;
+    Flint:hasObject Editor:53089860-38ee-429f-8116-b87a6240c38b ;
+    Flint:hasPrecondition Editor:0638278e-98c8-4e29-a683-dd40221bdfa320231208140351274990 ;
+    Flint:hasRecipient Editor:aeebb15d-d301-45a4-981e-992e8c32762d ;
+    DC1:description "Act 12 "^^xsd:string ;
+    DC:alternative "Test Act "^^xsd:string .
+
+Editor:86176ccb-5d05-40e4-a263-2c62b5b32600 a Flint:Fact ;
+    rdfs:label "Directive 95/46/EC (G"^^xsd:string ;
+    Editor:hasCharacterRange "[137, 158]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1195, 171]"^^xsd:string ;
+    DC1:description "Directive 95/46/EC (G"^^xsd:string ;
+    DC:alternative "Directive 95/46/EC (G"^^xsd:string .
+
+Editor:fe2fb6cc-b6b7-452c-8859-dd6f02317dab a Flint:Fact ;
+    rdfs:label "Data"^^xsd:string ;
+    Editor:hasCharacterRange "[165, 169]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1269, 80]"^^xsd:string ;
+    DC1:description "Data"^^xsd:string ;
+    DC:alternative "Data"^^xsd:string .
+
+Editor:0638278e-98c8-4e29-a683-dd40221bdfa320231208140351274990 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:3dca7caf-f054-40c3-9572-fdb372bfe6e020231208140351274990,
+        Editor:c3e8af0b-af27-49ee-94ac-fe50e99ae6a220231208140351274990 .
+
+Editor:0bf06966-ae28-4b50-bda7-ec269adb3df3 a Flint:Action,
+        Flint:Fact ;
+    rdfs:label "on the protection"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 17]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1066, 364]"^^xsd:string ;
+    DC1:description "on the protection"^^xsd:string ;
+    DC:alternative "on the protection"^^xsd:string .
+
+Editor:0fdd21f6-9ef0-47a0-a0f2-079459514798 a Flint:Agent,
+        Flint:Fact ;
+    rdfs:label "natural persons"^^xsd:string ;
+    Editor:hasCharacterRange "[21, 36]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1187, 252]"^^xsd:string ;
+    DC1:description "natural persons"^^xsd:string ;
+    DC:alternative "natural persons"^^xsd:string .
+
+Editor:25510acf-62f9-4814-8e11-cda67cad0ef1 a Flint:Fact ;
+    rdfs:label "movement"^^xsd:string ;
+    Editor:hasCharacterRange "[100, 108]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1252, 240]"^^xsd:string ;
+    DC1:description "movement"^^xsd:string ;
+    DC:alternative "movement"^^xsd:string .
+
+Editor:3dca7caf-f054-40c3-9572-fdb372bfe6e020231208140351274990 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:25510acf-62f9-4814-8e11-cda67cad0ef1,
+        Editor:3f8aabec-c04f-446a-a562-ea6cfb490389 .
+
+Editor:3e880258-8a15-4192-b8c1-384803040690 a Flint:Fact ;
+    rdfs:label "and on the free"^^xsd:string ;
+    Editor:hasCharacterRange "[84, 99]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1155, 130]"^^xsd:string ;
+    DC1:description "and on the free"^^xsd:string ;
+    DC:alternative "and on the free"^^xsd:string .
+
+Editor:3f8aabec-c04f-446a-a562-ea6cfb490389 a Flint:Fact ;
+    rdfs:label "such data,"^^xsd:string ;
+    Editor:hasCharacterRange "[112, 122]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1400, 126]"^^xsd:string ;
+    DC1:description "such data,"^^xsd:string ;
+    DC:alternative "such data,"^^xsd:string .
+
+Editor:53089860-38ee-429f-8116-b87a6240c38b a Flint:Fact,
+        Flint:Object ;
+    rdfs:label "with regard to the processing of"^^xsd:string ;
+    Editor:hasCharacterRange "[37, 69]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1486, 124]"^^xsd:string ;
+    DC1:description "with regard to the proces..."^^xsd:string ;
+    DC:alternative "with regard to the processing of"^^xsd:string .
+
+Editor:aeebb15d-d301-45a4-981e-992e8c32762d a Flint:Agent,
+        Flint:Fact ;
+    rdfs:label "Protection"^^xsd:string ;
+    Editor:hasCharacterRange "[170, 180]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1276, 261]"^^xsd:string ;
+    DC1:description "Protection"^^xsd:string ;
+    DC:alternative "Protection"^^xsd:string .
+
+Editor:c3e8af0b-af27-49ee-94ac-fe50e99ae6a220231208140351274990 a Flint:DisjunctiveFact ;
+    Flint:hasOperand Editor:3e880258-8a15-4192-b8c1-384803040690,
+        Editor:d08ea58a-1983-4a70-aac1-8e065c690e9b .
+
+Editor:d08ea58a-1983-4a70-aac1-8e065c690e9b a Flint:Fact ;
+    rdfs:label "Regulation"^^xsd:string ;
+    Editor:hasCharacterRange "[181, 191]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1341, 264]"^^xsd:string ;
+    DC1:description "Regulation"^^xsd:string ;
+    DC:alternative "Regulation"^^xsd:string .

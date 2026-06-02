@@ -1,0 +1,21 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:1f3a9c4f-e4ad-432a-879a-877f3b183b7a a Flint:Act ;
+    rdfs:label "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[433, 511]"^^xsd:string ;
+    Flint:hasPrecondition Editor:2a3c6e79-9c9e-4aff-a608-9d327d905b68 ;
+    DC1:description "Act 13"^^xsd:string ;
+    DC:alternative "Act"^^xsd:string .
+
+Editor:2a3c6e79-9c9e-4aff-a608-9d327d905b68 a Flint:Fact ;
+    rdfs:label "on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[88, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1435, 260]"^^xsd:string ;
+    DC1:description "on the free movement of s..."^^xsd:string ;
+    DC:alternative "on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string .

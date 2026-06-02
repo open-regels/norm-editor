@@ -1,0 +1,48 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:b1a4e817-42a4-4e5d-a0df-18cae6812251 a Flint:Duty ;
+    rdfs:label "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[436, 505]"^^xsd:string ;
+    Flint:hasClaimant Editor:05d840e4-76fc-4485-ab84-20b99d4b6407 ;
+    Flint:hasHolder Editor:7dc0cc08-6956-4a9f-be59-668b3e2d5650 ;
+    DC1:description "claim13"^^xsd:string ;
+    DC:alternative "claim 13"^^xsd:string ;
+    owl:sameAs Editor:6319ed82-7b81-4d9d-8ddc-6c59f5737321 .
+
+Editor:d1253d3b-5b2e-4eaa-8a1e-e5ffe26c5a3d a Flint:Fact ;
+    rdfs:label " protection of natural persons"^^xsd:string ;
+    Editor:hasCharacterRange "[6, 36]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1103, 377]"^^xsd:string ;
+    DC1:description " protection of natural pe..."^^xsd:string ;
+    DC:alternative " protection of natural persons"^^xsd:string .
+
+Editor:05d840e4-76fc-4485-ab84-20b99d4b6407 a Flint:Agent,
+        Flint:Fact ;
+    rdfs:label "free movement"^^xsd:string ;
+    Editor:hasCharacterRange "[95, 108]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1317, 401]"^^xsd:string ;
+    DC1:description "free movement"^^xsd:string ;
+    DC:alternative "free movement"^^xsd:string .
+
+Editor:6319ed82-7b81-4d9d-8ddc-6c59f5737321 a Flint:Duty,
+        Flint:Fact ;
+    rdfs:label "regard to the processing of personal data "^^xsd:string ;
+    Editor:hasCharacterRange "[42, 84]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1151, 406]"^^xsd:string ;
+    DC1:description "regard to the processing ..."^^xsd:string ;
+    DC:alternative "regard to the processing of personal data "^^xsd:string .
+
+Editor:7dc0cc08-6956-4a9f-be59-668b3e2d5650 a Flint:Agent,
+        Flint:Fact ;
+    rdfs:label "and repealin"^^xsd:string ;
+    Editor:hasCharacterRange "[123, 135]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[1483, 401]"^^xsd:string ;
+    DC1:description "and repealin"^^xsd:string ;
+    DC:alternative "and repealin"^^xsd:string .

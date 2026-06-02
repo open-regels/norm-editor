@@ -1,0 +1,5 @@
+
+services:
+  app:
+    image: registry.gitlab.com/normativesystems/architecture/unwrap_api:v0.0.14
+    build: .

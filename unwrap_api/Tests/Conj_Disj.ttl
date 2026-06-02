@@ -1,0 +1,51 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:7bd7e3d9-42d0-4654-8d03-1a1cc1974e25 a Flint:Fact ;
+    Flint:hasOperand Editor:f6309be3-9b89-4eca-828c-f886ef96166c20231208150910800852 ;
+    DC1:description "Fact Double Negation"^^xsd:string ;
+    DC:alternative "Fact 12"^^xsd:string .
+
+Editor:915d064a-9da1-49ab-9dae-c78141a06c2520231208150910800852 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:a1037421-30c8-402e-b31d-4ce97e48d43c,
+        Editor:bd48781d-c595-458d-a26c-e1b59aef7436 .
+
+Editor:a1037421-30c8-402e-b31d-4ce97e48d43c a Flint:Fact ;
+    rdfs:label "movement of such data, and repealing Directive"^^xsd:string ;
+    Editor:hasCharacterRange "[100, 146]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[445, 493]"^^xsd:string ;
+    DC1:description "movement of such data, an..."^^xsd:string ;
+    DC:alternative "movement of such data, and repealing Directive"^^xsd:string .
+
+Editor:b56de111-e9d9-4410-bf4c-dfa9d062284b a Flint:Fact ;
+    rdfs:label "on the protection of natural persons with regard to"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 51]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[447, 450]"^^xsd:string ;
+    DC1:description "on the protection of natu..."^^xsd:string ;
+    DC:alternative "on the protection of natural persons with regard to"^^xsd:string .
+
+Editor:bd48781d-c595-458d-a26c-e1b59aef7436 a Flint:Fact ;
+    rdfs:label "95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[147, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[438, 512]"^^xsd:string ;
+    DC1:description "95/46/EC (General Data Pr..."^^xsd:string ;
+    DC:alternative "95/46/EC (General Data Protection Regulation)"^^xsd:string .
+
+Editor:e276f7d8-1712-4629-825d-d101f4811c1320231208150910800852 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:b56de111-e9d9-4410-bf4c-dfa9d062284b,
+        Editor:f6afbd60-5236-40dd-8857-4707bed9dc5a .
+
+Editor:f6309be3-9b89-4eca-828c-f886ef96166c20231208150910800852 a Flint:DisjunctiveFact ;
+    Flint:hasOperand Editor:915d064a-9da1-49ab-9dae-c78141a06c2520231208150910800852,
+        Editor:e276f7d8-1712-4629-825d-d101f4811c1320231208150910800852 .
+
+Editor:f6afbd60-5236-40dd-8857-4707bed9dc5a a Flint:Fact ;
+    rdfs:label "the processing of personal data and on the free"^^xsd:string ;
+    Editor:hasCharacterRange "[52, 99]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[441, 476]"^^xsd:string ;
+    DC1:description "the processing of persona..."^^xsd:string ;
+    DC:alternative "the processing of personal data and on the free"^^xsd:string .

@@ -1,0 +1,58 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:7bd7e3d9-42d0-4654-8d03-1a1cc1974e25 a Flint:Fact ;
+    Flint:hasOperand Editor:53be4f7c-2c3f-4135-9866-fc2875ede5de20231208151445720453 ;
+    DC1:description "Fact Double Negation"^^xsd:string ;
+    DC:alternative "Fact 12"^^xsd:string .
+
+Editor:3091ee26-610e-4a98-8f58-e151b76cfa7a20231208151445720453 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:b56de111-e9d9-4410-bf4c-dfa9d062284b,
+        Editor:d8675297-2297-4d7a-adef-7e061c98af6520231208151445720453,
+        Editor:f6afbd60-5236-40dd-8857-4707bed9dc5a .
+
+Editor:4e0e00ba-5d0f-4f25-9f6a-3607108d6fc320231208151445720453 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:a1037421-30c8-402e-b31d-4ce97e48d43c,
+        Editor:bd48781d-c595-458d-a26c-e1b59aef7436 .
+
+Editor:53be4f7c-2c3f-4135-9866-fc2875ede5de20231208151445720453 a Flint:NegatedFact ;
+    Flint:hasOperand Editor:96265f25-f96a-41ad-b27e-eb46d4b1391820231208151445720453 .
+
+Editor:96265f25-f96a-41ad-b27e-eb46d4b1391820231208151445720453 a Flint:DisjunctiveFact ;
+    Flint:hasOperand Editor:3091ee26-610e-4a98-8f58-e151b76cfa7a20231208151445720453,
+        Editor:4e0e00ba-5d0f-4f25-9f6a-3607108d6fc320231208151445720453 .
+
+Editor:a1037421-30c8-402e-b31d-4ce97e48d43c a Flint:Fact ;
+    rdfs:label "movement of such data, and repealing Directive"^^xsd:string ;
+    Editor:hasCharacterRange "[100, 146]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[445, 493]"^^xsd:string ;
+    DC1:description "movement of such data, an..."^^xsd:string ;
+    DC:alternative "movement of such data, and repealing Directive"^^xsd:string .
+
+Editor:bd48781d-c595-458d-a26c-e1b59aef7436 a Flint:Fact ;
+    rdfs:label "95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[147, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[438, 512]"^^xsd:string ;
+    DC1:description "95/46/EC (General Data Pr..."^^xsd:string ;
+    DC:alternative "95/46/EC (General Data Protection Regulation)"^^xsd:string .
+
+Editor:d8675297-2297-4d7a-adef-7e061c98af6520231208151445720453 a Flint:NegatedFact ;
+    Flint:hasOperand Editor:b56de111-e9d9-4410-bf4c-dfa9d062284b .
+
+Editor:f6afbd60-5236-40dd-8857-4707bed9dc5a a Flint:Fact ;
+    rdfs:label "the processing of personal data and on the free"^^xsd:string ;
+    Editor:hasCharacterRange "[52, 99]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[441, 476]"^^xsd:string ;
+    DC1:description "the processing of persona..."^^xsd:string ;
+    DC:alternative "the processing of personal data and on the free"^^xsd:string .
+
+Editor:b56de111-e9d9-4410-bf4c-dfa9d062284b a Flint:Fact ;
+    rdfs:label "on the protection of natural persons with regard to"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 51]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[447, 450]"^^xsd:string ;
+    DC1:description "on the protection of natu..."^^xsd:string ;
+    DC:alternative "on the protection of natural persons with regard to"^^xsd:string .

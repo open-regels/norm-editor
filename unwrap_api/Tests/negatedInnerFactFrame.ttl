@@ -1,0 +1,50 @@
+@prefix DC: <http://purl.org/dc/terms/> .
+@prefix DC1: <http://purl.org/dc/elements/1.1/> .
+@prefix Editor: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix Flint: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+Editor:40955955-d703-45bf-a8cc-15445e7d35b3 a Flint:Fact ;
+    Flint:hasOperand Editor:7a4f2c40-4140-4a1d-aba2-91a98a43b43720231208152053992059 ;
+    DC1:description "yes"^^xsd:string ;
+    DC:alternative "fact negated simple"^^xsd:string .
+
+Editor:d9ec72d1-194d-41bc-b9ec-8a76426193c9 a Flint:Fact ;
+    rdfs:label "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 62]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[343, 382]"^^xsd:string ;
+    DC1:description "THE EUROPEAN PARLIAMENT A..."^^xsd:string ;
+    DC:alternative "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string .
+
+Editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b a Flint:Fact ;
+    rdfs:label "on the protection of natura"^^xsd:string ;
+    Editor:hasCharacterRange "[0, 27]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[304, 312]"^^xsd:string ;
+    DC1:description "on the protection of natu..."^^xsd:string ;
+    DC:alternative "on the protection of natura"^^xsd:string .
+
+Editor:5a98f51b-2a29-40df-b192-4dcd67312ab120231208152053992059 a Flint:NegatedFact ;
+    Flint:hasOperand Editor:607d4063-8de2-4774-bc21-af8df9a3ac4920231208152053992059 .
+
+Editor:607d4063-8de2-4774-bc21-af8df9a3ac4920231208152053992059 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:7da81de4-f854-420c-8e0b-1f5379bc5411,
+        Editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453 .
+
+Editor:7a4f2c40-4140-4a1d-aba2-91a98a43b43720231208152053992059 a Flint:ConjunctiveFact ;
+    Flint:hasOperand Editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b,
+        Editor:5a98f51b-2a29-40df-b192-4dcd67312ab120231208152053992059 .
+
+Editor:7da81de4-f854-420c-8e0b-1f5379bc5411 a Flint:Fact ;
+    rdfs:label " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string ;
+    Editor:hasCharacterRange "[36, 155]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[360, 265]"^^xsd:string ;
+    DC1:description " with regard to the proce..."^^xsd:string ;
+    DC:alternative " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string .
+
+Editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453 a Flint:Fact ;
+    rdfs:label "General Data Protection Regulation)"^^xsd:string ;
+    Editor:hasCharacterRange "[157, 192]"^^xsd:string ;
+    Editor:hasPositionOnScreen "[369, 499]"^^xsd:string ;
+    DC1:description "General Data Protection R..."^^xsd:string ;
+    DC:alternative "General Data Protection Regulation)"^^xsd:string .
