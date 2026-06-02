@@ -1,0 +1,104 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX src: <http://ontology.tno.nl/normengineering/source#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:40955955-d703-45bf-a8cc-15445e7d35b3
+    a flint:ComplexFact ;
+    rdfs:label "yes"^^xsd:string ;
+    flint:hasFunction flint:and ;
+    flint:hasOperands (
+        editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b
+        
+        [
+            a flint:ComplexFact ;
+            flint:hasFunction flint:not ;
+            flint:hasOperands (
+                
+                [
+                    a flint:ComplexFact ;
+                    flint:hasFunction flint:and ;
+                    flint:hasOperands (
+                        editor:7da81de4-f854-420c-8e0b-1f5379bc5411
+                        editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453
+                    ) ;
+                ]
+            ) ;
+        ]
+    ) ;
+    rdfs:comment "fact negated simple"^^xsd:string ;
+.
+
+editor:d9ec72d1-194d-41bc-b9ec-8a76426193c9
+    a flint:Fact ;
+    rdfs:label "THE EUROPEAN PARLIAMENT A..."^^xsd:string ;
+    editor:hasPositionOnScreen "[343, 382]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "62"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string ;
+        ] ;
+    rdfs:comment "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string ;
+.
+
+editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b
+    a flint:Fact ;
+    rdfs:label "on the protection of natu..."^^xsd:string ;
+    editor:hasPositionOnScreen "[304, 312]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "27"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "on the protection of natura"^^xsd:string ;
+        ] ;
+    rdfs:comment "on the protection of natura"^^xsd:string ;
+.
+
+editor:7da81de4-f854-420c-8e0b-1f5379bc5411
+    a flint:Fact ;
+    rdfs:label " with regard to the proce..."^^xsd:string ;
+    editor:hasPositionOnScreen "[360, 265]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "155"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "36"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string ;
+        ] ;
+    rdfs:comment " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string ;
+.
+
+editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453
+    a flint:Fact ;
+    rdfs:label "General Data Protection R..."^^xsd:string ;
+    editor:hasPositionOnScreen "[369, 499]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "192"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "157"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "General Data Protection Regulation)"^^xsd:string ;
+        ] ;
+    rdfs:comment "General Data Protection Regulation)"^^xsd:string ;
+.

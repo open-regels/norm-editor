@@ -1,0 +1,67 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX src: <http://ontology.tno.nl/normengineering/source#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:a684e22f-4cf8-485f-a6eb-94633be53c08
+    a flint:Act ;
+    rdfs:label "DO IT"^^xsd:string ;
+    editor:hasPositionOnScreen "[284, 228]"^^xsd:string ;
+    flint:hasAction editor:a2ffe691-cc95-4db8-8306-00270db3e3f0 ;
+    flint:hasActor editor:cfe8ce56-21ce-4efc-9eb0-4d8fbbfb210e ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "57"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "37"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "um(s); laatste beken"^^xsd:string ;
+        ] ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:a2ffe691-cc95-4db8-8306-00270db3e3f0
+    a
+        flint:Action ,
+        flint:Fact ;
+    rdfs:label "Ik ben een label"^^xsd:string ;
+    editor:hasPositionOnScreen "[295, 412]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "24"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent """
+Wet van 9 oktober 2003, """^^xsd:string ;
+        ] ;
+    rdfs:comment """
+Wet van 9 oktober 2003, """^^xsd:string ;
+.
+
+editor:cfe8ce56-21ce-4efc-9eb0-4d8fbbfb210e
+    a
+        flint:Agent ,
+        flint:Fact ;
+    rdfs:label "bijstand"^^xsd:string ;
+    editor:hasPositionOnScreen "[277, 486]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "129"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "120"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "bijstand "^^xsd:string ;
+        ] ;
+    rdfs:comment "bijstand "^^xsd:string ;
+.

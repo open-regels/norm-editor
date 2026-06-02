@@ -1,0 +1,36 @@
+[
+    {
+        "id": "75ca3031-cc17-4826-a7a6-9cf48d49cbc8",
+        "label": "Parent",
+        "fact": "Parent",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [
+                    {
+                        "frame": "09026e31-a9f2-4ea0-832a-0b929c5cd972",
+                        "isNegated": false,
+                        "children": [],
+                        "operatorToJoinChildren": "and"
+                    },
+                    {
+                        "frame": "ff6c75be-b283-43fe-9d06-f6b96b0c7823",
+                        "isNegated": false,
+                        "children": [],
+                        "operatorToJoinChildren": null
+                    },
+                    {
+                        "frame": "efcea624-d89c-43ed-8c5c-2073154e469d",
+                        "isNegated": true,
+                        "children": [],
+                        "operatorToJoinChildren": null
+                    }
+                ],
+            "operatorToJoinChildren": "and"
+        }
+    }
+]

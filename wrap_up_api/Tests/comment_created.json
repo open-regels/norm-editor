@@ -1,0 +1,26 @@
+{
+    "frames": [
+        {
+            "id": "cd30da00-159c-486b-b8a2-9d2a0bc9ba27",
+            "label": "Fact",
+            "fact": "Fact 1",
+            "typeId": "fact",
+            "subTypeId": null,
+            "comments": [
+                {
+                    "content": "This is a comment message.",
+                    "author": "Guest",
+                    "createdAt": "2024-10-22T11:56:21.803Z",
+                    "lastEditedAt": null
+                }
+            ],
+            "isComplex": true,
+            "subdivision": {
+                "isNegated": false,
+                "children": [],
+                "operatorToJoinChildren": null
+            },
+            "annotations": []
+        }
+    ]
+}

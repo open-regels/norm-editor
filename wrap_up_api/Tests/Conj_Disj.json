@@ -1,0 +1,178 @@
+[
+    {
+        "id": "b56de111-e9d9-4410-bf4c-dfa9d062284b",
+        "label": "on the protection of natu...",
+        "fact": "on the protection of natural persons with regard to",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            51
+                        ],
+                        "text": "on the protection of natural persons with regard to"
+                    }
+                ],
+                "positionOnScreen": [
+                    447,
+                    450
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "f6afbd60-5236-40dd-8857-4707bed9dc5a",
+        "label": "the processing of persona...",
+        "fact": "the processing of personal data and on the free",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            52,
+                            99
+                        ],
+                        "text": "the processing of personal data and on the free"
+                    }
+                ],
+                "positionOnScreen": [
+                    441,
+                    476
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "a1037421-30c8-402e-b31d-4ce97e48d43c",
+        "label": "movement of such data, an...",
+        "fact": "movement of such data, and repealing Directive",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            100,
+                            146
+                        ],
+                        "text": "movement of such data, and repealing Directive"
+                    }
+                ],
+                "positionOnScreen": [
+                    445,
+                    493
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "bd48781d-c595-458d-a26c-e1b59aef7436",
+        "label": "95/46/EC (General Data Pr...",
+        "fact": "95/46/EC (General Data Protection Regulation)",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            147,
+                            192
+                        ],
+                        "text": "95/46/EC (General Data Protection Regulation)"
+                    }
+                ],
+                "positionOnScreen": [
+                    438,
+                    512
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "7bd7e3d9-42d0-4654-8d03-1a1cc1974e25",
+        "label": "Fact Double Negation",
+        "fact": "Fact 12",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [
+                {
+                    "isNegated": false,
+                    "children": [
+                        {
+                            "frame": "b56de111-e9d9-4410-bf4c-dfa9d062284b",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        },
+                        {
+                            "frame": "f6afbd60-5236-40dd-8857-4707bed9dc5a",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        }
+                    ],
+                    "operatorToJoinChildren": "and"
+                },
+                {
+                    "isNegated": false,
+                    "children": [
+                        {
+                            "frame": "a1037421-30c8-402e-b31d-4ce97e48d43c",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        },
+                        {
+                            "frame": "bd48781d-c595-458d-a26c-e1b59aef7436",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        }
+                    ],
+                    "operatorToJoinChildren": "and"
+                }
+            ],
+            "operatorToJoinChildren": "or"
+        }
+    }
+]

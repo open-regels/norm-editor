@@ -1,0 +1,6 @@
+pytz
+requests
+flask
+rdflib
+flask-cors
+PyLD

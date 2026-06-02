@@ -1,0 +1,65 @@
+[
+    {
+        "id": "1f3a9c4f-e4ad-432a-879a-877f3b183b7a",
+        "typeId": "act",
+        "label": "Act 13",
+        "act": "Act",
+        "precondition": {
+            "frame": "2a3c6e79-9c9e-4aff-a608-9d327d905b68",
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        },
+        "creates": [],
+        "terminates": [],
+        "comments": [],
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            192
+                        ],
+                        "text": "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"
+                    }
+                ],
+                "positionOnScreen": [
+                    433,
+                    511
+                ]
+            }
+        ]
+    },
+    {
+        "id": "2a3c6e79-9c9e-4aff-a608-9d327d905b68",
+        "label": "on the free movement of s...",
+        "fact": "on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            88,
+                            192
+                        ],
+                        "text": "on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"
+                    }
+                ],
+                "positionOnScreen": [
+                    1435,
+                    260
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    }
+]

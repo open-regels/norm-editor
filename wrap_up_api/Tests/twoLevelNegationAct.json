@@ -1,0 +1,49 @@
+[
+    {
+        "id": "3976722c-46f4-45de-9fa5-5dbb1dd31c40",
+        "label": "Parent",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": null,
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "frame": "26449893-d3a5-4a64-9310-0a3c6c2b0801",
+            "isNegated": true,
+            "children": [],
+            "operatorToJoinChildren": null
+        },
+        "annotations": []
+    },
+    {
+        "id": "26449893-d3a5-4a64-9310-0a3c6c2b0801",
+        "label": "Child",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": null,
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        },
+        "annotations": []
+    },
+    {
+        "id": "f2ff6671-4f60-45f0-9dd3-543172306bf5",
+        "typeId": "act",
+        "label": "Act",
+        "act": "",
+        "precondition": {
+            "frame": "3976722c-46f4-45de-9fa5-5dbb1dd31c40",
+            "isNegated": true,
+            "children": [],
+            "operatorToJoinChildren": null
+        },
+        "creates": [],
+        "terminates": [],
+        "comments": [],
+        "annotations": []
+    }
+]

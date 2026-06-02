@@ -1,0 +1,160 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:0f0b4e22-b0d8-4130-b404-f0b8c188a103
+    a flint:ComplexFact ;
+    rdfs:label "GreaterEqualThan"^^xsd:string ;
+    flint:hasFunction flint:greaterThanOrEqualTo ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:4a5219da-071c-4f28-b8e3-1e17a1999620
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:3ec36b94-711d-4fa0-a5f5-1bad2eee14b2
+    a flint:ComplexFact ;
+    rdfs:label "LesserThan"^^xsd:string ;
+    flint:hasFunction flint:lessThan ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:4a5219da-071c-4f28-b8e3-1e17a1999620
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:3ff6b727-97be-4a89-a865-ee311d1798fb
+    a flint:ComplexFact ;
+    rdfs:label "Equals"^^xsd:string ;
+    flint:hasFunction flint:equals ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:4a5219da-071c-4f28-b8e3-1e17a1999620
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:41fbce8e-1ec2-4872-8123-ad2bdd63fd61
+    a flint:ComplexFact ;
+    rdfs:label "LesserEqualThan"^^xsd:string ;
+    flint:hasFunction flint:lessThanOrEqualTo ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:4a5219da-071c-4f28-b8e3-1e17a1999620
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:535a4fe5-e071-450b-b98b-6d76aa821cfc
+    a flint:ComplexFact ;
+    rdfs:label "PLUS"^^xsd:string ;
+    flint:hasFunction flint:plus ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:3d269ac5-ce1d-42bf-96cd-ced793a0e2e6
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:6feca164-350e-4dae-9eab-8ccb93e44805
+    a flint:ComplexFact ;
+    rdfs:label "ASSIGN"^^xsd:string ;
+    flint:hasFunction flint:assign ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:8a39c06d-5188-4d0b-9adb-a3b79a1c4052
+    a flint:ComplexFact ;
+    rdfs:label "AND"^^xsd:string ;
+    flint:hasFunction flint:and ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:3d269ac5-ce1d-42bf-96cd-ced793a0e2e6
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:9988fe38-26a2-47a0-9795-88e678ba3c43
+    a flint:ComplexFact ;
+    rdfs:label "MINUS"^^xsd:string ;
+    flint:hasFunction flint:minus ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:3d269ac5-ce1d-42bf-96cd-ced793a0e2e6
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:aac3f9bb-7f36-4efa-a266-c4770748a85c
+    a flint:ComplexFact ;
+    rdfs:label "IFTHENELSE"^^xsd:string ;
+    flint:hasFunction flint:if ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:4a5219da-071c-4f28-b8e3-1e17a1999620
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:b132b6f1-8f39-40a6-ae50-6a251626a86e
+    a flint:ComplexFact ;
+    rdfs:label "GreaterThan"^^xsd:string ;
+    flint:hasFunction flint:greaterThan ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:4a5219da-071c-4f28-b8e3-1e17a1999620
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:fc466cfa-006f-4ee3-a4b6-4293cdc27967
+    a flint:ComplexFact ;
+    rdfs:label "OR"^^xsd:string ;
+    flint:hasFunction flint:or ;
+    flint:hasOperands (
+        editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+        editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+        editor:3d269ac5-ce1d-42bf-96cd-ced793a0e2e6
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:3d269ac5-ce1d-42bf-96cd-ced793a0e2e6
+    a flint:Fact ;
+    rdfs:label "Operand 3"^^xsd:string ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:4a5219da-071c-4f28-b8e3-1e17a1999620
+    a flint:Fact ;
+    rdfs:label "Operand 4"^^xsd:string ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:7697f3da-f451-4d28-a843-7a2b6fccec95
+    a flint:Fact ;
+    rdfs:label "Operand 2"^^xsd:string ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:d68a55b8-0bea-42ca-b229-2d0344c63b12
+    a flint:Fact ;
+    rdfs:label "Operand 1"^^xsd:string ;
+    rdfs:comment ""^^xsd:string ;
+.

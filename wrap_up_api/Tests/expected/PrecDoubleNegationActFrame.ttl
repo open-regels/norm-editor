@@ -1,0 +1,99 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX src: <http://ontology.tno.nl/normengineering/source#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:4c470a44-2276-4ac0-9ff6-bf9482ec38c2
+    a flint:Act ;
+    rdfs:label ". . . ."^^xsd:string ;
+    flint:hasPrecondition
+        [
+            a flint:ComplexFact ;
+            flint:hasFunction flint:not ;
+            flint:hasOperands (
+                
+                [
+                    a flint:ComplexFact ;
+                    flint:hasFunction flint:and ;
+                    flint:hasOperands (
+                        
+                        [
+                            a flint:ComplexFact ;
+                            flint:hasFunction flint:and ;
+                            flint:hasOperands (
+                                editor:5d36827e-5349-4cec-8f79-26a2deea8ca6
+                                
+                                [
+                                    a flint:ComplexFact ;
+                                    flint:hasFunction flint:not ;
+                                    flint:hasOperands (
+                                        editor:09971230-98fc-4d96-af0b-a7e6603f3ce5
+                                    ) ;
+                                ]
+                            ) ;
+                        ]
+                        editor:f74b263c-36fa-49ea-b08a-176e84681740
+                    ) ;
+                ]
+            ) ;
+        ] ;
+    rdfs:comment ". . . ."^^xsd:string ;
+.
+
+editor:09971230-98fc-4d96-af0b-a7e6603f3ce5
+    a flint:Fact ;
+    rdfs:label " of the draft legislative..."^^xsd:string ;
+    editor:hasPositionOnScreen "[250, 403]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "54"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "18"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent " of the draft legislative act to the"^^xsd:string ;
+        ] ;
+    rdfs:comment " of the draft legislative act to the"^^xsd:string ;
+.
+
+editor:5d36827e-5349-4cec-8f79-26a2deea8ca6
+    a flint:Fact ;
+    rdfs:label "on the protection of natu..."^^xsd:string ;
+    editor:hasPositionOnScreen "[445, 228]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "51"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "on the protection of natural persons with regard to"^^xsd:string ;
+        ] ;
+    rdfs:comment "on the protection of natural persons with regard to"^^xsd:string ;
+.
+
+editor:f74b263c-36fa-49ea-b08a-176e84681740
+    a flint:Fact ;
+    rdfs:label "and in particular Article..."^^xsd:string ;
+    editor:hasPositionOnScreen "[386, 233]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "70"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "39"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent """and in particular Article 16 thereof,
+Having regard to the proposal from the """^^xsd:string ;
+        ] ;
+    rdfs:comment """and in particular Article 16 thereof,
+Having regard to the proposal from the """^^xsd:string ;
+.

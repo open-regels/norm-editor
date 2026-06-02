@@ -1,0 +1,42 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX src: <http://ontology.tno.nl/normengineering/source#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:1f3a9c4f-e4ad-432a-879a-877f3b183b7a
+    a flint:Act ;
+    rdfs:label "Act 13"^^xsd:string ;
+    editor:hasPositionOnScreen "[433, 511]"^^xsd:string ;
+    flint:hasPrecondition editor:2a3c6e79-9c9e-4aff-a608-9d327d905b68 ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "192"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+        ] ;
+    rdfs:comment "Act"^^xsd:string ;
+.
+
+editor:2a3c6e79-9c9e-4aff-a608-9d327d905b68
+    a flint:Fact ;
+    rdfs:label "on the free movement of s..."^^xsd:string ;
+    editor:hasPositionOnScreen "[1435, 260]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "192"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "88"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+        ] ;
+    rdfs:comment "on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+.

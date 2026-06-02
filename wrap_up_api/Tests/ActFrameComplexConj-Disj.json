@@ -1,0 +1,415 @@
+[
+    {
+        "id": "3a39ee0a-98c0-4a89-a546-6b485265080a",
+        "typeId": "act",
+        "label": "Act 12 ",
+        "act": "Test Act ",
+        "actionId": "0bf06966-ae28-4b50-bda7-ec269adb3df3",
+        "actorId": "0fdd21f6-9ef0-47a0-a0f2-079459514798",
+        "objectId": "53089860-38ee-429f-8116-b87a6240c38b",
+        "precondition": {
+            "isNegated": false,
+            "children": [
+                {
+                    "isNegated": false,
+                    "children": [
+                        {
+                            "frame": "d08ea58a-1983-4a70-aac1-8e065c690e9b",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        },
+                        {
+                            "frame": "3e880258-8a15-4192-b8c1-384803040690",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        }
+                    ],
+                    "operatorToJoinChildren": "or"
+                },
+                {
+                    "isNegated": false,
+                    "children": [
+                        {
+                            "frame": "25510acf-62f9-4814-8e11-cda67cad0ef1",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        },
+                        {
+                            "frame": "3f8aabec-c04f-446a-a562-ea6cfb490389",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        }
+                    ],
+                    "operatorToJoinChildren": "and"
+                }
+            ],
+            "operatorToJoinChildren": "and"
+        },
+        "recipientId": "aeebb15d-d301-45a4-981e-992e8c32762d",
+        "creates": [],
+        "terminates": [],
+        "comments": [],
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            192
+                        ],
+                        "text": "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"
+                    }
+                ],
+                "positionOnScreen": [
+                    445,
+                    516
+                ]
+            }
+        ]
+    },
+    {
+        "id": "0bf06966-ae28-4b50-bda7-ec269adb3df3",
+        "label": "on the protection",
+        "fact": "on the protection",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            17
+                        ],
+                        "text": "on the protection"
+                    }
+                ],
+                "positionOnScreen": [
+                    1066,
+                    364
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "0fdd21f6-9ef0-47a0-a0f2-079459514798",
+        "label": "natural persons",
+        "fact": "natural persons",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            21,
+                            36
+                        ],
+                        "text": "natural persons"
+                    }
+                ],
+                "positionOnScreen": [
+                    1187,
+                    252
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "53089860-38ee-429f-8116-b87a6240c38b",
+        "label": "with regard to the proces...",
+        "fact": "with regard to the processing of",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            37,
+                            69
+                        ],
+                        "text": "with regard to the processing of"
+                    }
+                ],
+                "positionOnScreen": [
+                    1486,
+                    124
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "86176ccb-5d05-40e4-a263-2c62b5b32600",
+        "label": "Directive 95/46/EC (G",
+        "fact": "Directive 95/46/EC (G",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            137,
+                            158
+                        ],
+                        "text": "Directive 95/46/EC (G"
+                    }
+                ],
+                "positionOnScreen": [
+                    1195,
+                    171
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "085cb90c-a5f4-4bb0-9828-92c0675b7461",
+        "label": "personal data",
+        "fact": "personal data",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            70,
+                            83
+                        ],
+                        "text": "personal data"
+                    }
+                ],
+                "positionOnScreen": [
+                    1114,
+                    52
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "fe2fb6cc-b6b7-452c-8859-dd6f02317dab",
+        "label": "Data",
+        "fact": "Data",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            165,
+                            169
+                        ],
+                        "text": "Data"
+                    }
+                ],
+                "positionOnScreen": [
+                    1269,
+                    80
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "d08ea58a-1983-4a70-aac1-8e065c690e9b",
+        "label": "Regulation",
+        "fact": "Regulation",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            181,
+                            191
+                        ],
+                        "text": "Regulation"
+                    }
+                ],
+                "positionOnScreen": [
+                    1341,
+                    264
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "25510acf-62f9-4814-8e11-cda67cad0ef1",
+        "label": "movement",
+        "fact": "movement",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            100,
+                            108
+                        ],
+                        "text": "movement"
+                    }
+                ],
+                "positionOnScreen": [
+                    1252,
+                    240
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "3e880258-8a15-4192-b8c1-384803040690",
+        "label": "and on the free",
+        "fact": "and on the free",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            84,
+                            99
+                        ],
+                        "text": "and on the free"
+                    }
+                ],
+                "positionOnScreen": [
+                    1155,
+                    130
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "aeebb15d-d301-45a4-981e-992e8c32762d",
+        "label": "Protection",
+        "fact": "Protection",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            170,
+                            180
+                        ],
+                        "text": "Protection"
+                    }
+                ],
+                "positionOnScreen": [
+                    1276,
+                    261
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "3f8aabec-c04f-446a-a562-ea6cfb490389",
+        "label": "such data,",
+        "fact": "such data,",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            112,
+                            122
+                        ],
+                        "text": "such data,"
+                    }
+                ],
+                "positionOnScreen": [
+                    1400,
+                    126
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    }
+]

@@ -1,0 +1,38 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:b0fdd70b-1723-41f4-84bc-7ae1d71c33f5
+    a flint:ComplexFact ;
+    rdfs:label "Parent"^^xsd:string ;
+    flint:hasOperands (
+        
+        [
+            a flint:ComplexFact ;
+            flint:hasOperands (
+                
+                [
+                    a flint:ComplexFact ;
+                    flint:hasOperands (
+                        
+                        [
+                            a flint:ComplexFact ;
+                            flint:hasOperands (
+                                editor:05cb5b69-92ae-40ec-a8c3-e4d674031d07
+                            ) ;
+                        ]
+                    ) ;
+                ]
+            ) ;
+        ]
+    ) ;
+    rdfs:comment ""^^xsd:string ;
+.
+
+editor:05cb5b69-92ae-40ec-a8c3-e4d674031d07
+    a flint:Fact ;
+    rdfs:label "Child"^^xsd:string ;
+    rdfs:comment ""^^xsd:string ;
+.

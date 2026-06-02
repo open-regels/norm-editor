@@ -1,0 +1,166 @@
+[
+    {
+        "id": "40955955-d703-45bf-a8cc-15445e7d35b3",
+        "label": "yes",
+        "fact": "fact negated simple",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [
+                {
+                    "frame": "1e237d91-6306-4425-9ee2-b6cdf5cc472b",
+                    "isNegated": false,
+                    "children": [],
+                    "operatorToJoinChildren": null
+                },
+                {
+                    "isNegated": true,
+                    "children": [
+                        {
+                            "frame": "7da81de4-f854-420c-8e0b-1f5379bc5411",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        },
+                        {
+                            "frame": "b6ba8a9e-a72f-4fef-95f4-772cd4c50453",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        }
+                    ],
+                    "operatorToJoinChildren": "and"
+                }
+            ],
+            "operatorToJoinChildren": "and"
+        }
+    },
+    {
+        "id": "1e237d91-6306-4425-9ee2-b6cdf5cc472b",
+        "label": "on the protection of natu...",
+        "fact": "on the protection of natura",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            27
+                        ],
+                        "text": "on the protection of natura"
+                    }
+                ],
+                "positionOnScreen": [
+                    304,
+                    312
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "7da81de4-f854-420c-8e0b-1f5379bc5411",
+        "label": " with regard to the proce...",
+        "fact": " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            36,
+                            155
+                        ],
+                        "text": " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"
+                    }
+                ],
+                "positionOnScreen": [
+                    360,
+                    265
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "b6ba8a9e-a72f-4fef-95f4-772cd4c50453",
+        "label": "General Data Protection R...",
+        "fact": "General Data Protection Regulation)",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            157,
+                            192
+                        ],
+                        "text": "General Data Protection Regulation)"
+                    }
+                ],
+                "positionOnScreen": [
+                    369,
+                    499
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "d9ec72d1-194d-41bc-b9ec-8a76426193c9",
+        "label": "THE EUROPEAN PARLIAMENT A...",
+        "fact": "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            62
+                        ],
+                        "text": "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"
+                    }
+                ],
+                "positionOnScreen": [
+                    343,
+                    382
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    }
+]

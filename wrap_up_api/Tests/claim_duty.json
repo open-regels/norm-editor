@@ -1,0 +1,153 @@
+[
+    {
+        "id": "b1a4e817-42a4-4e5d-a0df-18cae6812251",
+        "typeId": "claim_duty",
+        "label": "claim13",
+        "claimduty": "claim 13",
+        "dutyId": "6319ed82-7b81-4d9d-8ddc-6c59f5737321",
+        "actorId": "05d840e4-76fc-4485-ab84-20b99d4b6407",
+        "holderId": "7dc0cc08-6956-4a9f-be59-668b3e2d5650",
+        "comments": [],
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            192
+                        ],
+                        "text": "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"
+                    }
+                ],
+                "positionOnScreen": [
+                    436,
+                    505
+                ]
+            }
+        ]
+    },
+    {
+        "id": "d1253d3b-5b2e-4eaa-8a1e-e5ffe26c5a3d",
+        "label": " protection of natural pe...",
+        "fact": " protection of natural persons",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            6,
+                            36
+                        ],
+                        "text": " protection of natural persons"
+                    }
+                ],
+                "positionOnScreen": [
+                    1103,
+                    377
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "6319ed82-7b81-4d9d-8ddc-6c59f5737321",
+        "label": "regard to the processing ...",
+        "fact": "regard to the processing of personal data ",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            42,
+                            84
+                        ],
+                        "text": "regard to the processing of personal data "
+                    }
+                ],
+                "positionOnScreen": [
+                    1151,
+                    406
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "05d840e4-76fc-4485-ab84-20b99d4b6407",
+        "label": "free movement",
+        "fact": "free movement",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            95,
+                            108
+                        ],
+                        "text": "free movement"
+                    }
+                ],
+                "positionOnScreen": [
+                    1317,
+                    401
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "7dc0cc08-6956-4a9f-be59-668b3e2d5650",
+        "label": "and repealin",
+        "fact": "and repealin",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            123,
+                            135
+                        ],
+                        "text": "and repealin"
+                    }
+                ],
+                "positionOnScreen": [
+                    1483,
+                    401
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    }
+]

@@ -1,0 +1,135 @@
+[
+    {
+        "id": "4c470a44-2276-4ac0-9ff6-bf9482ec38c2",
+        "typeId": "act",
+        "label": ". . . .",
+        "act": ". . . .",
+        "precondition": {
+            "isNegated": true,
+            "children": [
+                {
+                    "isNegated": false,
+                    "children": [
+                        {
+                            "frame": "5d36827e-5349-4cec-8f79-26a2deea8ca6",
+                            "isNegated": false,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        },
+                        {
+                            "frame": "09971230-98fc-4d96-af0b-a7e6603f3ce5",
+                            "isNegated": true,
+                            "children": [],
+                            "operatorToJoinChildren": null
+                        }
+                    ],
+                    "operatorToJoinChildren": "and"
+                },
+                {
+                    "frame": "f74b263c-36fa-49ea-b08a-176e84681740",
+                    "isNegated": false,
+                    "children": [],
+                    "operatorToJoinChildren": null
+                }
+            ],
+            "operatorToJoinChildren": "and"
+        },
+        "creates": [],
+        "terminates": [],
+        "comments": [],
+        "annotations": []
+    },
+    {
+        "id": "5d36827e-5349-4cec-8f79-26a2deea8ca6",
+        "label": "on the protection of natu...",
+        "fact": "on the protection of natural persons with regard to",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            0,
+                            51
+                        ],
+                        "text": "on the protection of natural persons with regard to"
+                    }
+                ],
+                "positionOnScreen": [
+                    445,
+                    228
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "f74b263c-36fa-49ea-b08a-176e84681740",
+        "label": "and in particular Article...",
+        "fact": "and in particular Article 16 thereof,\nHaving regard to the proposal from the ",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            39,
+                            70
+                        ],
+                        "text": "and in particular Article 16 thereof,\nHaving regard to the proposal from the "
+                    }
+                ],
+                "positionOnScreen": [
+                    386,
+                    233
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "09971230-98fc-4d96-af0b-a7e6603f3ce5",
+        "label": " of the draft legislative...",
+        "fact": " of the draft legislative act to the",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [
+            {
+                "snippets": [
+                    {
+                        "characterRange": [
+                            18,
+                            54
+                        ],
+                        "text": " of the draft legislative act to the"
+                    }
+                ],
+                "positionOnScreen": [
+                    250,
+                    403
+                ]
+            }
+        ],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    }
+]

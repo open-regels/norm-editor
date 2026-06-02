@@ -1,0 +1,259 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX src: <http://ontology.tno.nl/normengineering/source#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:085cb90c-a5f4-4bb0-9828-92c0675b7461
+    a flint:Fact ;
+    rdfs:label "personal data"^^xsd:string ;
+    editor:hasPositionOnScreen "[1114, 52]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "83"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "70"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "personal data"^^xsd:string ;
+        ] ;
+    rdfs:comment "personal data"^^xsd:string ;
+.
+
+editor:3a39ee0a-98c0-4a89-a546-6b485265080a
+    a flint:Act ;
+    rdfs:label "Act 12 "^^xsd:string ;
+    editor:hasPositionOnScreen "[445, 516]"^^xsd:string ;
+    flint:hasAction editor:0bf06966-ae28-4b50-bda7-ec269adb3df3 ;
+    flint:hasActor editor:0fdd21f6-9ef0-47a0-a0f2-079459514798 ;
+    flint:hasObject editor:53089860-38ee-429f-8116-b87a6240c38b ;
+    flint:hasPrecondition
+        [
+            a flint:ComplexFact ;
+            flint:hasFunction flint:and ;
+            flint:hasOperands (
+                
+                [
+                    a flint:ComplexFact ;
+                    flint:hasFunction flint:or ;
+                    flint:hasOperands (
+                        editor:d08ea58a-1983-4a70-aac1-8e065c690e9b
+                        editor:3e880258-8a15-4192-b8c1-384803040690
+                    ) ;
+                ]
+                
+                [
+                    a flint:ComplexFact ;
+                    flint:hasFunction flint:and ;
+                    flint:hasOperands (
+                        editor:25510acf-62f9-4814-8e11-cda67cad0ef1
+                        editor:3f8aabec-c04f-446a-a562-ea6cfb490389
+                    ) ;
+                ]
+            ) ;
+        ] ;
+    flint:hasRecipient editor:aeebb15d-d301-45a4-981e-992e8c32762d ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "192"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+        ] ;
+    rdfs:comment "Test Act "^^xsd:string ;
+.
+
+editor:86176ccb-5d05-40e4-a263-2c62b5b32600
+    a flint:Fact ;
+    rdfs:label "Directive 95/46/EC (G"^^xsd:string ;
+    editor:hasPositionOnScreen "[1195, 171]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "158"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "137"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "Directive 95/46/EC (G"^^xsd:string ;
+        ] ;
+    rdfs:comment "Directive 95/46/EC (G"^^xsd:string ;
+.
+
+editor:fe2fb6cc-b6b7-452c-8859-dd6f02317dab
+    a flint:Fact ;
+    rdfs:label "Data"^^xsd:string ;
+    editor:hasPositionOnScreen "[1269, 80]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "169"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "165"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "Data"^^xsd:string ;
+        ] ;
+    rdfs:comment "Data"^^xsd:string ;
+.
+
+editor:0bf06966-ae28-4b50-bda7-ec269adb3df3
+    a
+        flint:Action ,
+        flint:Fact ;
+    rdfs:label "on the protection"^^xsd:string ;
+    editor:hasPositionOnScreen "[1066, 364]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "17"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "on the protection"^^xsd:string ;
+        ] ;
+    rdfs:comment "on the protection"^^xsd:string ;
+.
+
+editor:0fdd21f6-9ef0-47a0-a0f2-079459514798
+    a
+        flint:Agent ,
+        flint:Fact ;
+    rdfs:label "natural persons"^^xsd:string ;
+    editor:hasPositionOnScreen "[1187, 252]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "36"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "21"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "natural persons"^^xsd:string ;
+        ] ;
+    rdfs:comment "natural persons"^^xsd:string ;
+.
+
+editor:25510acf-62f9-4814-8e11-cda67cad0ef1
+    a flint:Fact ;
+    rdfs:label "movement"^^xsd:string ;
+    editor:hasPositionOnScreen "[1252, 240]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "108"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "100"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "movement"^^xsd:string ;
+        ] ;
+    rdfs:comment "movement"^^xsd:string ;
+.
+
+editor:3e880258-8a15-4192-b8c1-384803040690
+    a flint:Fact ;
+    rdfs:label "and on the free"^^xsd:string ;
+    editor:hasPositionOnScreen "[1155, 130]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "99"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "84"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "and on the free"^^xsd:string ;
+        ] ;
+    rdfs:comment "and on the free"^^xsd:string ;
+.
+
+editor:3f8aabec-c04f-446a-a562-ea6cfb490389
+    a flint:Fact ;
+    rdfs:label "such data,"^^xsd:string ;
+    editor:hasPositionOnScreen "[1400, 126]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "122"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "112"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "such data,"^^xsd:string ;
+        ] ;
+    rdfs:comment "such data,"^^xsd:string ;
+.
+
+editor:53089860-38ee-429f-8116-b87a6240c38b
+    a
+        flint:Fact ,
+        flint:Object ;
+    rdfs:label "with regard to the proces..."^^xsd:string ;
+    editor:hasPositionOnScreen "[1486, 124]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "69"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "37"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "with regard to the processing of"^^xsd:string ;
+        ] ;
+    rdfs:comment "with regard to the processing of"^^xsd:string ;
+.
+
+editor:aeebb15d-d301-45a4-981e-992e8c32762d
+    a
+        flint:Agent ,
+        flint:Fact ;
+    rdfs:label "Protection"^^xsd:string ;
+    editor:hasPositionOnScreen "[1276, 261]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "180"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "170"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "Protection"^^xsd:string ;
+        ] ;
+    rdfs:comment "Protection"^^xsd:string ;
+.
+
+editor:d08ea58a-1983-4a70-aac1-8e065c690e9b
+    a flint:Fact ;
+    rdfs:label "Regulation"^^xsd:string ;
+    editor:hasPositionOnScreen "[1341, 264]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "191"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "181"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "Regulation"^^xsd:string ;
+        ] ;
+    rdfs:comment "Regulation"^^xsd:string ;
+.

@@ -1,0 +1,105 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX src: <http://ontology.tno.nl/normengineering/source#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:b1a4e817-42a4-4e5d-a0df-18cae6812251
+    a flint:Duty ;
+    rdfs:label "claim13"^^xsd:string ;
+    editor:hasPositionOnScreen "[436, 505]"^^xsd:string ;
+    flint:hasClaimant editor:05d840e4-76fc-4485-ab84-20b99d4b6407 ;
+    flint:hasHolder editor:7dc0cc08-6956-4a9f-be59-668b3e2d5650 ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "192"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
+        ] ;
+    rdfs:comment "claim 13"^^xsd:string ;
+    owl:sameAs editor:6319ed82-7b81-4d9d-8ddc-6c59f5737321 ;
+.
+
+editor:d1253d3b-5b2e-4eaa-8a1e-e5ffe26c5a3d
+    a flint:Fact ;
+    rdfs:label " protection of natural pe..."^^xsd:string ;
+    editor:hasPositionOnScreen "[1103, 377]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "36"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "6"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent " protection of natural persons"^^xsd:string ;
+        ] ;
+    rdfs:comment " protection of natural persons"^^xsd:string ;
+.
+
+editor:05d840e4-76fc-4485-ab84-20b99d4b6407
+    a
+        flint:Agent ,
+        flint:Fact ;
+    rdfs:label "free movement"^^xsd:string ;
+    editor:hasPositionOnScreen "[1317, 401]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "108"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "95"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "free movement"^^xsd:string ;
+        ] ;
+    rdfs:comment "free movement"^^xsd:string ;
+.
+
+editor:6319ed82-7b81-4d9d-8ddc-6c59f5737321
+    a
+        flint:Duty ,
+        flint:Fact ;
+    rdfs:label "regard to the processing ..."^^xsd:string ;
+    editor:hasPositionOnScreen "[1151, 406]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "84"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "42"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "regard to the processing of personal data "^^xsd:string ;
+        ] ;
+    rdfs:comment "regard to the processing of personal data "^^xsd:string ;
+.
+
+editor:7dc0cc08-6956-4a9f-be59-668b3e2d5650
+    a
+        flint:Agent ,
+        flint:Fact ;
+    rdfs:label "and repealin"^^xsd:string ;
+    editor:hasPositionOnScreen "[1483, 401]"^^xsd:string ;
+    flint:hasTextFragment
+        [
+            a src:TextFragment ;
+            src:hasCharacterRange
+                [
+                    a src:CharacterRange ;
+                    src:endsAtIndex "135"^^xsd:nonNegativeInteger ;
+                    src:startsAtIndex "123"^^xsd:nonNegativeInteger ;
+                ] ;
+            src:hasContent "and repealin"^^xsd:string ;
+        ] ;
+    rdfs:comment "and repealin"^^xsd:string ;
+.

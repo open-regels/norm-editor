@@ -1,0 +1,39 @@
+PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
+PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+editor:cd30da00-159c-486b-b8a2-9d2a0bc9ba27
+    a flint:Fact ;
+    rdfs:label "Fact"^^xsd:string ;
+    rdfs:comment "Fact 1"^^xsd:string ;
+.
+
+[]    a
+        oa:Annotation ,
+        prov:Entity ;
+    oa:bodyValue "This is an edited comment message." ;
+    oa:hasTarget editor:cd30da00-159c-486b-b8a2-9d2a0bc9ba27 ;
+    prov:wasAttributedTo "Guest" ;
+    prov:wasGeneratedBy
+        [
+            a prov:Activity ;
+            prov:endedAtTime "2024-10-22T11:56:34.733000+00:00"^^xsd:dateTime ;
+            prov:used
+                [
+                    a
+                        oa:Annotation ,
+                        prov:Entity ;
+                    oa:hasTarget editor:cd30da00-159c-486b-b8a2-9d2a0bc9ba27 ;
+                    prov:wasAttributedTo "Guest" ;
+                    prov:wasGeneratedBy
+                        [
+                            a prov:Activity ;
+                            prov:endedAtTime "2024-10-22T11:56:21.803000+00:00"^^xsd:dateTime ;
+                            prov:wasAssociatedWith "Guest" ;
+                        ] ;
+                ] ;
+        ] ; ;
+.

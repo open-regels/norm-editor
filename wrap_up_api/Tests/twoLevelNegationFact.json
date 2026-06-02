@@ -1,0 +1,39 @@
+[
+    {
+        "id": "26449893-d3a5-4a64-9310-0a3c6c2b0801",
+        "label": "Child",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": null,
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        },
+        "annotations": []
+    },
+    {
+        "id": "7a86a3fd-97f4-4973-a5e9-6e013d28b038",
+        "label": "Parent",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": null,
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": true,
+            "children": [
+                {
+                    "frame": "26449893-d3a5-4a64-9310-0a3c6c2b0801",
+                    "isNegated": true,
+                    "children": [],
+                    "operatorToJoinChildren": null
+                }
+            ],
+            "operatorToJoinChildren": null
+        },
+        "annotations": []
+    }
+]

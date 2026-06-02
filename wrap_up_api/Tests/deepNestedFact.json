@@ -1,0 +1,57 @@
+[
+    {
+        "id": "05cb5b69-92ae-40ec-a8c3-e4d674031d07",
+        "label": "Child",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": null,
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        },
+        "annotations": []
+    },
+    {
+        "id": "b0fdd70b-1723-41f4-84bc-7ae1d71c33f5",
+        "label": "Parent",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": null,
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [
+                {
+                    "isNegated": false,
+                    "children": [
+                        {
+                            "isNegated": false,
+                            "children": [
+                                {
+                                    "isNegated": false,
+                                    "children": [
+                                        {
+                                            "frame": "05cb5b69-92ae-40ec-a8c3-e4d674031d07",
+                                            "isNegated": false,
+                                            "children": [],
+                                            "operatorToJoinChildren": null
+                                        }
+                                    ],
+                                    "operatorToJoinChildren": null
+                                }
+                            ],
+                            "operatorToJoinChildren": null
+                        }
+                    ],
+                    "operatorToJoinChildren": null
+                }
+            ],
+            "operatorToJoinChildren": null
+        },
+        "annotations": []
+    }
+]

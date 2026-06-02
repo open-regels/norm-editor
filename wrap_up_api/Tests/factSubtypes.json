@@ -1,0 +1,77 @@
+[
+    {
+        "id": "bb6f3ccc-4fa1-4be6-a6b2-96d4aee4994d",
+        "label": "Bare fact",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "f4bcced4-70e6-4b98-80da-9a6fd59547b1",
+        "label": "Agent fact",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": "agent",
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "8c60f40e-8627-451c-b214-6965798c0d25",
+        "label": "Action fact",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": "action",
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "325f124a-bfd9-4e17-87ce-e829c6d08a0c",
+        "label": "Object fact",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": "object",
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "a9121ecc-9473-4de6-b666-fe6b1b980c73",
+        "label": "Duty fact",
+        "fact": "",
+        "typeId": "fact",
+        "subTypeId": "duty",
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    }
+]

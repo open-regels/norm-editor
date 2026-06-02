@@ -1,0 +1,39 @@
+{ "sourceDocs": [], "frames": [
+    {
+        "id": "75ca3031-cc17-4826-a7a6-9cf48d49cbc8",
+        "label": "Fact 1",
+        "fact": "Fact 1",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [],
+            "operatorToJoinChildren": null
+        }
+    },
+    {
+        "id": "0637e418-8d2d-4cce-b6ac-e4d9f04aa41b",
+        "label": "Negated Fact 1",
+        "fact": "Negated Fact 1",
+        "typeId": "fact",
+        "subTypeId": null,
+        "annotations": [],
+        "comments": [],
+        "isComplex": true,
+        "subdivision": {
+            "isNegated": false,
+            "children": [
+                {
+                    "frame": "75ca3031-cc17-4826-a7a6-9cf48d49cbc8",
+                    "children": [],
+                    "isNegated": false,
+                    "operatorToJoinChildren": null
+                }
+            ],
+            "operatorToJoinChildren": "not"
+        }
+    }
+]}
