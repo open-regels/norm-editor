@@ -1,0 +1,84 @@
+version: '3.8'
+
+configs:
+  app_config:
+    content: |
+      {
+        "triply_endpoint": "https://api.open-regels.triply.cc/",
+        "triply_url": "https://open-regels.triply.cc/",
+        "triply_key_r": "${TRIPLY_KEY_R}",
+        "triply_dataset": "datasets/tno/editor/sparql",
+        "int_backend_url": "http://backend:3000",
+        "ext_backend_url": "http://backend:3000",
+        "unwrap_backend_url": "http://unwrap-api:5001",
+        "nlp_backend_url": "http://nlp-api:8081",
+        "wrap_up_backend_url": "http://wrap-up-api:5002"
+      }
+
+x-common-variables: &common-variables
+  environment:
+    - TRIPLY_ENDPOINT=https://api.open-regels.triply.cc/
+    - TRIPLY_URL=https://open-regels.triply.cc/
+    - TRIPLY_KEY_R=${TRIPLY_KEY_R}
+    - TRIPLY_DATASET=datasets/TNO/editor/sparql
+    - INT_BACKEND_URL=http://backend:3000
+    - UNWRAP_BACKEND_URL=http://unwrap-api:5001
+    - NLP_BACKEND_URL=http://nlp-api:8081
+    - WRAP_UP_BACKEND_URL=http://wrap-up-api:5002
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - web
+      - backend
+      - nlp-api
+      - unwrap-api
+      - wrap-up-api
+
+  web:
+    build: ./gui
+    <<: *common-variables
+    configs:
+      - source: app_config
+        target: /data/config.json
+    depends_on:
+      - backend
+      - nlp-api
+      - unwrap-api
+      - wrap-up-api
+
+  backend:
+    build: ./backend/
+    ports:
+      - "3000:3000"
+    <<: *common-variables
+    depends_on:
+      - nlp-api
+      - unwrap-api
+      - wrap-up-api
+
+  nlp-api:
+    build: ./nlp_api/API_NLP
+    ports:
+      - "8081:8081"
+    <<: *common-variables
+    depends_on:
+      - unwrap-api
+      - wrap-up-api
+
+  wrap-up-api:
+    build: ./wrap_up_api
+    ports:
+      - "5002:5002"
+    <<: *common-variables
+
+  unwrap-api:
+    build: ./unwrap_api
+    ports:
+      - "5001:5001"
+    <<: *common-variables

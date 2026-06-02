@@ -1,0 +1,113 @@
+stages:
+  - build
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  IMAGE_TAG: ${CI_COMMIT_SHA}
+  LATEST_TAG: "latest"
+  ACR_REGISTRY_LOGIN_SERVER: $ACR_REGISTRY_USERNAME.azurecr.io
+
+before_script:
+  - printf '%s' "$ACR_REGISTRY_PASSWORD" | docker login "$ACR_REGISTRY_LOGIN_SERVER" -u "$ACR_REGISTRY_USERNAME" --password-stdin
+
+# Backend service
+build_backend:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - cd backend
+    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$IMAGE_TAG .
+    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$LATEST_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$IMAGE_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$LATEST_TAG
+  only:
+    - main
+    - develop
+    - tags
+
+# GUI service
+build_gui:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - cd gui
+    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG .
+    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$LATEST_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$LATEST_TAG
+  only:
+    - main
+    - develop
+    - tags
+
+# NLP API service
+build_nlp_api:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - cd nlp_api/API_NLP
+    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$IMAGE_TAG .
+    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$LATEST_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$IMAGE_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$LATEST_TAG
+  only:
+    - main
+    - develop
+    - tags
+
+# Unwrap API service
+build_unwrap_api:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - cd unwrap_api
+    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$IMAGE_TAG .
+    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$LATEST_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$IMAGE_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$LATEST_TAG
+  only:
+    - main
+    - develop
+    - tags
+
+# Wrap Up API service
+build_wrap_up_api:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - cd wrap_up_api
+    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$IMAGE_TAG .
+    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$LATEST_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$IMAGE_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$LATEST_TAG
+  only:
+    - main
+    - develop
+    - tags
+
+build_nginx:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - cd nginx
+    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$IMAGE_TAG .
+    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$LATEST_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$IMAGE_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$LATEST_TAG
+  only:
+    - main
+    - develop
+    - tags
