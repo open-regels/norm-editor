@@ -1,0 +1,9 @@
+{
+    "triply_endpoint": "https://api.open-regels.triply.cc/datasets/",
+    "triply_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJ1bmtub3duIiwiaXNzIjoiaHR0cHM6Ly9hcGkub3Blbi1yZWdlbHMudHJpcGx5LmNjIiwianRpIjoiZDNmMTc0NGItZmFjMS00MmY2LThlNDQtNDk1OGJiZmNlYTQ1IiwidWlkIjoiNjkyZDY1ODM3MmI0ZGFmYWMxM2Q4NWRmIiwiaWF0IjoxNzY0NTgzNTI4fQ.KQlx8CZZ43i96VOAuKAG3zmjr2MLrXpLlWA-lGp6y2E",
+    "nlp_backend_url": "http://localhost:8081",
+    "unwrap_backend_url": "http://localhost:5001",
+    "wrap_up_backend_url": "http://localhost:5000",
+    "int_backend_url": "http://localhost:3000",
+    "env": "development"
+}

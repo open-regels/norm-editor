@@ -1,0 +1,18 @@
+set_env:
+    export NODE_ENV=production
+    export TRIPLY_ENDPOINT="https://api.open-regels.triply.cc/datasets/"
+    export ***REMOVED***
+    export ***REMOVED***
+    export ***REMOVED***
+    export INT_BACKEND_URL="http://localhost:3000"
+    export TRIPLY_DATASET="TNO/editor/sparql"
+    export ***REMOVED***
+
+default: 
+    just --list
+
+build_ssr:
+    quasar build -m ssr
+
+run_ssr_server: set_env build_ssr
+    pm2-runtime ./dist/ssr/index.js
