@@ -1,0 +1,29 @@
+{
+  "browser": {
+    "fs": "fs-extra:fs",
+    "path": false,
+    "os": false
+  },
+  "name": "backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js"
+  },
+  "dependencies": {
+    "@triply/triplydb": "^9.3.2",
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "n3": "^1.16.2",
+    "superagent": "^10.3.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.2",
+    "nodemon": "^2.0.22",
+    "prettier": "3.8.0"
+  }
+}
