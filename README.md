@@ -6,19 +6,48 @@ The Norm Editor is a web application that allows users to create interpretations
 
 ## Architecture
 
+### Local (Docker Compose)
+
 ```
 Browser
    │
    ▼
 nginx  (:80)
-   ├── /api/process_graph    → unwrap-api
-   ├── /api/predict          → nlp-api
-   ├── /api/process_and_save → wrap-up-api
-   ├── /api/*                → backend
-   └── /*                    → web (Quasar SSR)
+   ├── /api/process_graph    → unwrap-api:5001
+   ├── /api/predict          → nlp-api:8081
+   ├── /api/process_and_save → wrap-up-api:5002
+   ├── /api/*                → backend:3000
+   └── /*                    → web:8080 (Quasar SSR)
 ```
 
-| Service | Description | Port |
+### Azure (production)
+
+```
+Internet
+   │
+   ▼
+Application Gateway  (public IP, port 80)
+   │  routes to ACA internal load balancer IP
+   │  sets Host header = web Container App FQDN
+   ▼
+VNet (10.0.0.0/16)
+   ├── appgw-subnet  10.0.0.0/24   ← Application Gateway
+   └── aca-subnet    10.0.2.0/23   ← Container Apps Environment (internal)
+          │
+          ▼
+       web Container App
+          ├── nginx  (:80)   ← entry point, resolves upstreams via ACA DNS at request time
+          │     ├── /api/process_graph    → unwrap-api.{domain}
+          │     ├── /api/predict          → nlp-api.{domain}
+          │     ├── /api/process_and_save → wrap-up-api.{domain}
+          │     ├── /api/*                → backend.{domain}
+          │     └── /*                    → localhost:8080
+          └── web   (:8080)  ← Quasar SSR (internal only)
+
+       backend, nlp-api, unwrap-api, wrap-up-api  ← internal only, not internet-accessible
+```
+
+| Service | Description | Local port |
 |---|---|---|
 | `nginx` | Reverse proxy / entry point | 80 |
 | `web` | Quasar SSR frontend | 8080 (internal) |
@@ -27,7 +56,7 @@ nginx  (:80)
 | `unwrap-api` | Graph unwrapping | 5001 |
 | `wrap-up-api` | Graph wrapping | 5002 |
 
-All API routing is handled by nginx. The Quasar SSR server is not exposed directly.
+All API routing is handled by nginx. The Quasar SSR server is never exposed directly.
 
 ---
 
@@ -91,22 +120,31 @@ npm run build
 
 ## Deployment
 
-The application is deployed to **Azure Container Apps** using Bicep infrastructure-as-code.
+The application is deployed to **Azure Container Apps** behind an **Azure Application Gateway** using Bicep infrastructure-as-code.
 
-### Architecture on Azure
+### Azure resources
 
-- **Container Apps Environment** — shared network for all services
-- **nginx + web** — run as a two-container pod in the `web` Container App; nginx handles routing and is the only externally exposed service
-- **backend, nlp-api, unwrap-api, wrap-up-api** — internal Container Apps, not reachable from the internet
-- **Azure Container Registry** — stores all Docker images
-- **Key Vault** — stores registry credentials
-- **Log Analytics Workspace** — centralised logging for all services
+Running `./deploy.sh` creates or updates the following:
+
+| Resource | Purpose |
+|---|---|
+| Resource Group | Container for all resources |
+| Virtual Network | Isolates the ACA environment; required by Application Gateway |
+| NSG (App Gateway subnet) | Allows App Gateway management traffic and inbound HTTP |
+| Application Gateway (Standard_v2) | Public entry point; routes to ACA's internal load balancer |
+| Public IP | Static IP attached to the Application Gateway |
+| Container Apps Environment | Internal-only; services not reachable from the internet directly |
+| Container App: `web` | nginx sidecar + Quasar SSR; the only app with external ACA ingress |
+| Container Apps: `backend`, `nlp-api`, `unwrap-api`, `wrap-up-api` | Internal only |
+| Azure Container Registry | Stores all Docker images |
+| Key Vault | Stores registry credentials |
+| Log Analytics Workspace | Centralised logs for all Container Apps |
+| Managed Identity | Used by Container Apps to pull images from ACR |
 
 ### Prerequisites
 
 - [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) (`az`) — logged in with `az login`
 - An Azure subscription with `Contributor` + `User Access Administrator` roles
-- An Azure Container Registry with images already pushed
 - The following environment variables set in your shell:
 
 | Variable | Description |
@@ -119,11 +157,11 @@ The application is deployed to **Azure Container Apps** using Bicep infrastructu
 
 Non-secret deployment parameters live in `infra/main.parameters.json`:
 
-| Parameter | Default | Description |
-|---|---|---|
-| `location` | `westeurope` | Azure region |
-| `name` | — | Application name, used as a prefix for all resources |
-| `resourceGroupName` | — | Resource group suffix (`{name}-{suffix}`) |
+| Parameter | Description |
+|---|---|
+| `location` | Azure region (default: `westeurope`) |
+| `name` | Application name — used as a prefix for all resources |
+| `resourceGroupName` | Resource group suffix: full name = `{name}-{suffix}` |
 
 The `deploy.sh` script also reads the following optional environment variables:
 
@@ -146,11 +184,11 @@ export REGISTRY_NAME=...
 ./deploy.sh
 ```
 
-The script will print the public URL of the `web` Container App when complete.
+The script prints the Application Gateway's public IP when complete. The app is accessible at `http://<public-ip>`.
 
 ### Deploy a specific version
 
-Images are expected to be tagged with the git commit hash. The deploy script defaults to the current commit:
+Images are tagged with the git commit hash. The deploy script defaults to the current commit:
 
 ```bash
 # Deploy current commit (default)
@@ -161,40 +199,41 @@ IMAGE_TAG=a3f9c21 ./deploy.sh
 
 # Deploy a release tag
 IMAGE_TAG=v1.2.0 ./deploy.sh
-
-# Deploy latest
-IMAGE_TAG=latest ./deploy.sh
 ```
 
-### What gets deployed
+Before deploying a specific tag, ensure the images for that tag are pushed to the registry.
 
-Running `./deploy.sh` is idempotent — re-running it updates existing resources in place:
+---
 
-1. Creates the resource group if it does not exist
-2. Deploys or updates:
-   - Managed identity for registry pulls
-   - Key Vault with registry credentials
-   - Log Analytics Workspace
-   - Container Apps Environment
-   - `unwrap-api`, `wrap-up-api`, `nlp-api`, `backend` — internal only
-   - `web` — external, with nginx sidecar routing traffic to all services
+## Nginx routing
 
-### Nginx routing
+API routing is defined in two files — one per environment — that must be kept in sync:
 
-API routing is configured in two files that must be kept in sync:
+| File | Used by | Upstream format |
+|---|---|---|
+| `nginx/default.conf` | Docker Compose — volume-mounted at container start | `service-name:port` |
+| `nginx/aca.conf` | Azure — baked into the `interpretation-editor-nginx` image | `service-name.{ACA_DOMAIN}` (full FQDN) |
 
-| File | Used by |
-|---|---|
-| `nginx/default.conf` | Docker Compose — volume-mounted at runtime |
-| `nginx/aca.conf` | Azure Container Apps — baked into `interpretation-editor-nginx` image |
+### How ACA nginx resolves upstreams
 
-`aca.conf` uses Azure's internal DNS resolver (`168.63.129.16`) and variable-based upstream names to ensure ACA service names resolve correctly at request time. `default.conf` uses Docker Compose service names with explicit ports.
+When the nginx container starts in ACA, `nginx/docker-entrypoint.sh` runs and:
 
-If you add a new API route, update both files and rebuild the nginx image before deploying.
+1. Reads the DNS nameserver from `/etc/resolv.conf` (injected by ACA at runtime)
+2. Reads the `ACA_DOMAIN` environment variable (set in `resources.bicep` from `env.properties.defaultDomain`)
+3. Substitutes `__NAMESERVER__` and `__DOMAIN__` placeholders in `aca.conf`
+4. Starts nginx in debug mode
+
+All upstream `proxy_pass` directives use `set $upstream http://{service}.{ACA_DOMAIN}` with a variable, which forces nginx to resolve the hostname via the configured resolver at request time rather than at startup. This is required because ACA's internal DNS is only available at request time within the VNet.
+
+### Adding a new API route
+
+1. Add the `location` block to **both** `nginx/default.conf` and `nginx/aca.conf`
+2. Rebuild and push the nginx image (see below)
+3. Redeploy
 
 ### Building and pushing the nginx image
 
-The nginx image must be built and pushed to the registry whenever `nginx/aca.conf` changes:
+Required whenever `nginx/aca.conf` or `nginx/docker-entrypoint.sh` changes:
 
 ```bash
 docker build -t <registry>/interpretation-editor-nginx:<tag> ./nginx
@@ -206,20 +245,23 @@ docker push <registry>/interpretation-editor-nginx:<tag>
 ## Project structure
 
 ```
-├── backend/          # Main API service
-├── gui/              # Quasar SSR frontend
+├── backend/                   # Main API service
+├── gui/                       # Quasar SSR frontend
 │   └── src-ssr/
 │       └── middlewares/
-│           └── api.js  # No-op — routing is handled by nginx
-├── infra/            # Azure Bicep templates
-│   ├── main.bicep
-│   ├── main.parameters.json
-│   └── resources.bicep
+│           └── api.js         # No-op — routing is handled by nginx
+├── infra/                     # Azure Bicep templates
+│   ├── main.bicep             # Subscription-scoped entry point; creates resource group
+│   ├── main.parameters.json   # Non-secret deployment parameters
+│   └── resources.bicep        # All Azure resources
 ├── nginx/
-│   └── default.conf  # nginx config for local development
-├── nlp_api/          # NLP processing service
-├── unwrap_api/       # Graph unwrapping service
-├── wrap_up_api/      # Graph wrapping service
+│   ├── aca.conf               # nginx config for Azure (uses __NAMESERVER__ and __DOMAIN__ placeholders)
+│   ├── default.conf           # nginx config for local Docker Compose
+│   ├── docker-entrypoint.sh   # Substitutes placeholders and starts nginx at container startup
+│   └── Dockerfile             # Builds the custom nginx image for Azure
+├── nlp_api/                   # NLP processing service
+├── unwrap_api/                # Graph unwrapping service
+├── wrap_up_api/               # Graph wrapping service
 ├── docker-compose.yml
 └── deploy.sh
 ```
