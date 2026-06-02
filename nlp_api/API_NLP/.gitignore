@@ -1,0 +1,6 @@
+.idea
+.vscode
+__pycache__
+
+# ignore ALL .log files
+*.log

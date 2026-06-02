@@ -1,0 +1,53 @@
+{
+    "swagger": "2.0",
+    "info": {
+      "title": "Access API",
+      "version": "1.0.0"
+    },
+    "paths": {
+
+      "/api/predict": {
+        "post": {
+          "description": "Predicts the constituents of an act frame for the given text.",
+          "consumes": [
+            "application/json"
+          ],
+          "produces": [
+            "application/json"
+          ],
+          "parameters": [
+            {
+              "name": "the text to be interpreted by the Bertje",
+              "in": "body",
+              "description": "JSON data for the api",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/AccessData"
+              }
+
+
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Prediction"
+            },
+            "400": {
+              "description": "Invalid request data"
+            }
+          }
+        }
+      }
+    },
+    "definitions": {
+      "AccessData": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+
+        }
+      }
+    }
+  }

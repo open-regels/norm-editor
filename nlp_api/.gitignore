@@ -1,0 +1,7 @@
+.idea
+.vscode
+./API_NLP/__pycache__
+
+# ignore ALL .log files
+*.log
+.azure
