@@ -14,6 +14,14 @@ param registryName string
 @description('DNS zone name — the domain to create (e.g. example.com). Must be a domain you own.')
 param dnsZoneName string
 
+@description('Base64-encoded PFX certificate for HTTPS termination on the Application Gateway.')
+@secure()
+param sslCertificateData string
+
+@description('Password for the PFX certificate.')
+@secure()
+param sslCertificatePassword string
+
 @description('Vault name')
 param vaultName string = '${registryName}v'
 
@@ -153,6 +161,19 @@ resource nsgAppGw 'Microsoft.Network/networkSecurityGroups@2023-05-01' = {
           sourcePortRange: '*'
           destinationAddressPrefix: '*'
           destinationPortRange: '80'
+        }
+      }
+      {
+        name: 'AllowHTTPS'
+        properties: {
+          priority: 130
+          protocol: 'Tcp'
+          access: 'Allow'
+          direction: 'Inbound'
+          sourceAddressPrefix: 'Internet'
+          sourcePortRange: '*'
+          destinationAddressPrefix: '*'
+          destinationPortRange: '443'
         }
       }
     ]
@@ -396,6 +417,14 @@ resource appGw 'Microsoft.Network/applicationGateways@2023-05-01' = {
       tier: 'Standard_v2'
       capacity: 2
     }
+    // SSL is terminated here; traffic from App Gateway to ACA travels over HTTP internally.
+    sslCertificates: [{
+      name: 'appGwSslCert'
+      properties: {
+        data: sslCertificateData
+        password: sslCertificatePassword
+      }
+    }]
     gatewayIPConfigurations: [{
       name: 'gwIpConfig'
       properties: {
@@ -408,10 +437,10 @@ resource appGw 'Microsoft.Network/applicationGateways@2023-05-01' = {
         publicIPAddress: { id: appGwPip.id }
       }
     }]
-    frontendPorts: [{
-      name: 'port80'
-      properties: { port: 80 }
-    }]
+    frontendPorts: [
+      { name: 'port80',  properties: { port: 80  } }
+      { name: 'port443', properties: { port: 443 } }
+    ]
     backendAddressPools: [{
       name: 'acaPool'
       properties: {
@@ -446,24 +475,57 @@ resource appGw 'Microsoft.Network/applicationGateways@2023-05-01' = {
         probe: { id: resourceId('Microsoft.Network/applicationGateways/probes', appGwName, 'acaProbe') }
       }
     }]
-    httpListeners: [{
-      name: 'httpListener'
+    // port 80  → permanent redirect to HTTPS
+    // port 443 → TLS termination, forward to ACA over HTTP
+    httpListeners: [
+      {
+        name: 'httpListener'
+        properties: {
+          frontendIPConfiguration: { id: resourceId('Microsoft.Network/applicationGateways/frontendIPConfigurations', appGwName, 'frontendIp') }
+          frontendPort: { id: resourceId('Microsoft.Network/applicationGateways/frontendPorts', appGwName, 'port80') }
+          protocol: 'Http'
+        }
+      }
+      {
+        name: 'httpsListener'
+        properties: {
+          frontendIPConfiguration: { id: resourceId('Microsoft.Network/applicationGateways/frontendIPConfigurations', appGwName, 'frontendIp') }
+          frontendPort: { id: resourceId('Microsoft.Network/applicationGateways/frontendPorts', appGwName, 'port443') }
+          protocol: 'Https'
+          sslCertificate: { id: resourceId('Microsoft.Network/applicationGateways/sslCertificates', appGwName, 'appGwSslCert') }
+        }
+      }
+    ]
+    redirectConfigurations: [{
+      name: 'httpToHttps'
       properties: {
-        frontendIPConfiguration: { id: resourceId('Microsoft.Network/applicationGateways/frontendIPConfigurations', appGwName, 'frontendIp') }
-        frontendPort: { id: resourceId('Microsoft.Network/applicationGateways/frontendPorts', appGwName, 'port80') }
-        protocol: 'Http'
+        redirectType: 'Permanent'
+        targetListener: { id: resourceId('Microsoft.Network/applicationGateways/httpListeners', appGwName, 'httpsListener') }
+        includePath: true
+        includeQueryString: true
       }
     }]
-    requestRoutingRules: [{
-      name: 'routingRule'
-      properties: {
-        ruleType: 'Basic'
-        priority: 100
-        httpListener: { id: resourceId('Microsoft.Network/applicationGateways/httpListeners', appGwName, 'httpListener') }
-        backendAddressPool: { id: resourceId('Microsoft.Network/applicationGateways/backendAddressPools', appGwName, 'acaPool') }
-        backendHttpSettings: { id: resourceId('Microsoft.Network/applicationGateways/backendHttpSettingsCollection', appGwName, 'acaHttpSettings') }
+    requestRoutingRules: [
+      {
+        name: 'httpRedirectRule'
+        properties: {
+          ruleType: 'Basic'
+          priority: 100
+          httpListener: { id: resourceId('Microsoft.Network/applicationGateways/httpListeners', appGwName, 'httpListener') }
+          redirectConfiguration: { id: resourceId('Microsoft.Network/applicationGateways/redirectConfigurations', appGwName, 'httpToHttps') }
+        }
       }
-    }]
+      {
+        name: 'httpsRoutingRule'
+        properties: {
+          ruleType: 'Basic'
+          priority: 200
+          httpListener: { id: resourceId('Microsoft.Network/applicationGateways/httpListeners', appGwName, 'httpsListener') }
+          backendAddressPool: { id: resourceId('Microsoft.Network/applicationGateways/backendAddressPools', appGwName, 'acaPool') }
+          backendHttpSettings: { id: resourceId('Microsoft.Network/applicationGateways/backendHttpSettingsCollection', appGwName, 'acaHttpSettings') }
+        }
+      }
+    ]
   }
   dependsOn: [web]
 }
@@ -496,7 +558,7 @@ resource wwwRecord 'Microsoft.Network/dnsZones/CNAME@2018-05-01' = {
   }
 }
 
-output webUrl string = 'http://${dnsZoneName}'
+output webUrl string = 'https://${dnsZoneName}'
 output appGwIp string = appGwPip.properties.ipAddress
 output appGwFqdn string = appGwPip.properties.ipAddress
 output nameServers array = dnsZone.properties.nameServers

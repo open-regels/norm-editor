@@ -26,8 +26,9 @@ nginx  (:80)
 Internet
    │
    ▼
-Application Gateway  (public IP, port 80)
-   │  routes to ACA internal load balancer IP
+Application Gateway  (public IP, ports 80 + 443)
+   │  port 80  → permanent redirect to HTTPS
+   │  port 443 → TLS termination, routes to ACA internal load balancer IP
    │  sets Host header = web Container App FQDN
    ▼
 VNet (10.0.0.0/16)
@@ -120,7 +121,7 @@ npm run build
 
 ## Deployment
 
-The application is deployed to **Azure Container Apps** behind an **Azure Application Gateway** using Bicep infrastructure-as-code.
+The application is deployed to **Azure Container Apps** behind an **Azure Application Gateway** using Bicep infrastructure-as-code. HTTPS is terminated at the Application Gateway using a certificate you provide.
 
 ### Azure resources
 
@@ -130,8 +131,8 @@ Running `./deploy.sh` creates or updates the following:
 |---|---|
 | Resource Group | Container for all resources |
 | Virtual Network | Isolates the ACA environment; required by Application Gateway |
-| NSG (App Gateway subnet) | Allows App Gateway management traffic and inbound HTTP |
-| Application Gateway (Standard_v2) | Public entry point; routes to ACA's internal load balancer |
+| NSG (App Gateway subnet) | Allows App Gateway management traffic and inbound HTTP/HTTPS |
+| Application Gateway (Standard_v2) | Public entry point; redirects HTTP→HTTPS, terminates TLS, routes to ACA |
 | Public IP | Static IP attached to the Application Gateway |
 | Container Apps Environment | Internal-only; services not reachable from the internet directly |
 | Container App: `web` | nginx sidecar + Quasar SSR; the only app with external ACA ingress |
@@ -144,8 +145,10 @@ Running `./deploy.sh` creates or updates the following:
 
 ### Prerequisites
 
+- [Docker](https://docs.docker.com/get-docker/) — for building images and running the cert helper
 - [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) (`az`) — logged in with `az login`
 - An Azure subscription with `Contributor` + `User Access Administrator` roles
+- `jq` installed (`brew install jq` / `apt install jq`)
 - The following environment variables set in your shell:
 
 | Variable | Description |
@@ -153,6 +156,8 @@ Running `./deploy.sh` creates or updates the following:
 | `TRIPLY_KEY_R` | Triply API key |
 | `REGISTRY_PASSWORD` | Container registry admin password |
 | `REGISTRY_NAME` | Container registry name (without `.azurecr.io`) |
+| `SSL_CERTIFICATE_DATA` | Base64-encoded PFX certificate (see [SSL certificate](#ssl-certificate)) |
+| `SSL_CERTIFICATE_PASSWORD` | Password for the PFX certificate |
 
 ### Configuration
 
@@ -177,21 +182,21 @@ The `deploy.sh` script also reads the following optional environment variables:
 | `TEMPLATE_FILE` | `infra/main.bicep` | Path to the Bicep template |
 | `PARAMETERS_FILE` | `infra/main.parameters.json` | Path to the parameters file |
 
-### Deploy
+---
+
+### First-time deployment
+
+The first deploy requires a valid SSL certificate, which in turn requires the DNS zone to already exist and your registrar to be pointing at Azure's nameservers. Follow these steps in order.
+
+#### Step 1 — Bootstrap the DNS zone
+
+Create the Azure DNS zone and get the nameservers:
 
 ```bash
-export TRIPLY_KEY_R=...
-export REGISTRY_PASSWORD=...
-export REGISTRY_NAME=...
-
-./deploy.sh
+RESOURCE_GROUP=myapp-rg DNS_ZONE_NAME=example.com ./scripts/bootstrap-dns.sh
 ```
 
-The script prints the Application Gateway's public IP, the web URL, and the DNS nameservers when complete.
-
-### DNS delegation
-
-After the first deploy, Azure creates a DNS zone for your domain but you must tell your domain registrar to use Azure's nameservers. The deploy script prints four NS values like:
+The script creates the resource group and DNS zone if they don't exist, then prints four nameservers:
 
 ```
 ns1-xx.azure-dns.com.
@@ -200,9 +205,57 @@ ns3-xx.azure-dns.org.
 ns4-xx.azure-dns.info.
 ```
 
-Log in to your domain registrar and replace the existing NS records with these four values. DNS propagation typically takes a few minutes but can take up to 48 hours.
+#### Step 2 — Delegate the domain
 
-Once propagated, the application is accessible at `http://<your-domain>`.
+Log in to your domain registrar and replace the existing NS records with the four values printed above. Propagation usually takes a few minutes but can take up to 48 hours.
+
+Verify propagation before continuing:
+
+```bash
+dig NS example.com +short
+```
+
+The output should show the Azure nameservers.
+
+#### Step 3 — Obtain an SSL certificate
+
+`scripts/issue-cert.sh` uses a Docker container running [certbot](https://certbot.eff.org/) with the Azure DNS plugin to get a Let's Encrypt certificate via DNS-01 challenge. No webserver or open port is needed.
+
+```bash
+DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=myapp-rg \
+  source <(./scripts/issue-cert.sh)
+```
+
+On first run the script creates a dedicated Azure service principal with `DNS Zone Contributor` rights and caches its credentials in `certs/.certbot-sp.env`. The obtained certificate and Let's Encrypt account data are stored under `certs/letsencrypt/` so subsequent runs can renew without re-issuing.
+
+After the script completes, `SSL_CERTIFICATE_DATA` and `SSL_CERTIFICATE_PASSWORD` are exported into your shell.
+
+#### Step 4 — Deploy
+
+```bash
+export TRIPLY_KEY_R=...
+export REGISTRY_PASSWORD=...
+export REGISTRY_NAME=...
+# SSL_CERTIFICATE_DATA and SSL_CERTIFICATE_PASSWORD are already set from step 3
+
+./deploy.sh
+```
+
+The script prints the Application Gateway's public IP, the web URL (`https://example.com`), and the DNS nameservers when complete.
+
+---
+
+### Subsequent deployments
+
+For regular deploys (new image tag, config change, etc.) steps 1 and 2 are skipped. Re-run step 3 only if the certificate is within 30 days of expiry — certbot skips issuance otherwise.
+
+```bash
+# Renew cert if needed, then deploy
+DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=myapp-rg \
+  source <(./scripts/issue-cert.sh)
+
+TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
+```
 
 ### Deploy a specific version
 
@@ -220,6 +273,27 @@ IMAGE_TAG=v1.2.0 ./deploy.sh
 ```
 
 Before deploying a specific tag, ensure the images for that tag are pushed to the registry.
+
+---
+
+### SSL certificate
+
+The Application Gateway terminates TLS using a PFX certificate passed via `SSL_CERTIFICATE_DATA` (base64-encoded) and `SSL_CERTIFICATE_PASSWORD`.
+
+`scripts/issue-cert.sh` handles the full Let's Encrypt flow automatically (see [Step 3](#step-3--obtain-an-ssl-certificate) above).
+
+If you prefer to bring your own certificate:
+
+```bash
+# Convert PEM + key → PFX
+openssl pkcs12 -export \
+  -in fullchain.pem -inkey privkey.pem \
+  -out cert.pfx -password pass:yourpassword
+
+export SSL_CERTIFICATE_DATA=$(base64 -i cert.pfx)    # macOS
+# export SSL_CERTIFICATE_DATA=$(base64 -w 0 cert.pfx) # Linux
+export SSL_CERTIFICATE_PASSWORD=yourpassword
+```
 
 ---
 
@@ -264,6 +338,10 @@ docker push <registry>/interpretation-editor-nginx:<tag>
 
 ```
 ├── backend/                   # Main API service
+├── docker/
+│   └── certbot/               # Docker image for Let's Encrypt cert issuance
+│       ├── Dockerfile
+│       └── entrypoint.sh      # Runs certbot + exports PFX
 ├── gui/                       # Quasar SSR frontend
 │   └── src-ssr/
 │       └── middlewares/
@@ -278,6 +356,9 @@ docker push <registry>/interpretation-editor-nginx:<tag>
 │   ├── docker-entrypoint.sh   # Substitutes placeholders and starts nginx at container startup
 │   └── Dockerfile             # Builds the custom nginx image for Azure
 ├── nlp_api/                   # NLP processing service
+├── scripts/
+│   ├── bootstrap-dns.sh       # Creates the Azure DNS zone and prints nameservers (run once)
+│   └── issue-cert.sh          # Obtains/renews a Let's Encrypt cert and exports SSL_* env vars
 ├── unwrap_api/                # Graph unwrapping service
 ├── wrap_up_api/               # Graph wrapping service
 ├── docker-compose.yml

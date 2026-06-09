@@ -28,6 +28,19 @@ if [[ -z "${REGISTRY_NAME:-}" ]]; then
   exit 1
 fi
 
+if [[ -z "${SSL_CERTIFICATE_DATA:-}" ]]; then
+  echo "Error: SSL_CERTIFICATE_DATA is not set (base64-encoded PFX)"
+  echo "  openssl pkcs12 -export -in fullchain.pem -inkey privkey.pem -out cert.pfx -password pass:yourpassword"
+  echo "  export SSL_CERTIFICATE_DATA=\$(base64 -i cert.pfx)   # macOS"
+  echo "  export SSL_CERTIFICATE_DATA=\$(base64 -w 0 cert.pfx) # Linux"
+  exit 1
+fi
+
+if [[ -z "${SSL_CERTIFICATE_PASSWORD:-}" ]]; then
+  echo "Error: SSL_CERTIFICATE_PASSWORD is not set"
+  exit 1
+fi
+
 # ── Deploy ────────────────────────────────────────────────────────────────────
 echo "Deploying '$APP_NAME' to '$RESOURCE_GROUP' in '$LOCATION' (image tag: $IMAGE_TAG)..."
 
@@ -45,6 +58,8 @@ DEPLOY_OUTPUT=$(az deployment sub create \
     triplyKeyR="$TRIPLY_KEY_R" \
     registryPassword="$REGISTRY_PASSWORD" \
     registryName="$REGISTRY_NAME" \
+    sslCertificateData="$SSL_CERTIFICATE_DATA" \
+    sslCertificatePassword="$SSL_CERTIFICATE_PASSWORD" \
     ${EXTRA_PARAMS:+"$EXTRA_PARAMS"} \
   --query "properties.outputs" -o json)
 

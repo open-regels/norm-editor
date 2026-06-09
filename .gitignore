@@ -15,3 +15,6 @@
 .env
 secret-deploy.sh
 node_modules
+
+# Let's Encrypt certs and cached service principal credentials
+certs/

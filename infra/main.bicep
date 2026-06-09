@@ -30,6 +30,14 @@ param registryName string
 @description('DNS zone name — the domain to create (e.g. example.com). Must be a domain you own.')
 param dnsZoneName string
 
+@description('Base64-encoded PFX certificate for HTTPS termination on the Application Gateway.')
+@secure()
+param sslCertificateData string
+
+@description('Password for the PFX certificate.')
+@secure()
+param sslCertificatePassword string
+
 var tags = { 'azd-env-name': name }
 
 resource resourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
@@ -48,6 +56,8 @@ module resources 'resources.bicep' = {
     registryPassword: registryPassword
     registryName: registryName
     dnsZoneName: dnsZoneName
+    sslCertificateData: sslCertificateData
+    sslCertificatePassword: sslCertificatePassword
   }
 }
 
