@@ -1,6 +1,14 @@
 <template>
+  <!-- show the old and new version of a source side by side for review -->
+  <template v-if="showVersionsSideBySide">
+    <NewSourceVersionScreen
+      :oldSource="oldSourceDocument"
+      :newSource="newSourceDocument"
+      @close="closeSideBySide"
+    />
+  </template>
   <!-- This component contains the content of the source collection view -->
-  <div id="source-collection-view">
+  <div v-else id="source-collection-view">
     <q-card flat bordered class="my-card q-ma-sm" style="width: 1000px">
       <!-- header -->
       <!--<q-item class="q-ma-sm">
@@ -79,6 +87,13 @@
                         @click="sourceDocument.sentenceTree.selected = false"
                         >Deselect all</q-btn
                       >
+                      <q-btn
+                        size="sm"
+                        class="float-right"
+                        icon="mdi-content-copy"
+                        @click="showNewVersion(sourceDocument)"
+                        >New version</q-btn
+                      >
                     </q-card-section>
                     <q-card-section class="q-pt-none expansion-items">
                       <ListComponent :sourceDocument="sourceDocument" />
@@ -110,18 +125,24 @@
 <script>
 import SourceLoader from '../components/SourceLoader.vue'
 import ListComponent from '../components/ListComponent.vue'
+import NewSourceVersionScreen from '../components/NewSourceVersionScreen.vue'
+import { SourceDocument } from '../model/sourceDocument.js'
 import { useRegelStore } from '../stores/regel.js'
 
 export default {
   components: {
     ListComponent,
     SourceLoader,
+    NewSourceVersionScreen,
   },
   data: () => ({
     expandedSources: [],
     splitterModel: 20,
     tab: 0,
     store: useRegelStore(),
+    oldSourceDocument: null,
+    newSourceDocument: null,
+    showVersionsSideBySide: false,
   }),
   computed: {
     sourceDocuments() {
@@ -138,6 +159,26 @@ export default {
     },
     abbreviateTitle: function (name) {
       return name === 'General Data Protection Regulation' ? 'GDPR' : name
+    },
+    showNewVersion(sourceDocument) {
+      this.oldSourceDocument = sourceDocument
+      //check if a new version has already been created. if so show that one, else create a new document
+      let newDoc = this.store.sourceDocuments.find(
+        (d) => d.isUpdateOf && d.isUpdateOf == sourceDocument.id,
+      )
+      if (!newDoc) {
+        newDoc = new SourceDocument(sourceDocument.jsonLd, sourceDocument.id)
+        //update title, for now: add '_new'
+        newDoc.title += '_new'
+        this.store.sourceDocuments.push(newDoc)
+      }
+      this.newSourceDocument = newDoc
+      this.showVersionsSideBySide = true //show old and new side by side
+    },
+    closeSideBySide() {
+      this.showVersionsSideBySide = false
+      this.newSourceDocument = null
+      this.oldSourceDocument = null
     },
   },
 }

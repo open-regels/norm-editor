@@ -4,3 +4,4 @@ flask
 rdflib
 flask-cors
 PyLD
+rfc3987

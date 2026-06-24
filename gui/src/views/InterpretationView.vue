@@ -5,6 +5,7 @@ import FramesView from './FramesView.vue'
 import AnnotationPanel from '../components/AnnotationPanel.vue'
 import AnnotationList from '../components/AnnotationList.vue'
 import AddingAnnotationToFramePanel from '../components/AddingAnnotationToFramePanel.vue'
+import NlpModal from '../components/NlpModal.vue'
 import { useRegelStore } from '../stores/regel.js'
 
 export default {
@@ -18,6 +19,7 @@ export default {
     AnnotationPanel,
     AnnotationList,
     AddingAnnotationToFramePanel,
+    NlpModal,
   },
   computed: {
     sourceViewIsCollapsed() {
@@ -56,6 +58,8 @@ export default {
   <AnnotationList />
   <!-- panel that appears when user is adding an annotation to a frame -->
   <AddingAnnotationToFramePanel />
+  <!-- NLP recommendation review modal (opens when applyNlpToSource is triggered) -->
+  <NlpModal />
 </template>
 
 <style scoped lang="css"></style>

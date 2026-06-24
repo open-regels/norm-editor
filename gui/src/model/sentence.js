@@ -16,6 +16,7 @@ export class Sentence {
     this._collapsed = false //collapse or expand this node to hide/show its children
     this._selected = false //selected by the user to be included in the interpretation
     this._isHeader = false //corresponding element in source has a 'containsAsHeader' attribute
+    this._isRevisionOf = null //sentence id in previous version, if this sentence is edited in the new version of the source
   }
 
   //set text and create snippet
@@ -24,6 +25,14 @@ export class Sentence {
     this._snippets = [
       new Snippet(this, [0, this._text.length]), //sentence, character range
     ]
+  }
+
+  get isRevisionOf() {
+    return this._isRevisionOf
+  }
+
+  set isRevisionOf(sentenceId) {
+    this._isRevisionOf = sentenceId
   }
 
   set id(id) {

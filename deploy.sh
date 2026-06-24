@@ -12,6 +12,9 @@ WEB_APP_NAME="${WEB_APP_NAME:-web}"
 IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD)}"
 DNS_ZONE_NAME="${DNS_ZONE_NAME:-}"
 
+OUTPUT_DIR="${OUTPUT_DIR:-${PWD}/certs}"
+
+
 # ── Required secrets (no defaults) ───────────────────────────────────────────
 if [[ -z "${TRIPLY_KEY_R:-}" ]]; then
   echo "Error: TRIPLY_KEY_R is not set"

@@ -45,6 +45,11 @@ export const useRegelStore = defineStore('regel', {
       showDependenciesBetweenActs: false, //whether or not to show dependeny relations 'Before' between acts
       availableTasksInTripleStore: [], // list of tasks available at TriplyDB
       showTaskOverview: false,
+      selectedNode: null, //node that is selected in the network visualization
+      network: null, //network model for the node-link visualization
+      networkZoomTransform: null, // default zoom transform for the network view
+      showNlpModal: false, // whether or not the NLP modal is open
+      nlpResults: [], // array of sentences to be sent to the NLP model
     }
   },
   actions: {
@@ -65,8 +70,10 @@ export const useRegelStore = defineStore('regel', {
           break
       }
       frame.typeId = frameTypeId
-      if (subTypeId) {
-        frame.subTypeId = subTypeId
+      // facts carry subtypes in the subTypeIds array (the canonical field used by
+      // the editor, frame list and visualization). Push rather than set a singular field.
+      if (subTypeId && !frame.subTypeIds.includes(subTypeId)) {
+        frame.subTypeIds.push(subTypeId)
       }
 
       if (annotation) {
@@ -150,6 +157,24 @@ export const useRegelStore = defineStore('regel', {
     },
     setTaskOverview(status) {
       this.$state.showTaskOverview = status
+    },
+    setNetwork(network) {
+      this.$state.network = network
+    },
+    setNetworkZoom(zoom) {
+      this.$state.networkZoomTransform = zoom
+    },
+    setNlpModal(value) {
+      this.$state.showNlpModal = value
+    },
+    setNlpResults(payload) {
+      if (Array.isArray(payload)) {
+        // Reset the array if an array is passed
+        this.$state.nlpResults = payload
+      } else {
+        // Otherwise, push the single sentence
+        this.$state.nlpResults.push(payload)
+      }
     },
 
     loadInterpretationForDebugging() {

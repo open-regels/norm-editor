@@ -28,6 +28,7 @@ from rdflib import Graph, Dataset, Namespace, RDF, BNode, URIRef, Literal, XSD, 
 from rdflib.collection import Collection
 from rdflib.exceptions import UniquenessError
 from pyld import jsonld
+from rfc3987 import parse
 import requests
 import uuid
 from datetime import datetime
@@ -56,6 +57,21 @@ def generate_unique_uri():
     timestamp = datetime.now(pytz.utc).strftime("%Y%m%d%H%M%S%f")
     return f"{unique_id}{timestamp}"
 
+def is_iri(string):
+    try:
+        parse(str(string), rule='IRI')
+        return True
+    except:
+        return False
+
+def convert_id_to_iri(namespace, id):
+    """
+    If id is already a iri, return the iri. Otherwise, convert to iri with the provided namespace.
+    """
+    if is_iri(id):
+        return URIRef(id)
+    else:
+        return URIRef(f"{namespace}{id}")
 
 def process_comment(comment, g, Oa):
     """
@@ -177,7 +193,7 @@ def process_structure(structure, g, Example, Flint, parent_uri=None, from_named_
         elif use_bnodes:
             unique_uri = BNode()
         else:
-            unique_uri = URIRef(f"{Example}{generate_unique_uri()}")
+            unique_uri = convert_id_to_iri(Example, generate_unique_uri())
         g.add((unique_uri, RDF.type, Flint.ComplexFact))
         # Add the function, if there is one
         # NOTE the editor might have "meaningless" parent-child levels without functions
@@ -202,7 +218,7 @@ def process_structure(structure, g, Example, Flint, parent_uri=None, from_named_
 
     # AtomicFact
     elif structure.get('frame'):
-        top_uri = URIRef(f"{Example}{structure['frame']}")
+        top_uri = convert_id_to_iri(Example, structure['frame'])
 
     # Debug
     elif not from_named_node:
@@ -257,7 +273,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
     framesets = []
     # Flint ontology metadata to annotate framesets with
     flint_onto_iri = URIRef("http://ontology.tno.nl/normengineering/flint")
-    flint_version_iri = URIRef("http://ontology.tno.nl/normengineering/flint/0.8.0")
+    flint_version_iri = URIRef("http://ontology.tno.nl/normengineering/flint/1.0.0")
 
     # I iterate through the list of dictionaries and I look for the key "id" and build the uri.
     # for instance: 'id': 'd14a1648-f07c-48b8-ac0a-e07ccf2e95e2' becomes --> Editor:d14a1648-f07c-48b8-ac0a-e07ccf2e95e2
@@ -271,8 +287,8 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
                 source_json.pop("@id") # Drop the named graph identifier so rdflib does not choke on it
                 expanded = jsonld.expand(source_json, {"base": "http://choppr.app/"}) # Expand using PyLD before parsing in RDFLib, as PyLD has better support for compacted JSON-LD
                 source_graph = Graph()
-                for triple in expanded:
-                    source_graph.parse(data=triple, format='json-ld')
+                for json_graph in expanded:
+                    source_graph.parse(data=json_graph, format='json-ld')
                 # Include selected sentence IDs
                 source_root = next(source_graph.subjects(predicate=RDF.type, object=Source.Source))
                 if source_root:
@@ -307,7 +323,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
             if 'id' in item and 'typeId' in item:
                 id_value = item['id']
                 type_value = item['typeId']
-                uri = URIRef(f"{Example}{id_value}")
+                uri = convert_id_to_iri(Example, id_value)
                 g.add((frameset, CO.element, uri))
 
             # If the typeId is "other," then the uri is instantiated as a fact. If the typeid is claim_duty, the uri is instatiated
@@ -344,7 +360,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
                 # Create OWL.sameAs relationship with dutyId
                 if 'dutyId' in item:
                     duty_id = item['dutyId']
-                    duty_uri = URIRef(f"{Example}{duty_id}")
+                    duty_uri = convert_id_to_iri(Example, duty_id)
                     g.add((uri, OWL.sameAs, duty_uri))
                     g.add((duty_uri, RDF.type, Flint.Duty))
 
@@ -419,7 +435,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
 
             if 'holderId' in item:
                 holder_Id = item['holderId']
-                holder_uri = URIRef(f"{Example}{holder_Id}")
+                holder_uri = convert_id_to_iri(Example, holder_Id)
 
                 g.add((uri, Flint.hasHolder, holder_uri))
                 g.add((holder_uri, RDF.type, Flint.Agent))
@@ -429,7 +445,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
 
             if 'claimantId' in item:
                 claimant_Id = item['claimantId']
-                claimant_uri = URIRef(f"{Example}{claimant_Id}")
+                claimant_uri = convert_id_to_iri(Example, claimant_Id)
 
                 g.add((uri, Flint.hasClaimant, claimant_uri))
                 g.add((claimant_uri, RDF.type, Flint.Agent))
@@ -442,7 +458,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
 
             if 'actionId' in item:
                 action_id = item['actionId']
-                action_uri = URIRef(f"{Example}{action_id}")
+                action_uri = convert_id_to_iri(Example, action_id)
 
                 g.add((uri, Flint.hasAction, action_uri))
                 g.add((action_uri, RDF.type, Flint.Action))
@@ -456,7 +472,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
 
             if 'actorId' in item:
                 actor_id = item['actorId']
-                actor_uri = URIRef(f"{Example}{actor_id}")
+                actor_uri = convert_id_to_iri(Example, actor_id)
 
                 if type_value == "claim_duty":
                     # Use Flint.hasClaimant for claim-duty
@@ -474,7 +490,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
 
             if 'objectId' in item:
                 object_id = item['objectId']
-                object_uri = URIRef(f"{Example}{object_id}")
+                object_uri = convert_id_to_iri(Example, object_id)
 
                 g.add((uri, Flint.hasObject, object_uri))
                 g.add((object_uri, RDF.type, Flint.Object))
@@ -486,7 +502,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
 
             if 'recipientId' in item:
                 recipient_id = item['recipientId']
-                recipient_uri = URIRef(f"{Example}{recipient_id}")
+                recipient_uri = convert_id_to_iri(Example, recipient_id)
 
                 g.add((uri, Flint.hasRecipient, recipient_uri))
                 g.add((recipient_uri, RDF.type, Flint.Agent))
@@ -504,7 +520,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
                     else:
                         # Assume the element itself is the identifier string
                         element_id = element
-                    creates_uri = URIRef(f"{Example}{element_id}")
+                    creates_uri = convert_id_to_iri(Example, element_id)
                     g.add((uri, Flint.creates, creates_uri))
 
             # I connect the act to the uri of the (simple) fact that the act terminates. for instance -->
@@ -520,12 +536,12 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
                     else:
                         # Assume the element itself is the identifier string
                         element_id = element
-                    terminates_uri = URIRef(f"{Example}{element_id}")
+                    terminates_uri = convert_id_to_iri(Example, element_id)
                     g.add((uri, Flint.terminates, terminates_uri))
 
             # for complex structures
 
-            item_uri = URIRef(f"{Example}{item['id']}") if 'id' in item else None
+            item_uri = convert_id_to_iri(Example, item['id']) if 'id' in item else None
 
             # Process 'subdivision'
             if 'subdivision' in item:
@@ -543,7 +559,7 @@ def process_json_data(json_data, return_as_graph=False, use_bnodes=True, seriali
                 # Check if the precondition contains a frame directly
                 if 'frame' in precondition:
                     frame_id = precondition['frame']
-                    frame_uri = URIRef(f"{Example}{frame_id}")
+                    frame_uri = convert_id_to_iri(Example, frame_id)
                     g.add((uri, Flint.hasPrecondition, frame_uri))
 
                 # If the precondition contains nested structure, process it
@@ -614,7 +630,7 @@ def process_source(annotation, uri):
                     # Add IRI of the specific element, if available
                     if "sentenceIri" in snippet:
                         elem_iri_suffix = snippet['sentenceIri']
-                        element_iri = URIRef(f"{doc_iri}/{elem_iri_suffix}")
+                        element_iri = URIRef(f"{doc_iri.rstrip('/')}/{elem_iri_suffix}")
                         g.add((text_fragment_iri, Source.isFragmentOf, element_iri))
 
             # Process source content
@@ -666,7 +682,7 @@ def get_api_token():
 def send_data_to_triply(rdf_data, graph_id, api_token):
     # function to send data to triply as specified in triply doc on API
     # url = 'https://api.normativesystems.triply.cc/datasets/giuliabiagioni/Editor/jobs'
-    url = f"{TRIPLY_BASE_URL}"
+    url = f"{TRIPLY_URL}"
     headers = {
         'Authorization': f'Bearer {api_token}'
     }

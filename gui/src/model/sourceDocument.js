@@ -1,7 +1,7 @@
 import { Sentence } from './sentence.js'
 
 export class SourceDocument {
-  constructor(jsonLdObject) {
+  constructor(jsonLdObject, isUpdateOf = null) {
     this._id = jsonLdObject['@context']['@base']
     const rootElement = jsonLdObject['@graph'].find((d) => d['@type'] == 'src:Source')
     this._title = rootElement.title
@@ -15,6 +15,9 @@ export class SourceDocument {
 
     //keep original jsonLd so it can be stored together with the interpretation
     this._jsonLd = jsonLdObject
+
+    //the id of the older version of the document that this is based on, if any.
+    this._isUpdateOf = isUpdateOf
   }
 
   get id() {
@@ -22,6 +25,12 @@ export class SourceDocument {
   }
   get title() {
     return this._title
+  }
+  set title(title) {
+    this._title = title
+  }
+  get isUpdateOf() {
+    return this._isUpdateOf
   }
   get sentenceTree() {
     return this._sentenceTree

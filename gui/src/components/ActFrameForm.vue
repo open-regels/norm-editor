@@ -245,80 +245,23 @@ export default {
       }
     },
     async sendDataToNlp(sentence) {
+      // fetch the NLP prediction for a single sentence; loading drives nlpIsBusy
       sentence.loading = true
       const response = await fetchNlpPrediction(sentence.text)
-      //filter out entries with no role
-      let entities = response.predicted_entities //.filter(([_, role]) => role != "None")
-
       sentence.loading = false
-
-      //ignore entities that have special tokens like '[CLS]'.
-      entities = entities.filter(([token, _]) => sentence.text.indexOf(token) != -1)
-
-      //current character range of subsequent tokens with equal roles
-      let characterRangeStart = 0
-      let characterRangeEnd = 0
-      entities.forEach(([token, role], index) => {
-        //get start and end index of token in sentence
-        const tokenRange = this.getRange(sentence.text, token, characterRangeEnd)
-
-        characterRangeEnd = tokenRange[1]
-
-        if (
-          (index < entities.length - 1 && role != entities[index + 1][1]) ||
-          index == entities.length - 1
-        ) {
-          //next token has different role, or this is last token
-          //create annotation for current sequence of tokens with same role
-          //unless the role is None
-          if (role != 'None') {
-            const annotation = new Annotation()
-            //create fact for this annotation, use the role suggested by NLP to set the correct subtype
-            const subTypeId = this.nlpRoleToSubtype[role]
-            this.store.addNewFrame({
-              frameTypeId: 'fact',
-              subTypeId: subTypeId,
-              annotation: annotation,
-              openInEditor: false,
-            })
-            //get snippets that are covered by the character range
-            const selectionAsSnippets = getSelectedRangeAsSnippets(sentence, [
-              characterRangeStart,
-              characterRangeEnd,
-            ])
-            //split snippets, and return those that fit the character range
-            const selectedSnippets = splitAndReturnSelectedSnippets(
-              selectionAsSnippets,
-              this.sentences,
-            )
-            selectedSnippets.forEach((s) => {
-              s.addAnnotation(annotation)
-            })
-            //set length of annotation in number of snippets. this is used to set the order of the underlining: long annotations
-            //will be closer to the text than shorter ones
-            annotation.nrSnippets = selectedSnippets.length
-            //update underlining of annotations in the source text, for the currently showing document
-            setVerticalPositionOfAnnotationLines(this.store.$state.displayedSourceDocument)
-          }
-          //start new sequence of tokens
-          characterRangeStart = tokenRange[0]
-        }
-      })
+      return response
     },
-    getRange(string, token, lastIndex) {
-      // how about a potential second occurrence of the same token?
-      const index = string.indexOf(token, lastIndex)
-      if (index !== -1) {
-        const endIndex = index + token.length
-        return [index, endIndex]
-      } else {
-        return null
+    async applyNlpToSource() {
+      // gather predictions for each source sentence, then open the review modal.
+      // The user reviews/accepts recommendations in NlpModal, which integrates
+      // accepted ones into the interpretation.
+      const results = []
+      for (const sentence of this.sentences) {
+        const response = await this.sendDataToNlp(sentence)
+        results.push({ sentence, predictions: response?.predicted_entities })
       }
-    },
-    applyNlpToSource() {
-      this.sentences.forEach((sentence) => {
-        this.sendDataToNlp(sentence)
-      })
+      this.store.setNlpResults(results)
+      this.store.setNlpModal(true)
     },
     copyIdToClipboard() {
       navigator.clipboard.writeText(this.frame.id)

@@ -63,7 +63,7 @@
       caption="Step 3"
       :header-nav="store.step > 3"
     >
-      <InterpretationView 
+      <InterpretationView
         @update-stepper="updateStepperValue"
         @decrease-stepper="decreaseStepperValue"
       />
@@ -71,22 +71,35 @@
     </q-step>
     <q-step
       :name="4"
-      title="Validate interpretations"
-      icon="mdi-timeline-check-outline"
+      title="View interpretation"
+      icon="mdi-file-tree"
       :done="store.step > 4"
-      disable
+      done-color="green"
       caption="Step 4"
-      :header-nav="store.step > 4"
+      :header-nav="store.step > 3"
+      class="row"
+      style="min-height: calc(100vh - 200px)"
     >
+      <VisualizationView />
     </q-step>
     <q-step
       :name="5"
-      title="Perform task"
-      icon="mdi-playlist-check"
+      title="Validate interpretations"
+      icon="mdi-timeline-check-outline"
       :done="store.step > 5"
       disable
       caption="Step 5"
       :header-nav="store.step > 5"
+    >
+    </q-step>
+    <q-step
+      :name="6"
+      title="Perform task"
+      icon="mdi-playlist-check"
+      :done="store.step > 6"
+      disable
+      caption="Step 6"
+      :header-nav="store.step > 6"
     >
     </q-step>
      <!-- adding message slot, thus making the save/load interpretation tasks always accessible  -->
@@ -120,6 +133,7 @@ import { defineComponent } from 'vue'
 import TaskDefinitionView from '../views/TaskDefinitionView.vue'
 import SourceCollectionView from '../views/SourceCollectionView.vue'
 import InterpretationView from '../views/InterpretationView.vue'
+import VisualizationView from '../views/visualization/VisualizationView.vue'
 import LoadSaveInterpretationBanner from '../components/LoadSaveIntepretationBanner.vue'
 import { alertWidget } from '../helpers/alertWidget.js'
 import { retrieveDeploymentInformation } from '../helpers/utilities.js'
@@ -142,6 +156,7 @@ export default
         TaskRetrieval,
         LoadSaveInterpretationBanner,
         InterpretationView,
+        VisualizationView,
         SourceCollectionView,
         TaskDefinitionView,
       },
