@@ -25,6 +25,7 @@ export const useRegelStore = defineStore('regel', {
   state() {
     return {
       step: 1, //step in the process
+      activeView: null, //currently shown view in the top NavigationBar shell
       frames: [], //list of frames in interpretation
       frameBeingEdited: null, //frame for which editor-pane is opened
       framesOpenInEditor: [], //list of frames in edit mode. any new frames are not saved to the frames list.

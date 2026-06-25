@@ -255,7 +255,9 @@ var commonEnv = [
   { name: 'UNWRAP_BACKEND_URL',  value: 'http://unwrap-api.${domain}' }
   { name: 'NLP_BACKEND_URL',     value: 'http://nlp-api.${domain}' }
   { name: 'WRAP_UP_BACKEND_URL', value: 'http://wrap-up-api.${domain}' }
-  { name: 'REVISION',            value: imageTag }
+  { name: 'VERSION',              value: imageTag }
+  { name: 'REPOSITORY_URL',        value: 'https://git.open-regels.nl/regels/editor'}
+  { name: 'BRANCH',              value: 'main' }
 ]
 
 var configJson = '{"triply_endpoint":"https://api.open-regels.triply.cc/","triply_url":"https://open-regels.triply.cc/","triply_key_r":"${triplyKeyR}","triply_dataset":"datasets/tno/editor/sparql","int_backend_url":"http://backend.${domain}","ext_backend_url":"http://backend.${domain}","unwrap_backend_url":"http://unwrap-api.${domain}","nlp_backend_url":"http://nlp-api.${domain}","wrap_up_backend_url":"http://wrap-up-api.${domain}"}'
