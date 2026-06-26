@@ -1,0 +1,353 @@
+{
+  "generatedAt": "2026-06-29T10:33:30.781Z",
+  "versions": {
+    "gui": "0.2.0",
+    "backend": "1.2.0",
+    "nlp-api": "0.3.0",
+    "unwrap-api": "0.3.0",
+    "wrap-up-api": "0.3.0",
+    "nginx": "0.3.0"
+  },
+  "releases": [
+    {
+      "version": "Unreleased",
+      "date": "2026-06-26T14:02:37+02:00",
+      "changes": {
+        "other": [
+          {
+            "hash": "661b972786eefe29fc505795cf5e17675804c24d",
+            "shortHash": "661b97278",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds changelog to navigation bar.",
+            "description": "Adds changelog to navigation bar.",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-26T14:02:37+02:00"
+          },
+          {
+            "hash": "9df60bef8571b34278bebf2a093e208c79fb921b",
+            "shortHash": "9df60bef8",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Fundamental changes to the GUI:",
+            "description": "Fundamental changes to the GUI:",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-25T11:38:23+02:00"
+          },
+          {
+            "hash": "f5458155a40a3e4928417bc99e0f1e9699222a90",
+            "shortHash": "f5458155a",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Backports TNO work.",
+            "description": "Backports TNO work.",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-24T14:47:19+02:00"
+          },
+          {
+            "hash": "558e56721b312ee8ad4d28401317e7288ea310f5",
+            "shortHash": "558e56721",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Updates SSL termination and deployment.",
+            "description": "Updates SSL termination and deployment.",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-09T10:19:43+02:00"
+          },
+          {
+            "hash": "cf1cb48aa37ee695d532ed40f23f1faf98f47a19",
+            "shortHash": "cf1cb48aa",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds DNS zone.",
+            "description": "Adds DNS zone.",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T15:31:59+02:00"
+          },
+          {
+            "hash": "c66a254da405b95d15b786770cfeb222dd93a8ef",
+            "shortHash": "c66a254da",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Updates README.",
+            "description": "Updates README.",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:45:07+02:00"
+          },
+          {
+            "hash": "c9e2662df064594f85ec517c5ccb1b40662b56c2",
+            "shortHash": "c9e2662df",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds infra and deployment",
+            "description": "Adds infra and deployment",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:28:06+02:00"
+          },
+          {
+            "hash": "490f108130e6d61cc5fd0aee1cf55e1dc72aef21",
+            "shortHash": "490f10813",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds wrap up api",
+            "description": "Adds wrap up api",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:26:46+02:00"
+          },
+          {
+            "hash": "eb563dd48704c768f4793b1fb6d0c6ed9b522cb1",
+            "shortHash": "eb563dd48",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds unwrap api",
+            "description": "Adds unwrap api",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:26:30+02:00"
+          },
+          {
+            "hash": "260e5549198204969ca25a23d4189f3549c49ded",
+            "shortHash": "260e55491",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds testing files",
+            "description": "Adds testing files",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:26:15+02:00"
+          },
+          {
+            "hash": "31e67097976aca1397dc87882df3a5c7a5c98778",
+            "shortHash": "31e670979",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds backend to repo",
+            "description": "Adds backend to repo",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:25:16+02:00"
+          },
+          {
+            "hash": "aab50b980a0f55f161552712847407249e323904",
+            "shortHash": "aab50b980",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds nginx proxy to repo",
+            "description": "Adds nginx proxy to repo",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:23:37+02:00"
+          },
+          {
+            "hash": "3f0cef6bf1644558a83469a6162a2772def03bdf",
+            "shortHash": "3f0cef6bf",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds nlp_api to repo",
+            "description": "Adds nlp_api to repo",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:23:21+02:00"
+          },
+          {
+            "hash": "7d4602e9c4dcc52cf325d29e71c34f19b903e250",
+            "shortHash": "7d4602e9c",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Adds gui to repo",
+            "description": "Adds gui to repo",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:23:07+02:00"
+          },
+          {
+            "hash": "9e9d64791aa9b2b3cdd5c92fef99435c6620c809",
+            "shortHash": "9e9d64791",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Initial commit",
+            "description": "Initial commit",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-02T09:22:47+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "661b972786eefe29fc505795cf5e17675804c24d",
+          "shortHash": "661b97278",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds changelog to navigation bar.",
+          "description": "Adds changelog to navigation bar.",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-26T14:02:37+02:00"
+        },
+        {
+          "hash": "9df60bef8571b34278bebf2a093e208c79fb921b",
+          "shortHash": "9df60bef8",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Fundamental changes to the GUI:",
+          "description": "Fundamental changes to the GUI:",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-25T11:38:23+02:00"
+        },
+        {
+          "hash": "f5458155a40a3e4928417bc99e0f1e9699222a90",
+          "shortHash": "f5458155a",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Backports TNO work.",
+          "description": "Backports TNO work.",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-24T14:47:19+02:00"
+        },
+        {
+          "hash": "558e56721b312ee8ad4d28401317e7288ea310f5",
+          "shortHash": "558e56721",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Updates SSL termination and deployment.",
+          "description": "Updates SSL termination and deployment.",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-09T10:19:43+02:00"
+        },
+        {
+          "hash": "cf1cb48aa37ee695d532ed40f23f1faf98f47a19",
+          "shortHash": "cf1cb48aa",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds DNS zone.",
+          "description": "Adds DNS zone.",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T15:31:59+02:00"
+        },
+        {
+          "hash": "c66a254da405b95d15b786770cfeb222dd93a8ef",
+          "shortHash": "c66a254da",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Updates README.",
+          "description": "Updates README.",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:45:07+02:00"
+        },
+        {
+          "hash": "c9e2662df064594f85ec517c5ccb1b40662b56c2",
+          "shortHash": "c9e2662df",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds infra and deployment",
+          "description": "Adds infra and deployment",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:28:06+02:00"
+        },
+        {
+          "hash": "490f108130e6d61cc5fd0aee1cf55e1dc72aef21",
+          "shortHash": "490f10813",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds wrap up api",
+          "description": "Adds wrap up api",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:26:46+02:00"
+        },
+        {
+          "hash": "eb563dd48704c768f4793b1fb6d0c6ed9b522cb1",
+          "shortHash": "eb563dd48",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds unwrap api",
+          "description": "Adds unwrap api",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:26:30+02:00"
+        },
+        {
+          "hash": "260e5549198204969ca25a23d4189f3549c49ded",
+          "shortHash": "260e55491",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds testing files",
+          "description": "Adds testing files",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:26:15+02:00"
+        },
+        {
+          "hash": "31e67097976aca1397dc87882df3a5c7a5c98778",
+          "shortHash": "31e670979",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds backend to repo",
+          "description": "Adds backend to repo",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:25:16+02:00"
+        },
+        {
+          "hash": "aab50b980a0f55f161552712847407249e323904",
+          "shortHash": "aab50b980",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds nginx proxy to repo",
+          "description": "Adds nginx proxy to repo",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:23:37+02:00"
+        },
+        {
+          "hash": "3f0cef6bf1644558a83469a6162a2772def03bdf",
+          "shortHash": "3f0cef6bf",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds nlp_api to repo",
+          "description": "Adds nlp_api to repo",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:23:21+02:00"
+        },
+        {
+          "hash": "7d4602e9c4dcc52cf325d29e71c34f19b903e250",
+          "shortHash": "7d4602e9c",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Adds gui to repo",
+          "description": "Adds gui to repo",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:23:07+02:00"
+        },
+        {
+          "hash": "9e9d64791aa9b2b3cdd5c92fef99435c6620c809",
+          "shortHash": "9e9d64791",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Initial commit",
+          "description": "Initial commit",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-02T09:22:47+02:00"
+        }
+      ]
+    }
+  ]
+}

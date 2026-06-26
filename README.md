@@ -334,6 +334,69 @@ docker push <registry>/interpretation-editor-nginx:<tag>
 
 ---
 
+## Versioning & changelog
+
+### Component versions (SemVer)
+
+Each deployable component has its own [SemVer](https://semver.org/) version. The single source of truth is **`versions.json`** at the repo root:
+
+```json
+{
+  "gui": "0.0.1",
+  "backend": "1.0.0",
+  "nlp-api": "0.1.0",
+  "unwrap-api": "0.1.0",
+  "wrap-up-api": "0.1.0",
+  "nginx": "0.1.0"
+}
+```
+
+Use `scripts/bump-version.mjs` to read or update versions. It writes the new version to `versions.json`, to a plain-text `VERSION` file in each component directory (so it can be `COPY`'d into the image / read at runtime), and to the `version` field of `package.json` for node components (`gui`, `backend`).
+
+```bash
+node scripts/bump-version.mjs list                 # show current versions
+node scripts/bump-version.mjs gui patch            # 0.0.1 -> 0.0.2
+node scripts/bump-version.mjs backend minor        # 1.0.0 -> 1.1.0
+node scripts/bump-version.mjs nlp-api set 2.0.0    # set an exact version
+node scripts/bump-version.mjs --all patch          # bump every component
+node scripts/bump-version.mjs sync                 # rewrite VERSION/package.json from versions.json
+```
+
+Components: `gui`, `backend`, `nlp-api`, `unwrap-api`, `wrap-up-api`, `nginx`.
+
+### Changelog (JSON)
+
+`scripts/generate-changelog.mjs` builds a JSON changelog from git history for display in the app. Releases are grouped by git tag (newest first); commits after the latest tag — or all commits if there are no tags — go under `"Unreleased"`. Commit subjects are parsed as [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: description`) so the UI can group changes by type.
+
+```bash
+node scripts/generate-changelog.mjs                                  # writes ./changelog.json
+node scripts/generate-changelog.mjs --out gui/public/changelog.json  # served by the GUI at /changelog.json
+node scripts/generate-changelog.mjs --stdout                         # print instead of writing
+```
+
+Regenerate `gui/public/changelog.json` and commit it as part of cutting a release (the GUI can then `fetch('/changelog.json')` to display it). Run it outside the Docker build, since it needs the `.git` history.
+
+Output shape:
+
+```json
+{
+  "generatedAt": "<iso>",
+  "versions": { "gui": "0.0.1", "...": "..." },
+  "releases": [
+    {
+      "version": "Unreleased",
+      "date": "<iso>",
+      "changes": { "feat": [ ... ], "fix": [ ... ], "other": [ ... ] },
+      "commits": [
+        { "hash": "...", "shortHash": "...", "type": "feat", "scope": null, "breaking": false, "subject": "...", "description": "...", "author": "...", "date": "<iso>" }
+      ]
+    }
+  ]
+}
+```
+
+---
+
 ## Project structure
 
 ```
@@ -358,9 +421,13 @@ docker push <registry>/interpretation-editor-nginx:<tag>
 ├── nlp_api/                   # NLP processing service
 ├── scripts/
 │   ├── bootstrap-dns.sh       # Creates the Azure DNS zone and prints nameservers (run once)
-│   └── issue-cert.sh          # Obtains/renews a Let's Encrypt cert and exports SSL_* env vars
+│   ├── issue-cert.sh          # Obtains/renews a Let's Encrypt cert and exports SSL_* env vars
+│   ├── bump-version.mjs       # SemVer bump per component; syncs versions.json + VERSION files
+│   └── generate-changelog.mjs # Builds changelog.json from git history for display
 ├── unwrap_api/                # Graph unwrapping service
 ├── wrap_up_api/               # Graph wrapping service
+├── versions.json              # Source of truth for per-component SemVer versions
+├── changelog.json             # Generated JSON changelog (regenerate before releases)
 ├── docker-compose.yml
 └── deploy.sh
 ```

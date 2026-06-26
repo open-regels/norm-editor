@@ -11,10 +11,35 @@
          </div>
     </div>
     <div class="q-ml-lg col">
-      <div class="float-right">
-        <LoadSaveInterpretationBanner/></div>
+      <div class="float-right row items-center no-wrap">
+        <q-btn
+          flat
+          round
+          dense
+          icon="mdi-history"
+          color="primary"
+          class="q-mr-sm"
+          @click="showChangelog = true"
+        >
+          <q-tooltip>What's new</q-tooltip>
+        </q-btn>
+        <LoadSaveInterpretationBanner />
+      </div>
     </div>
   </div>
+
+  <!-- Changelog dialog, opened from the "What's new" button -->
+  <q-dialog v-model="showChangelog">
+    <q-card style="width: 720px; max-width: 92vw">
+      <q-card-section class="row items-center q-pb-none">
+        <q-space />
+        <q-btn icon="mdi-close" flat round dense v-close-popup />
+      </q-card-section>
+      <q-card-section class="q-pt-none scroll" style="max-height: 80vh">
+        <Changelog />
+      </q-card-section>
+    </q-card>
+  </q-dialog>
 </template>
 
 <script>
@@ -23,10 +48,12 @@ import SourceCollectionView from "../views/SourceCollectionView.vue";
 import InterpretationView from "../views/InterpretationView.vue";
 import VisualizationView from "../views/visualization/VisualizationView.vue";
 import LoadSaveInterpretationBanner from "./LoadSaveIntepretationBanner.vue"
+import Changelog from "./Changelog.vue"
 import { markRaw } from 'vue' //to prevent components from becoming reactive
 
 export default {
     data: () => ({
+    showChangelog: false,
     views: [
       {
         id: 0,
@@ -77,7 +104,8 @@ export default {
   },
   emits: ["changed"],
   components: {
-    LoadSaveInterpretationBanner
+    LoadSaveInterpretationBanner,
+    Changelog
   },
   mounted() {
     this.updateActiveView(this.views[0])

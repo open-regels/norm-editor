@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/*
+ * generate-changelog.mjs — build a JSON changelog from git history for display.
+ *
+ * Releases are grouped by git tag (newest first). Commits made after the latest
+ * tag are grouped under "Unreleased". If there are no tags, all commits go under
+ * "Unreleased". Commit subjects are parsed as Conventional Commits
+ * (type(scope)!: description) so the UI can group them by type.
+ *
+ * Usage:
+ *   node scripts/generate-changelog.mjs                 # writes ./changelog.json
+ *   node scripts/generate-changelog.mjs --out gui/public/changelog.json
+ *   node scripts/generate-changelog.mjs --stdout        # print to stdout instead
+ *
+ * Output shape:
+ *   {
+ *     "generatedAt": "<iso>",
+ *     "versions": { ...current versions.json... },
+ *     "releases": [
+ *       {
+ *         "version": "Unreleased" | "<tag>",
+ *         "date": "<iso>",
+ *         "changes": { "feat": [...], "fix": [...], "other": [...], ... },
+ *         "commits": [ { hash, shortHash, type, scope, breaking, subject, description, author, date } ]
+ *       }
+ *     ]
+ *   }
+ */
+
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+// unit/field separators unlikely to appear in commit text
+const FS = '\x1f' // between fields
+const RS = '\x1e' // between records
+
+function git(args) {
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' })
+}
+
+function readVersions() {
+  const f = join(ROOT, 'versions.json')
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}
+}
+
+const CONVENTIONAL_RE = /^(\w+)(?:\(([^)]+)\))?(!)?:\s*(.+)$/
+
+function parseCommit(raw) {
+  const [hash, author, date, subject, body = ''] = raw.split(FS)
+  const m = CONVENTIONAL_RE.exec(subject || '')
+  let type = 'other'
+  let scope = null
+  let breaking = false
+  let description = subject
+  if (m) {
+    type = m[1].toLowerCase()
+    scope = m[2] || null
+    breaking = m[3] === '!'
+    description = m[4]
+  }
+  if (/BREAKING[ -]CHANGE/.test(body)) breaking = true
+  return {
+    hash,
+    shortHash: hash.slice(0, 9),
+    type,
+    scope,
+    breaking,
+    subject,
+    description,
+    author,
+    date,
+  }
+}
+
+// list commits in a range (or all if range is null), newest first
+function commitsInRange(range) {
+  const fmt = ['%H', '%an', '%ad', '%s', '%b'].join(FS) + RS
+  const args = ['log', `--pretty=format:${fmt}`, '--date=iso-strict']
+  if (range) args.push(range)
+  const out = git(args)
+  return out
+    .split(RS)
+    .map((r) => r.trim())
+    .filter(Boolean)
+    .map(parseCommit)
+}
+
+function groupByType(commits) {
+  const groups = {}
+  for (const c of commits) {
+    ;(groups[c.type] ||= []).push(c)
+  }
+  return groups
+}
+
+function getTags() {
+  // newest first by the date the tag points at
+  const out = git(['tag', '--sort=-creatordate']).trim()
+  if (!out) return []
+  return out.split('\n').map((name) => {
+    // date of the tagged commit
+    const date = git(['log', '-1', '--format=%ad', '--date=iso-strict', name]).trim()
+    return { name, date }
+  })
+}
+
+function buildReleases() {
+  const tags = getTags()
+  const releases = []
+
+  if (tags.length === 0) {
+    const commits = commitsInRange(null)
+    releases.push({
+      version: 'Unreleased',
+      date: commits[0]?.date ?? new Date().toISOString(),
+      changes: groupByType(commits),
+      commits,
+    })
+    return releases
+  }
+
+  // commits after the newest tag => Unreleased
+  const unreleased = commitsInRange(`${tags[0].name}..HEAD`)
+  if (unreleased.length > 0) {
+    releases.push({
+      version: 'Unreleased',
+      date: unreleased[0].date,
+      changes: groupByType(unreleased),
+      commits: unreleased,
+    })
+  }
+
+  // each tag => commits since the previous (older) tag
+  for (let i = 0; i < tags.length; i++) {
+    const tag = tags[i]
+    const prev = tags[i + 1] // older tag
+    const range = prev ? `${prev.name}..${tag.name}` : tag.name
+    const commits = commitsInRange(range)
+    releases.push({
+      version: tag.name,
+      date: tag.date,
+      changes: groupByType(commits),
+      commits,
+    })
+  }
+
+  return releases
+}
+
+// ── main ─────────────────────────────────────────────────────────────────────
+const args = process.argv.slice(2)
+const toStdout = args.includes('--stdout')
+const outIdx = args.indexOf('--out')
+const outPath = outIdx !== -1 ? join(ROOT, args[outIdx + 1]) : join(ROOT, 'changelog.json')
+
+const changelog = {
+  generatedAt: new Date().toISOString(),
+  versions: readVersions(),
+  releases: buildReleases(),
+}
+
+const json = JSON.stringify(changelog, null, 2) + '\n'
+
+if (toStdout) {
+  process.stdout.write(json)
+} else {
+  writeFileSync(outPath, json)
+  const total = changelog.releases.reduce((n, r) => n + r.commits.length, 0)
+  console.log(`Wrote ${outPath} (${changelog.releases.length} release(s), ${total} commit(s)).`)
+}
