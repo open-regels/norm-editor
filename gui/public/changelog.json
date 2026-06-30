@@ -1,22 +1,33 @@
 {
-  "generatedAt": "2026-06-30T07:18:52.333Z",
+  "generatedAt": "2026-06-30T09:51:51.246Z",
   "versions": {
-    "gui": "0.2.1",
-    "backend": "1.2.0",
-    "nlp-api": "0.3.0",
-    "unwrap-api": "0.3.0",
-    "wrap-up-api": "0.3.0",
-    "nginx": "0.3.0"
+    "gui": "0.2.2",
+    "backend": "1.2.1",
+    "nlp-api": "0.3.1",
+    "unwrap-api": "0.3.1",
+    "wrap-up-api": "0.3.1",
+    "nginx": "0.3.1"
   },
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-06-30T09:18:27+02:00",
+      "date": "2026-06-30T11:49:18+02:00",
       "changes": {
         "other": [
           {
-            "hash": "80f353e06f358be62eba3fb03ee753732dd1a167",
-            "shortHash": "80f353e06",
+            "hash": "58eacd3a0fddb52bea446171cbb17afd4ac281f9",
+            "shortHash": "58eacd3a0",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Updates bicep with revisionSuffix to force new revision.",
+            "description": "Updates bicep with revisionSuffix to force new revision.",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-30T11:49:18+02:00"
+          },
+          {
+            "hash": "f6ccb486a359911339518398e8023b95e28e845f",
+            "shortHash": "f6ccb486a",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -194,8 +205,19 @@
       },
       "commits": [
         {
-          "hash": "80f353e06f358be62eba3fb03ee753732dd1a167",
-          "shortHash": "80f353e06",
+          "hash": "58eacd3a0fddb52bea446171cbb17afd4ac281f9",
+          "shortHash": "58eacd3a0",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Updates bicep with revisionSuffix to force new revision.",
+          "description": "Updates bicep with revisionSuffix to force new revision.",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-30T11:49:18+02:00"
+        },
+        {
+          "hash": "f6ccb486a359911339518398e8023b95e28e845f",
+          "shortHash": "f6ccb486a",
           "type": "other",
           "scope": null,
           "breaking": false,

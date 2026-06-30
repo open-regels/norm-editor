@@ -22,11 +22,17 @@ param sslCertificateData string
 @secure()
 param sslCertificatePassword string
 
+@description('Container App revision suffix — must change each deploy to force a new revision and a fresh image pull.')
+param revisionSuffix string = utcNow('yyyyMMddHHmmss')
+
 @description('Vault name')
 param vaultName string = '${registryName}v'
 
 var acrServer = '${registryName}.azurecr.io'
 var appGwName = 'regelc-appgw'
+// ACA revision suffix must be lowercase, start with a letter, and be unique per
+// deploy. Prefix with 'r' so a numeric timestamp/sha is always valid.
+var revSuffix = toLower('r${revisionSuffix}')
 
 // ── Managed identity ─────────────────────────────────────────────────────────
 resource acrPullIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
@@ -275,6 +281,7 @@ resource unwrapApi 'Microsoft.App/containerApps@2023-05-01' = {
       ingress: { external: false, targetPort: 5001, transport: 'http', allowInsecure: true }
     }
     template: {
+      revisionSuffix: revSuffix
       containers: [{
         name: 'unwrap-api'
         image: '${acrServer}/interpretation-editor-unwrap-api:${imageTag}'
@@ -298,6 +305,7 @@ resource wrapUpApi 'Microsoft.App/containerApps@2023-05-01' = {
       ingress: { external: false, targetPort: 5002, transport: 'http', allowInsecure: true }
     }
     template: {
+      revisionSuffix: revSuffix
       containers: [{
         name: 'wrap-up-api'
         image: '${acrServer}/interpretation-editor-wrap-up-api:${imageTag}'
@@ -321,6 +329,7 @@ resource nlpApi 'Microsoft.App/containerApps@2023-05-01' = {
       ingress: { external: false, targetPort: 8081, transport: 'http', allowInsecure: true }
     }
     template: {
+      revisionSuffix: revSuffix
       containers: [{
         name: 'nlp-api'
         image: '${acrServer}/interpretation-editor-nlp-api:${imageTag}'
@@ -344,6 +353,7 @@ resource backend 'Microsoft.App/containerApps@2023-05-01' = {
       ingress: { external: false, targetPort: 3000, transport: 'http', allowInsecure: true }
     }
     template: {
+      revisionSuffix: revSuffix
       containers: [{
         name: 'backend'
         image: '${acrServer}/interpretation-editor-backend:${imageTag}'
@@ -373,6 +383,7 @@ resource web 'Microsoft.App/containerApps@2023-05-01' = {
       ingress: { external: true, targetPort: 80, transport: 'http', allowInsecure: true }
     }
     template: {
+      revisionSuffix: revSuffix
       volumes: [{
         name: 'config-vol'
         storageType: 'Secret'

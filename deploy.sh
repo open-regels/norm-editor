@@ -11,6 +11,10 @@ PARAMETERS_FILE="${PARAMETERS_FILE:-infra/main.parameters.json}"
 WEB_APP_NAME="${WEB_APP_NAME:-web}"
 IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD)}"
 DNS_ZONE_NAME="${DNS_ZONE_NAME:-}"
+# Optional: force a specific Container App revision suffix (e.g. CI build id / commit sha).
+# If unset, the bicep template defaults to the deploy timestamp, so every deploy still
+# creates a new revision and pulls the newest image.
+REVISION_SUFFIX="${REVISION_SUFFIX:-}"
 
 OUTPUT_DIR="${OUTPUT_DIR:-${PWD}/certs}"
 
@@ -47,10 +51,9 @@ fi
 # ── Deploy ────────────────────────────────────────────────────────────────────
 echo "Deploying '$APP_NAME' to '$RESOURCE_GROUP' in '$LOCATION' (image tag: $IMAGE_TAG)..."
 
-EXTRA_PARAMS=""
-if [[ -n "$DNS_ZONE_NAME" ]]; then
-  EXTRA_PARAMS="dnsZoneName=$DNS_ZONE_NAME"
-fi
+EXTRA_PARAMS=()
+[[ -n "$DNS_ZONE_NAME" ]] && EXTRA_PARAMS+=("dnsZoneName=$DNS_ZONE_NAME")
+[[ -n "$REVISION_SUFFIX" ]] && EXTRA_PARAMS+=("revisionSuffix=$REVISION_SUFFIX")
 
 DEPLOY_OUTPUT=$(az deployment sub create \
   --location "$LOCATION" \
@@ -63,7 +66,7 @@ DEPLOY_OUTPUT=$(az deployment sub create \
     registryName="$REGISTRY_NAME" \
     sslCertificateData="$SSL_CERTIFICATE_DATA" \
     sslCertificatePassword="$SSL_CERTIFICATE_PASSWORD" \
-    ${EXTRA_PARAMS:+"$EXTRA_PARAMS"} \
+    ${EXTRA_PARAMS[@]+"${EXTRA_PARAMS[@]}"} \
   --query "properties.outputs" -o json)
 
 echo ""

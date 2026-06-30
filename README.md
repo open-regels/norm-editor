@@ -274,6 +274,20 @@ IMAGE_TAG=v1.2.0 ./deploy.sh
 
 Before deploying a specific tag, ensure the images for that tag are pushed to the registry.
 
+### Forcing a new revision (image upgrade)
+
+Azure Container Apps only creates a new revision — and re-pulls the image — when the container template **changes**. If you redeploy with the same image tag (e.g. CI pushes a new image under `:latest` or you re-run the same commit), the template is identical and ACA keeps the cached image, so your new build never goes live.
+
+To avoid this, every Container App template includes a `revisionSuffix` that changes on each deploy. By default it is set to the deployment timestamp (`utcNow`), so **each `./deploy.sh` run always creates a new revision and pulls the newest image** for the referenced tag — no manual step required.
+
+In CI you can pass an explicit suffix (e.g. the build id or commit sha) for traceable revision names:
+
+```bash
+REVISION_SUFFIX="$GITHUB_SHA" ./deploy.sh
+```
+
+The suffix is lowercased and prefixed with `r` to satisfy ACA's naming rules. It must be unique per deploy — re-deploying with the exact same `REVISION_SUFFIX` will fail because that revision already exists; leave it unset to use the timestamp default.
+
 ---
 
 ### SSL certificate

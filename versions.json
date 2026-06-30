@@ -1,8 +1,8 @@
 {
-  "gui": "0.2.1",
-  "backend": "1.2.0",
-  "nlp-api": "0.3.0",
-  "unwrap-api": "0.3.0",
-  "wrap-up-api": "0.3.0",
-  "nginx": "0.3.0"
+  "gui": "0.2.2",
+  "backend": "1.2.1",
+  "nlp-api": "0.3.1",
+  "unwrap-api": "0.3.1",
+  "wrap-up-api": "0.3.1",
+  "nginx": "0.3.1"
 }

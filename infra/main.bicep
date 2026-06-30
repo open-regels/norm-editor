@@ -38,6 +38,9 @@ param sslCertificateData string
 @secure()
 param sslCertificatePassword string
 
+@description('Container App revision suffix. Defaults to the deployment timestamp so every deploy creates a new revision (forcing a fresh image pull). CI can pass a build id / commit sha.')
+param revisionSuffix string = utcNow('yyyyMMddHHmmss')
+
 var tags = { 'azd-env-name': name }
 
 resource resourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
@@ -58,6 +61,7 @@ module resources 'resources.bicep' = {
     dnsZoneName: dnsZoneName
     sslCertificateData: sslCertificateData
     sslCertificatePassword: sslCertificatePassword
+    revisionSuffix: revisionSuffix
   }
 }
 
