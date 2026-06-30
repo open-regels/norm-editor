@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-06-29T10:33:30.781Z",
+  "generatedAt": "2026-06-30T07:18:52.333Z",
   "versions": {
-    "gui": "0.2.0",
+    "gui": "0.2.1",
     "backend": "1.2.0",
     "nlp-api": "0.3.0",
     "unwrap-api": "0.3.0",
@@ -11,12 +11,23 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-06-26T14:02:37+02:00",
+      "date": "2026-06-30T09:18:27+02:00",
       "changes": {
         "other": [
           {
-            "hash": "661b972786eefe29fc505795cf5e17675804c24d",
-            "shortHash": "661b97278",
+            "hash": "80f353e06f358be62eba3fb03ee753732dd1a167",
+            "shortHash": "80f353e06",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Fixes small issue with layout and centers task definition",
+            "description": "Fixes small issue with layout and centers task definition",
+            "author": "Peter de Ruijter",
+            "date": "2026-06-30T09:18:27+02:00"
+          },
+          {
+            "hash": "94dbb2ad4e6654645b72bad202ee03baa1b4f265",
+            "shortHash": "94dbb2ad4",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -183,8 +194,19 @@
       },
       "commits": [
         {
-          "hash": "661b972786eefe29fc505795cf5e17675804c24d",
-          "shortHash": "661b97278",
+          "hash": "80f353e06f358be62eba3fb03ee753732dd1a167",
+          "shortHash": "80f353e06",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Fixes small issue with layout and centers task definition",
+          "description": "Fixes small issue with layout and centers task definition",
+          "author": "Peter de Ruijter",
+          "date": "2026-06-30T09:18:27+02:00"
+        },
+        {
+          "hash": "94dbb2ad4e6654645b72bad202ee03baa1b4f265",
+          "shortHash": "94dbb2ad4",
           "type": "other",
           "scope": null,
           "breaking": false,

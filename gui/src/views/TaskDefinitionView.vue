@@ -1,6 +1,6 @@
 <template>
   <div id="task-definition-view">
-    <q-card flat bordered style="width: 500px; max-width: 600px">
+    <q-card flat bordered style="margin: 4rem auto; width: 500px; max-width: 600px">
       <q-item class="q-ma-md">
         <q-item-section avatar>
           <q-avatar icon="mdi-head-dots-horizontal-outline" rounded size="xl"> </q-avatar>
