@@ -1,10 +1,10 @@
 <template>
   <div class="row items-center">
-    <div class="q-ml-lg row items-center q-gutter-xs cursor-pointer nav-button text-primary"
-      :class="{'selected': activeView?.id == view.id}"
-      v-for="view in views"
+    <div class="q-ml-lg row items-center q-gutter-xs cursor-pointer nav-button"
+      :class="{'selected': $route.name == view.routeName}"
+      v-for="view in store.views"
       :key="view.id"
-      @click="this.updateActiveView(view)">
+      @click="$router.push({ name: view.routeName })">
        <q-icon :name="view.icon" size="sm"/>
          <div>
           {{ view.label }}
@@ -43,79 +43,19 @@
 </template>
 
 <script>
-import TaskDefinitionView from "../views/TaskDefinitionView.vue";
-import SourceCollectionView from "../views/SourceCollectionView.vue";
-import InterpretationView from "../views/InterpretationView.vue";
-import VisualizationView from "../views/visualization/VisualizationView.vue";
 import LoadSaveInterpretationBanner from "./LoadSaveIntepretationBanner.vue"
 import Changelog from "./Changelog.vue"
-import { markRaw } from 'vue' //to prevent components from becoming reactive
+import { useRegelStore } from 'src/stores/regel';
 
 export default {
-    data: () => ({
+  data: () => ({
     showChangelog: false,
-    views: [
-      {
-        id: 0,
-        label: "Set task",
-        component: markRaw(TaskDefinitionView),
-        completed: false,
-        icon: 'mdi-head-dots-horizontal-outline'
-      },
-      {
-        id: 1,
-        label: "Collect sources",
-        component: markRaw(SourceCollectionView),
-        completed: false,
-        icon: 'mdi-bookmark-box-multiple-outline'
-      },
-      {
-        id: 2,
-        label: "Interpret sources",
-        component: markRaw(InterpretationView),
-        completed: false,
-        icon: 'mdi-thought-bubble-outline'
-      },
-      {
-        id: 3,
-        label: "View interpretation",
-        component: markRaw(VisualizationView),
-        completed: false,
-        icon: 'mdi-file-tree'
-      },
-      {
-        id: 4,
-        label: "Make interpretations executable",
-        component: null,
-        completed: false,
-        icon: 'mdi-timeline-check-outline'
-      },
-      {
-        id: 5,
-        label: "Execute task",
-        component: null,
-        completed: false,
-        icon: 'mdi-playlist-check'
-      },
-    ],
+    store: useRegelStore(),
   }),
-  props: {
-    activeView: Object
-  },
-  emits: ["changed"],
   components: {
     LoadSaveInterpretationBanner,
     Changelog
   },
-  mounted() {
-    this.updateActiveView(this.views[0])
-  },
-  methods: {
-    updateActiveView(newView) {
-      this.$emit('changed', newView);
-    }
-  }
-
 }
 </script>
 

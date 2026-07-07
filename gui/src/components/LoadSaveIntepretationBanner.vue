@@ -32,13 +32,15 @@ export default {
       const reader = new FileReader()
       reader.onload = (evt) => {
         this.store.loadInterpretation(evt.target.result)
+        this.$router.push({ name: 'interpretation' })
       }
       reader.readAsText(evt.target.files[0])
     },
     handleFileSelectionRDF(evt) {
       const reader = new FileReader()
-      reader.onload = (evt) => {
-        this.store.loadInterpretationFromRDF(evt.target.result)
+      reader.onload = async (evt) => {
+        await this.store.loadInterpretationFromRDF(evt.target.result)
+        this.$router.push({ name: 'interpretation' })
       }
       reader.readAsText(evt.target.files[0])
     },

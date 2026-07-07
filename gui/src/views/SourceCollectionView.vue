@@ -107,7 +107,7 @@
       </div>
       <!--  action section  -->
       <q-card-actions class="q-pa-md" id="source-collection-view-actions">
-        <q-btn type="submit" color="primary" @click="$emit('decreaseStepper')">Back</q-btn>
+        <q-btn type="submit" color="primary" @click="$router.push({ name: 'task' })">Back</q-btn>
         <q-space></q-space>
 
         <q-btn
@@ -154,8 +154,7 @@ export default {
   },
   methods: {
     storeSelectSources: function () {
-      // emit event to the parent component to update the stepper
-      this.$emit('updateStepper')
+      this.$router.push({ name: 'interpretation' })
     },
     abbreviateTitle: function (name) {
       return name === 'General Data Protection Regulation' ? 'GDPR' : name

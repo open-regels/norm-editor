@@ -1,7 +1,7 @@
 <template>
   <q-card flat bordered>
 
-    <div class="q-pa-sm">
+    <div class="q-pa-sm" >
       <div class="height-content row q-pa-sm items-center q-gutter-md">
         <div class="col">
           <q-input bottom-slots v-model="searchTerm" label="Filter frames on label" dense>

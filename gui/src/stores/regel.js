@@ -2,6 +2,7 @@ import { Fact } from '../model/fact.js'
 import { Act } from '../model/act.js'
 import { Claimduty } from '../model/claimduty.js'
 import fileSaver from 'file-saver'
+// import LoadSaveInterpretationBanner from "./LoadSaveIntepretationBanner.vue"
 import { convertInterpretationToJson, parseJsonToInterpretation } from '../helpers/importExport.js'
 import { json, text } from 'd3-fetch'
 import { SourceDocument } from '../model/sourceDocument.js'
@@ -24,8 +25,62 @@ import { defineStore } from 'pinia'
 export const useRegelStore = defineStore('regel', {
   state() {
     return {
-      step: 1, //step in the process
-      activeView: null, //currently shown view in the top NavigationBar shell
+      views: [
+        {
+          id: 0,
+          label: "Set task",
+          routeName: 'task',
+          completed: false,
+          icon: 'mdi-head-dots-horizontal-outline',
+          nextView: 1,
+          previousView: undefined
+        },
+        {
+          id: 1,
+          label: "Collect sources",
+          routeName: 'sources',
+          completed: false,
+          icon: 'mdi-bookmark-box-multiple-outline',
+          nextView: 2,
+          previousView: 0
+        },
+        {
+          id: 2,
+          label: "Interpret sources",
+          routeName: 'interpretation',
+          completed: false,
+          icon: 'mdi-thought-bubble-outline',
+          nextView: 3,
+          previousView: 1
+        },
+        {
+          id: 3,
+          label: "View interpretation",
+          routeName: 'visualization',
+          completed: false,
+          icon: 'mdi-file-tree',
+          nextView: 4,
+          previousView: 2
+        },
+        {
+          id: 4,
+          label: "Make interpretations executable",
+          routeName: 'executable',
+          completed: false,
+          icon: 'mdi-timeline-check-outline',
+          nextView: 5,
+          previousView: 3
+        },
+        {
+          id: 5,
+          label: "Execute task",
+          routeName: 'execute',
+          completed: false,
+          icon: 'mdi-playlist-check',
+          nextView: undefined,
+          previousView: 4
+        },
+      ],
       frames: [], //list of frames in interpretation
       frameBeingEdited: null, //frame for which editor-pane is opened
       framesOpenInEditor: [], //list of frames in edit mode. any new frames are not saved to the frames list.
@@ -46,7 +101,7 @@ export const useRegelStore = defineStore('regel', {
       showDependenciesBetweenActs: false, //whether or not to show dependeny relations 'Before' between acts
       availableTasksInTripleStore: [], // list of tasks available at TriplyDB
       showTaskOverview: false,
-      selectedNode: null, //node that is selected in the network visualization
+      selectedNode: new Object(), //node that is selected in the network visualization
       network: null, //network model for the node-link visualization
       networkZoomTransform: null, // default zoom transform for the network view
       showNlpModal: false, // whether or not the NLP modal is open
@@ -236,7 +291,7 @@ export const useRegelStore = defineStore('regel', {
     async addTaskFromTriply(taskIri) {
       // show loading indication
       const notification = alertWidget('loading', 'Retrieving task...')
-      const interpretation = await getTaskFromTriply(taskIri).then ((response) => {
+      const interpretation = await getTaskFromTriply(taskIri).then((response) => {
         return convertRDFToJSON(response.body, false)
       }).then((jsonString) => {
         return this.loadInterpretation(jsonString)
@@ -245,7 +300,7 @@ export const useRegelStore = defineStore('regel', {
         alertWidget('error', 'An error occurred while retrieving the task from Triply. ' + error)
       })
 
-      if (typeof(interpretation) === 'object') {
+      if (typeof (interpretation) === 'object') {
         //update notification widget
         alertWidget({
           message: 'The task has been loaded successfully!',
@@ -324,9 +379,9 @@ export const useRegelStore = defineStore('regel', {
       alertWidget()
       response
         ? alertWidget(
-            'success',
-            'The task has been converted to RDF successfully! You can now save it locally.',
-          )
+          'success',
+          'The task has been converted to RDF successfully! You can now save it locally.',
+        )
         : alertWidget('error', 'An error occurred while saving the task to rdf!')
       const blob = new Blob([response], {
         type: 'application/trig;charset=utf-8',
@@ -343,8 +398,6 @@ export const useRegelStore = defineStore('regel', {
       this.$state.frameBeingEdited = null
       this.$state.framesOpenInEditor = []
       this.$state.booleanConstructBeingEdited = null
-      //show the interpretation view
-      this.$state.step = 3
       return interpretation
     },
     async loadInterpretationFromRDF(rdfText) {

@@ -1,4 +1,5 @@
 <template>
+    <template v-if="frame !== undefined">
     <div class="bg-white q-pa-md all-pointer-events">
         <div class="row items-top">
             <div class="col text-h6">{{ frame.shortName }}</div>
@@ -84,6 +85,7 @@
             </div>
         </template>
     </div>
+    </template>
 </template>
 
 <script>

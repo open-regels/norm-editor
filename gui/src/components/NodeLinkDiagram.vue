@@ -6,7 +6,7 @@
                 :width="width"
                 :height="height"
                 fill="#fafafa"
-                @click="store.selectedNode = null"
+                @click="this.store.selectedNode = null"
             />
             <defs>
                 <marker
@@ -20,7 +20,7 @@
                 >
                     <path
                         d="M 0 0 L 20 10 L 0 20 z"
-                        :fill="this.selectedNode ? grayedOutColor : edgeColor"
+                        :fill="selectColor"
                     />
                 </marker>
             </defs>
@@ -35,7 +35,7 @@
                                 link.target.y,
                                 link.directed
                             )"
-                            :stroke="this.selectedNode ? grayedOutColor : edgeColor"
+                            :stroke="selectColor"
                             fill="none"
                             :marker-end="link.directed ? 'url(#arrow)' : ''"
                         />
@@ -134,8 +134,14 @@ export default {
     },
     computed: {
         selectedNode() {
-            return this.store.selectedNode
+            // return this.store.selectedNode
         },
+
+        selectColor() {
+            if(this.selectedNode === null)
+                return this.grayedOutColor
+            return this.edgeColor
+        }
     },
     methods: {
         showPosition(node) {
@@ -153,6 +159,7 @@ export default {
         },
         setSize() {
             const bbox = this.$refs.container.getBoundingClientRect()
+
             this.width = bbox.width
             this.height = bbox.height
         },

@@ -51,7 +51,7 @@
         <q-btn
           type="submit"
           color="primary"
-          @click="this.$emit('updateStepper')"
+          @click="$router.push({ name: 'sources' })"
           :disable="formIsInvalid"
           >Continue</q-btn
         >

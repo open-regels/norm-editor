@@ -1,9 +1,9 @@
 <template>
-   <div class="row fit">
+   <div class="row">
     <template v-for="panel in panels">
       <template v-if="panel.expanded">
         <!-- if panel is not the only one expanded, and has a max width, apply the max width -->
-        <div class="col column fit q-mr-xs"
+        <div class="col"
           :style="'maxWidth' in panel && panels.filter(p => p.expanded).length > 1 ? { 'max-width': panel.maxWidth + 'px' } : ''">
           <div class="col-auto">
             <div class="row items-center q-px-xs bg-primary">
@@ -14,7 +14,7 @@
             </div>
           </div>
           <!-- this part scrolls -->
-          <div class="col fit scroll">
+          <div class="col-8 scroll" style="height: 100vh;">
             <component :is="panel.component" />
           </div>
         </div>

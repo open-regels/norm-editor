@@ -250,7 +250,7 @@ var commonSecrets = [
 // env.properties.defaultDomain already contains the correct suffix for internal
 // environments (e.g. regelc-env.westeurope.internal.azurecontainerapps.io).
 // Service FQDNs: {appname}.{defaultDomain}
-var domain = env.properties.defaultDomain
+var domain = 'internal.${env.properties.defaultDomain}'
 
 var commonEnv = [
   { name: 'TRIPLY_ENDPOINT',     value: 'https://api.open-regels.triply.cc/' }
@@ -394,7 +394,7 @@ resource web 'Microsoft.App/containerApps@2023-05-01' = {
           // nginx/aca.conf is baked into this image; ACA_DOMAIN is substituted at startup
           name: 'nginx'
           image: '${acrServer}/interpretation-editor-nginx:${imageTag}'
-          env: [{ name: 'ACA_DOMAIN', value: domain }]
+          env: [{ name: 'ACA_DOMAIN', value: '${domain}' }]
           resources: { cpu: json('0.25'), memory: '0.5Gi' }
         }
         {

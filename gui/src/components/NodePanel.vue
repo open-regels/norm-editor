@@ -76,7 +76,7 @@
                         : []
             },
             selectedNode() {
-                return this.store.selectedNode
+                return this.store.selectedNode || {}
             }
         },
         mounted() {
