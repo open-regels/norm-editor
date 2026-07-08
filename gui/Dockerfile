@@ -9,19 +9,11 @@ COPY ./ ./
 RUN npm i -g @quasar/cli
 RUN npm install
 
-RUN quasar build -m ssr
+RUN quasar build
 
-FROM node:24.13.0 as production
-RUN uname -m > /arch
-WORKDIR /app
+FROM nginx:alpine AS production
 
-COPY --from=build /app/dist/ssr /app
-COPY --from=build /app/node_modules /app/node_modules
-
-RUN npm install -g pm2
-RUN mkdir /data
-RUN touch /data/config.json
+COPY --from=build /app/dist/spa /usr/share/nginx/html/spa
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 EXPOSE 8080
-
-CMD ["pm2-runtime", "index.js"]

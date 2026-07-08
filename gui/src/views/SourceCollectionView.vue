@@ -1,11 +1,7 @@
 <template>
   <!-- show the old and new version of a source side by side for review -->
   <template v-if="showVersionsSideBySide">
-    <NewSourceVersionScreen
-      :oldSource="oldSourceDocument"
-      :newSource="newSourceDocument"
-      @close="closeSideBySide"
-    />
+    <NewSourceVersionScreen :oldSource="oldSourceDocument" :newSource="newSourceDocument" @close="closeSideBySide" />
   </template>
   <!-- This component contains the content of the source collection view -->
   <div v-else id="source-collection-view">
@@ -40,60 +36,24 @@
         <div>
           <q-splitter v-model="splitterModel" class="q-mt-lg">
             <template v-slot:before>
-              <q-tabs
-                v-model="tab"
-                vertical
-                shrink
-                dense
-                class="text-grey"
-                active-color="primary"
-                indicator-color="primary"
-              >
-                <q-tab
-                  v-for="(sourceDocument, docIndex) in sourceDocuments"
-                  :key="docIndex"
-                  :name="docIndex"
-                  icon="mdi-book-outline"
-                  :label="abbreviateTitle(sourceDocument.title)"
-                />
+              <q-tabs v-model="tab" vertical shrink dense class="text-grey" active-color="primary"
+                indicator-color="primary">
+                <q-tab v-for="(sourceDocument, docIndex) in sourceDocuments" :key="docIndex" :name="docIndex"
+                  icon="mdi-book-outline" :label="abbreviateTitle(sourceDocument.title)" />
               </q-tabs>
             </template>
             <template v-slot:after>
-              <q-tab-panels
-                v-model="tab"
-                animated
-                swipeable
-                vertical
-                transition-prev="jump-up"
-                transition-next="jump-up"
-              >
-                <q-tab-panel
-                  v-for="(sourceDocument, docIndex) in sourceDocuments"
-                  :key="docIndex"
-                  :name="docIndex"
-                >
+              <q-tab-panels v-model="tab" animated swipeable vertical transition-prev="jump-up"
+                transition-next="jump-up">
+                <q-tab-panel v-for="(sourceDocument, docIndex) in sourceDocuments" :key="docIndex" :name="docIndex">
                   <q-card flat square>
                     <q-card-section>
-                      <q-btn
-                        color="primary"
-                        size="sm"
-                        class="q-mr-md"
-                        @click="sourceDocument.sentenceTree.selected = true"
-                        >Select all</q-btn
-                      >
-                      <q-btn
-                        color="negative"
-                        size="sm"
-                        @click="sourceDocument.sentenceTree.selected = false"
-                        >Deselect all</q-btn
-                      >
-                      <q-btn
-                        size="sm"
-                        class="float-right"
-                        icon="mdi-content-copy"
-                        @click="showNewVersion(sourceDocument)"
-                        >New version</q-btn
-                      >
+                      <q-btn color="primary" size="sm" class="q-mr-md"
+                        @click="sourceDocument.sentenceTree.selected = true">Select all</q-btn>
+                      <q-btn color="negative" size="sm" @click="sourceDocument.sentenceTree.selected = false">Deselect
+                        all</q-btn>
+                      <q-btn size="sm" class="float-right" icon="mdi-content-copy"
+                        @click="showNewVersion(sourceDocument)">New version</q-btn>
                     </q-card-section>
                     <q-card-section class="q-pt-none expansion-items">
                       <ListComponent :sourceDocument="sourceDocument" />
@@ -110,13 +70,8 @@
         <q-btn type="submit" color="primary" @click="$router.push({ name: 'task' })">Back</q-btn>
         <q-space></q-space>
 
-        <q-btn
-          type="submit"
-          color="primary"
-          @click="storeSelectSources"
-          :disable="!anyCheckedSentences"
-          >Continue</q-btn
-        >
+        <q-btn type="submit" color="primary" @click="storeSelectSources"
+          :disable="!anyCheckedSentences">Continue</q-btn>
       </q-card-actions>
     </q-card>
   </div>
@@ -157,7 +112,7 @@ export default {
       this.$router.push({ name: 'interpretation' })
     },
     abbreviateTitle: function (name) {
-      return name === 'General Data Protection Regulation' ? 'GDPR' : name
+      return name.trim().match(/\b([A-Za-z])/g).join('').toUpperCase();
     },
     showNewVersion(sourceDocument) {
       this.oldSourceDocument = sourceDocument

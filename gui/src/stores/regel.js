@@ -21,6 +21,7 @@ import { Task } from '../model/task.js'
 // Create a new store instance.
 
 import { defineStore } from 'pinia'
+import { source } from 'superagent'
 
 export const useRegelStore = defineStore('regel', {
   state() {
@@ -335,10 +336,9 @@ export const useRegelStore = defineStore('regel', {
     async createSourceDocFromJsonLD(jsonLdObject) {
       const sourceDoc = new SourceDocument(jsonLdObject.body)
       //todo: check if sourceDoc is already in list
-      this.$state.sourceDocuments = [...this.$state.sourceDocuments, sourceDoc]
+      this.$state.sourceDocuments.push(sourceDoc)
       //sort alphabetically on title
       this.$state.sourceDocuments.sort((d1, d2) => d1.title.localeCompare(d2.title))
-      this.$state.sourceDocuments
     },
     createAct() {
       this.$state.frameBeingEdited = new Act()

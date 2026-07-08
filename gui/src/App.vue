@@ -3,22 +3,20 @@
 </template>
 
 <script>
-import { alertWidget } from './helpers/alertWidget.js'
-import { retrieveDeploymentInformation } from './helpers/utilities.js'
+import { useRegelStore } from './stores/regel.js';
+import { getTasksFromTriply, getSourceList } from './services/ApiServices.js'
+
 
 export default {
   name: 'App',
-  data: () => ({
-    hash: process.env.VERSION,
-    repo: process.env.REPOSITORY_URL,
-    branch: process.env.BRANCH,
-  }),
-  mounted() {
-    // if there is deployment information, show it
-    if (this.repo != null) {
-      const message = retrieveDeploymentInformation(this.repo, this.branch, this.hash)
-      alertWidget('welcome', message)
-    }
-  },
+  async mounted() {
+    var store = useRegelStore()
+    var availableTasks = await getTasksFromTriply()
+    var availableSources = await getSourceList()
+    store.$patch({
+      availableTasksInTripleStore: availableTasks,
+      availableSourcesInTripleStore: availableSources
+    })
+  }
 }
 </script>

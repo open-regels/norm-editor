@@ -8,11 +8,8 @@ set_env:
     export TRIPLY_DATASET="TNO/editor/sparql"
     export ***REMOVED***
 
-default: 
+default:
     just --list
 
-build_ssr:
-    quasar build -m ssr
-
-run_ssr_server: set_env build_ssr
-    pm2-runtime ./dist/ssr/index.js
+build:
+    quasar build

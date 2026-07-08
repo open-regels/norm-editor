@@ -38,9 +38,6 @@ app.post('/api/saveTaskAtTriply', bodyParser.json(), cors(corsOptions), async (r
     const user = await triply.getAccount('TNO')
     const dataset = await user.getDataset('editor')
 
-    // const user = await triply.getUser('PeterdeRuijter')
-    // const dataset = await user.getDataset('TNO')
-
     //retrieve sent data
     const data = req.body
 
@@ -195,7 +192,6 @@ app.post('/api/getTasksFromTriply', bodyParser.json(), cors(corsOptions), async 
     try {
 
         const token = process.env.TRIPLY_KEY_R;
-
         const endpoint = process.env.TRIPLY_ENDPOINT + process.env.TRIPLY_DATASET;
 
         const reply = await SuperAgent.post(endpoint)

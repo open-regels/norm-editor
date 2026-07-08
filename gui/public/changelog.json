@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-07-07T11:37:49.789Z",
+  "generatedAt": "2026-07-08T12:46:38.794Z",
   "versions": {
-    "gui": "0.3.0",
+    "gui": "0.4.0",
     "backend": "1.3.0",
     "nlp-api": "0.4.0",
     "unwrap-api": "0.4.0",
@@ -11,12 +11,23 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-07T13:37:11+02:00",
+      "date": "2026-07-08T14:46:25+02:00",
       "changes": {
         "other": [
           {
-            "hash": "47b8e06881b90fa3c937ac047849480b481e1675",
-            "shortHash": "47b8e0688",
+            "hash": "7416cd9b9d11cecf8df26b3126f58b9d0d5a31a3",
+            "shortHash": "7416cd9b9",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Remove SSR and simplifies routing",
+            "description": "Remove SSR and simplifies routing",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-08T14:46:25+02:00"
+          },
+          {
+            "hash": "8046d83246586594ad735214e6c703bd1a59c858",
+            "shortHash": "8046d8324",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -216,8 +227,19 @@
       },
       "commits": [
         {
-          "hash": "47b8e06881b90fa3c937ac047849480b481e1675",
-          "shortHash": "47b8e0688",
+          "hash": "7416cd9b9d11cecf8df26b3126f58b9d0d5a31a3",
+          "shortHash": "7416cd9b9",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Remove SSR and simplifies routing",
+          "description": "Remove SSR and simplifies routing",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-08T14:46:25+02:00"
+        },
+        {
+          "hash": "8046d83246586594ad735214e6c703bd1a59c858",
+          "shortHash": "8046d8324",
           "type": "other",
           "scope": null,
           "breaking": false,

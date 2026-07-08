@@ -1,6 +1,5 @@
 
 import { alertWidget } from '../helpers/alertWidget.js'
-import { useConfigStore } from 'src/stores/config.js'
 
 export async function fetchNlpPrediction(text) {
   try {
@@ -85,7 +84,7 @@ export async function convertRDFToJSON(rdfString, json = false) {
 }
 
 // retrieves the available sources stored at TriplyDB
-export async function getSourceList(url) {
+export async function getSourceList() {
   try {
     const response = await fetch(`/api/getSources`, {
       method: 'GET',
@@ -109,18 +108,6 @@ export async function getSourceList(url) {
       const sources = await response.json();
       return sources.sources;
     }
-
-    // const sources = await sourceHandler(
-    //   {
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Access-Control-Allow-Origin': '*',
-    //     },
-    //   },
-    //   { endpoint: 'TNO/editor/sparql' },
-    // )
-
-    // return sources.sources
   } catch (error) {
     alertWidget(
       'error',
@@ -168,25 +155,12 @@ export async function getSourceFromTriply(iri) {
 }
 
 export async function getTasksFromTriply() {
-  var configStore = useConfigStore()
-  var url = configStore.int_backend_url
   try {
-    // const tasks = await taskHandler(
-    //   {
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //     },
-    //   },
-    //   { endpoint: 'TNO/editor/sparql' },
-    // )
-
-
     const response = await fetch(`/api/getTasksFromTriply`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ endpoint: 'TNO/editor/sparql' }),
     })
 
     if (!response.ok) {
@@ -219,8 +193,6 @@ export async function getTasksFromTriply() {
 }
 
 export async function getTaskFromTriply(iriQuery) {
-  var configStore = useConfigStore()
-  var url = configStore.ext_backend_url
   return await fetch(`/api/getTask`, {
     method: 'POST',
     headers: {
@@ -245,8 +217,6 @@ export async function getTaskFromTriply(iriQuery) {
 
 export async function saveTask(taskInRdf) {
   try {
-    var configStore = useConfigStore()
-    var url = configStore.int_backend_url
     const resp = await fetch(`/api/saveTaskAtTriply`, {
       method: 'POST',
       headers: {
