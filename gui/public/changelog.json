@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-09T06:39:00.343Z",
+  "generatedAt": "2026-07-09T11:29:41.878Z",
   "versions": {
     "gui": "0.5.1",
     "backend": "0.4.1",
@@ -10,13 +10,68 @@
   },
   "releases": [
     {
-      "version": "Unreleased",
-      "date": "2026-07-09T08:36:56+02:00",
+      "version": "2026.07.0",
+      "date": "2026-07-09T13:28:01+02:00",
       "changes": {
         "other": [
           {
-            "hash": "dd0b01596f06cb2cc75cd6b23bf3320a08fcee04",
-            "shortHash": "dd0b01596",
+            "hash": "c20c86f805a17dbcf53b57589f5bdf8384d43af6",
+            "shortHash": "c20c86f80",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Merge branch 'feat/changelog-restyle' into 'main'",
+            "description": "Merge branch 'feat/changelog-restyle' into 'main'",
+            "author": "Steven Gort",
+            "date": "2026-07-09T13:28:01+02:00"
+          },
+          {
+            "hash": "dab0fe185110068aa58d8c4212fdb97ad7ff7dab",
+            "shortHash": "dab0fe185",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Merge branch 'acc' into 'main'",
+            "description": "Merge branch 'acc' into 'main'",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-09T11:03:15+02:00"
+          },
+          {
+            "hash": "65194762746bf268e7040242825204ada3e18331",
+            "shortHash": "651947627",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Merge branch 'fix/docker-compose-port-conflict' into 'acc'",
+            "description": "Merge branch 'fix/docker-compose-port-conflict' into 'acc'",
+            "author": "Steven Gort",
+            "date": "2026-07-09T10:13:24+02:00"
+          },
+          {
+            "hash": "009a1ac04cdc9a884267635272c59fb761a14b59",
+            "shortHash": "009a1ac04",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Remove web host port mapping and obsolete compose version",
+            "description": "Remove web host port mapping and obsolete compose version",
+            "author": "Steven Gort",
+            "date": "2026-07-09T09:56:37+02:00"
+          },
+          {
+            "hash": "4bb83f849c361080b33c538caeddf2b7394d6d1d",
+            "shortHash": "4bb83f849",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Small style issues fixed.",
+            "description": "Small style issues fixed.",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-09T08:54:58+02:00"
+          },
+          {
+            "hash": "db2aba304ab69aef58b659f2d908aa2a65913eb4",
+            "shortHash": "db2aba304",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -234,12 +289,161 @@
             "author": "Peter de Ruijter",
             "date": "2026-06-02T09:22:47+02:00"
           }
+        ],
+        "docs": [
+          {
+            "hash": "67417ebfbac9a3c9e530b9b1d7f599138fdec4d0",
+            "shortHash": "67417ebfb",
+            "type": "docs",
+            "scope": null,
+            "breaking": false,
+            "subject": "docs: document the release workflow (tagging, changelog, redeploy)",
+            "description": "document the release workflow (tagging, changelog, redeploy)",
+            "author": "Steven Gort",
+            "date": "2026-07-09T11:22:04+02:00"
+          }
+        ],
+        "chore": [
+          {
+            "hash": "619ef96b98771af5b9d73a5c87f686326d746f37",
+            "shortHash": "619ef96b9",
+            "type": "chore",
+            "scope": null,
+            "breaking": false,
+            "subject": "chore: enforce conventional commits via git hooks",
+            "description": "enforce conventional commits via git hooks",
+            "author": "Steven Gort",
+            "date": "2026-07-09T11:11:51+02:00"
+          },
+          {
+            "hash": "0b19c7ec60ec64ff230d9daaa5b4ad19a79e5a2e",
+            "shortHash": "0b19c7ec6",
+            "type": "chore",
+            "scope": "gui",
+            "breaking": false,
+            "subject": "chore(gui): proxy /api to the docker backend in the dev server",
+            "description": "proxy /api to the docker backend in the dev server",
+            "author": "Steven Gort",
+            "date": "2026-07-09T11:11:51+02:00"
+          }
+        ],
+        "feat": [
+          {
+            "hash": "34e7da45baa501dd840ba1eb2b05cbf83bd41f72",
+            "shortHash": "34e7da45b",
+            "type": "feat",
+            "scope": "gui",
+            "breaking": false,
+            "subject": "feat(gui): restyle changelog with status pills, emoji sections and doc header",
+            "description": "restyle changelog with status pills, emoji sections and doc header",
+            "author": "Steven Gort",
+            "date": "2026-07-09T11:11:50+02:00"
+          }
         ]
       },
       "commits": [
         {
-          "hash": "dd0b01596f06cb2cc75cd6b23bf3320a08fcee04",
-          "shortHash": "dd0b01596",
+          "hash": "c20c86f805a17dbcf53b57589f5bdf8384d43af6",
+          "shortHash": "c20c86f80",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Merge branch 'feat/changelog-restyle' into 'main'",
+          "description": "Merge branch 'feat/changelog-restyle' into 'main'",
+          "author": "Steven Gort",
+          "date": "2026-07-09T13:28:01+02:00"
+        },
+        {
+          "hash": "67417ebfbac9a3c9e530b9b1d7f599138fdec4d0",
+          "shortHash": "67417ebfb",
+          "type": "docs",
+          "scope": null,
+          "breaking": false,
+          "subject": "docs: document the release workflow (tagging, changelog, redeploy)",
+          "description": "document the release workflow (tagging, changelog, redeploy)",
+          "author": "Steven Gort",
+          "date": "2026-07-09T11:22:04+02:00"
+        },
+        {
+          "hash": "619ef96b98771af5b9d73a5c87f686326d746f37",
+          "shortHash": "619ef96b9",
+          "type": "chore",
+          "scope": null,
+          "breaking": false,
+          "subject": "chore: enforce conventional commits via git hooks",
+          "description": "enforce conventional commits via git hooks",
+          "author": "Steven Gort",
+          "date": "2026-07-09T11:11:51+02:00"
+        },
+        {
+          "hash": "0b19c7ec60ec64ff230d9daaa5b4ad19a79e5a2e",
+          "shortHash": "0b19c7ec6",
+          "type": "chore",
+          "scope": "gui",
+          "breaking": false,
+          "subject": "chore(gui): proxy /api to the docker backend in the dev server",
+          "description": "proxy /api to the docker backend in the dev server",
+          "author": "Steven Gort",
+          "date": "2026-07-09T11:11:51+02:00"
+        },
+        {
+          "hash": "34e7da45baa501dd840ba1eb2b05cbf83bd41f72",
+          "shortHash": "34e7da45b",
+          "type": "feat",
+          "scope": "gui",
+          "breaking": false,
+          "subject": "feat(gui): restyle changelog with status pills, emoji sections and doc header",
+          "description": "restyle changelog with status pills, emoji sections and doc header",
+          "author": "Steven Gort",
+          "date": "2026-07-09T11:11:50+02:00"
+        },
+        {
+          "hash": "dab0fe185110068aa58d8c4212fdb97ad7ff7dab",
+          "shortHash": "dab0fe185",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Merge branch 'acc' into 'main'",
+          "description": "Merge branch 'acc' into 'main'",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-09T11:03:15+02:00"
+        },
+        {
+          "hash": "65194762746bf268e7040242825204ada3e18331",
+          "shortHash": "651947627",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Merge branch 'fix/docker-compose-port-conflict' into 'acc'",
+          "description": "Merge branch 'fix/docker-compose-port-conflict' into 'acc'",
+          "author": "Steven Gort",
+          "date": "2026-07-09T10:13:24+02:00"
+        },
+        {
+          "hash": "009a1ac04cdc9a884267635272c59fb761a14b59",
+          "shortHash": "009a1ac04",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Remove web host port mapping and obsolete compose version",
+          "description": "Remove web host port mapping and obsolete compose version",
+          "author": "Steven Gort",
+          "date": "2026-07-09T09:56:37+02:00"
+        },
+        {
+          "hash": "4bb83f849c361080b33c538caeddf2b7394d6d1d",
+          "shortHash": "4bb83f849",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Small style issues fixed.",
+          "description": "Small style issues fixed.",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-09T08:54:58+02:00"
+        },
+        {
+          "hash": "db2aba304ab69aef58b659f2d908aa2a65913eb4",
+          "shortHash": "db2aba304",
           "type": "other",
           "scope": null,
           "breaking": false,
