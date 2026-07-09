@@ -409,6 +409,31 @@ Output shape:
 }
 ```
 
+### Commit messages & git hooks
+
+Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/) so `generate-changelog.mjs` can group them into typed sections:
+
+```
+<type>[(scope)][!]: <subject>
+```
+
+`type` must be one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert` — the set the changelog UI renders with its own icon. Anything else parses, but falls under **Other changes**.
+
+Two dependency-free hooks in `.githooks/` enforce this:
+
+| Hook | Runs | Does |
+|---|---|---|
+| `commit-msg` | on every commit | rejects a non-conforming subject immediately |
+| `pre-push` | on every push | re-checks all outgoing commit subjects — a net for commits made without the hook installed |
+
+They live in the repo, but `core.hooksPath` is local config, so enable them **once per clone**:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Merge, revert and fixup/squash commits are skipped automatically.
+
 ---
 
 ## Project structure
