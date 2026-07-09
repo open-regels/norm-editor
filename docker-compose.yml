@@ -1,5 +1,3 @@
-version: '3.8'
-
 x-common-variables: &common-variables
   environment:
     - TRIPLY_ENDPOINT=https://api.open-regels.triply.cc/
@@ -30,8 +28,6 @@ services:
   web:
     build: ./gui
     <<: *common-variables
-    ports:
-      - "8080:8080"
     depends_on:
       - backend
       - nlp-api
