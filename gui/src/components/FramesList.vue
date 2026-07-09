@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="fact-container" v-for="(frameType, frameTypeId) in frameTypes">
+    <div class="fact-container q-ma-lg" v-for="(frameType, frameTypeId) in frameTypes">
       <b>{{ frameType.label }}</b>
       <div class="chips">
         <div
@@ -113,7 +113,6 @@ export default {
 }
 
 .fact-container {
-  margin: 10px 0px;
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;

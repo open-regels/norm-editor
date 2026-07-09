@@ -1,7 +1,7 @@
 <template>
   <q-card flat bordered class="my-card q-ma-sm">
     <div :class="{ 'height-fill-available': !sourceViewIsCollapsed }" class="fit">
-      <div class="height-content row q-pa-sm items-center q-gutter-md">
+      <div class="height-content row q-ma-lg items-center">
         <div class="col-1 text-bold">Frames</div>
         <div class="col-auto">
           <div class="row q-gutter-xs items-center">
@@ -38,7 +38,7 @@
         </div>
       </div>
 
-      <div :class="{ 'height-fill-available': !sourceViewIsCollapsed }" class="fit q-pa-sm">
+      <div :class="{ 'height-fill-available': !sourceViewIsCollapsed }" class="fit">
         <template v-if="view == 'list'">
           <FramesList :searchTerm="searchTerm" />
         </template>

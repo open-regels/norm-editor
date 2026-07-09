@@ -41,7 +41,7 @@
         </div>
       </template>
       <template v-else>
-        <div>
+        <div class="fill-height scrollable q-pa-md">
           <p>No sentences selected. Select sentences in step 2.</p>
         </div>
       </template>
