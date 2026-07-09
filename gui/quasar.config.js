@@ -96,6 +96,11 @@ export default defineConfig((ctx) => {
     devServer: {
       // https: true,
       open: false, // opens browser window automatically
+      // Forward API calls to the Docker stack (nginx on :80) so the host dev
+      // server gets HMR on the frontend with the real backend behind it.
+      proxy: {
+        '/api': { target: 'http://localhost:80', changeOrigin: true },
+      },
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework

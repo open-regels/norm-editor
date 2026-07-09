@@ -409,6 +409,66 @@ Output shape:
 }
 ```
 
+### Commit messages & git hooks
+
+Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/) so `generate-changelog.mjs` can group them into typed sections:
+
+```
+<type>[(scope)][!]: <subject>
+```
+
+`type` must be one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert` — the set the changelog UI renders with its own icon. Anything else parses, but falls under **Other changes**.
+
+Two dependency-free hooks in `.githooks/` enforce this:
+
+| Hook | Runs | Does |
+|---|---|---|
+| `commit-msg` | on every commit | rejects a non-conforming subject immediately |
+| `pre-push` | on every push | re-checks all outgoing commit subjects — a net for commits made without the hook installed |
+
+They live in the repo, but `core.hooksPath` is local config, so enable them **once per clone**:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Merge, revert and fixup/squash commits are skipped automatically.
+
+### Cutting a release
+
+A release is a single repo-wide **git tag** — the unit `generate-changelog.mjs` groups commits into for a release card. It is a coordination marker, independent of the per-component SemVers in `versions.json` (those move on their own via `bump-version.mjs`). Tags use CalVer: `YYYY.MM.patch` — e.g. `2026.07.0`, then `2026.07.1` for a same-month follow-up or `2026.08.0` the next month.
+
+Cut a release from `main` (tags belong on the integration branch, never a feature branch):
+
+```bash
+git checkout main && git pull
+
+# 1. (optional) bump any component that changed, and commit it
+node scripts/bump-version.mjs gui patch
+git commit -am "chore(release): bump gui"
+
+# 2. tag the release
+git tag -a 2026.07.0 -m "Release 2026.07.0"
+
+# 3. regenerate the changelog against the new tag, then commit the artifact
+node scripts/generate-changelog.mjs --out gui/public/changelog.json
+git commit -am "docs: regenerate changelog for 2026.07.0"
+
+# 4. push the branch and the tag
+git push origin main
+git push origin 2026.07.0
+
+# 5. redeploy so the app serves the new changelog
+docker compose up -d --build web
+```
+
+Notes:
+
+- **Tag before regenerating** (step 2 before step 3): the generator names the release from the newest tag, so the tag must exist when it runs.
+- `gui/public/changelog.json` is **baked into the web image at build time** (`quasar build`), so the changelog only changes after a `--build` redeploy (step 5) — not on a plain restart.
+- The `docs: regenerate changelog` commit lands one commit *after* the tag, so it shows up as the first `Unreleased` entry at the next release. That is expected for a tag-driven changelog and is harmless.
+- Run the generator **outside** the Docker build — it needs the `.git` history, which is not present in the build context.
+
 ---
 
 ## Project structure
