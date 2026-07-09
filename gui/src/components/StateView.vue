@@ -80,13 +80,6 @@ export default {
                 this.layoutStore.$patch({ debugStateVisible: value })
             },
         },
-        // currentState() {
-        //     return JSON.stringify(
-        //         {
-        //             sourceDocuments: this.regels.selectedNode
-        //         }
-        //     )
-        // },
     },
 }
 </script>

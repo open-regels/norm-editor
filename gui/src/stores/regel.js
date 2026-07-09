@@ -24,64 +24,9 @@ import { defineStore } from 'pinia'
 import { source } from 'superagent'
 
 export const useRegelStore = defineStore('regel', {
+  persist: true,
   state() {
     return {
-      views: [
-        {
-          id: 0,
-          label: "Set task",
-          routeName: 'task',
-          completed: false,
-          icon: 'mdi-head-dots-horizontal-outline',
-          nextView: 1,
-          previousView: undefined
-        },
-        {
-          id: 1,
-          label: "Collect sources",
-          routeName: 'sources',
-          completed: false,
-          icon: 'mdi-bookmark-box-multiple-outline',
-          nextView: 2,
-          previousView: 0
-        },
-        {
-          id: 2,
-          label: "Interpret sources",
-          routeName: 'interpretation',
-          completed: false,
-          icon: 'mdi-thought-bubble-outline',
-          nextView: 3,
-          previousView: 1
-        },
-        {
-          id: 3,
-          label: "View interpretation",
-          routeName: 'visualization',
-          completed: false,
-          icon: 'mdi-file-tree',
-          nextView: 4,
-          previousView: 2
-        },
-        {
-          id: 4,
-          label: "Make interpretations executable",
-          routeName: 'executable',
-          completed: false,
-          icon: 'mdi-timeline-check-outline',
-          nextView: 5,
-          previousView: 3
-        },
-        {
-          id: 5,
-          label: "Execute task",
-          routeName: 'execute',
-          completed: false,
-          icon: 'mdi-playlist-check',
-          nextView: undefined,
-          previousView: 4
-        },
-      ],
       frames: [], //list of frames in interpretation
       frameBeingEdited: null, //frame for which editor-pane is opened
       framesOpenInEditor: [], //list of frames in edit mode. any new frames are not saved to the frames list.
