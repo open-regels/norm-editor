@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-07-10T13:00:24.693Z",
+  "generatedAt": "2026-07-10T09:15:37.289Z",
   "versions": {
-    "gui": "0.5.3",
+    "gui": "0.5.2",
     "backend": "0.4.1",
     "nlp-api": "0.4.0",
     "unwrap-api": "0.4.0",
