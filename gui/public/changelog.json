@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-07-10T09:15:37.289Z",
+  "generatedAt": "2026-07-10T13:00:24.693Z",
   "versions": {
-    "gui": "0.5.2",
+    "gui": "0.5.3",
     "backend": "0.4.1",
     "nlp-api": "0.4.0",
     "unwrap-api": "0.4.0",
@@ -10,13 +10,26 @@
   },
   "releases": [
     {
-      "version": "Unreleased",
-      "date": "2026-07-10T11:14:47+02:00",
+      "version": "2026.07.1",
+      "date": "2026-07-10T14:59:55+02:00",
       "changes": {
+        "chore": [
+          {
+            "hash": "0554bb4e207e1b7716028bc3dc742df3f3bcf2d4",
+            "shortHash": "0554bb4e2",
+            "type": "chore",
+            "scope": "release",
+            "breaking": false,
+            "subject": "chore(release): bump gui",
+            "description": "bump gui",
+            "author": "Steven Gort",
+            "date": "2026-07-10T14:59:55+02:00"
+          }
+        ],
         "fix": [
           {
-            "hash": "06ba8075b5a1d758b9e93823876ede5eae326cd4",
-            "shortHash": "06ba8075b",
+            "hash": "6e6ab2a80b91be9311aa177577dba052e9e66b3c",
+            "shortHash": "6e6ab2a80",
             "type": "fix",
             "scope": null,
             "breaking": false,
@@ -42,8 +55,19 @@
       },
       "commits": [
         {
-          "hash": "06ba8075b5a1d758b9e93823876ede5eae326cd4",
-          "shortHash": "06ba8075b",
+          "hash": "0554bb4e207e1b7716028bc3dc742df3f3bcf2d4",
+          "shortHash": "0554bb4e2",
+          "type": "chore",
+          "scope": "release",
+          "breaking": false,
+          "subject": "chore(release): bump gui",
+          "description": "bump gui",
+          "author": "Steven Gort",
+          "date": "2026-07-10T14:59:55+02:00"
+        },
+        {
+          "hash": "6e6ab2a80b91be9311aa177577dba052e9e66b3c",
+          "shortHash": "6e6ab2a80",
           "type": "fix",
           "scope": null,
           "breaking": false,
