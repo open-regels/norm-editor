@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-07-09T11:29:41.878Z",
+  "generatedAt": "2026-07-10T09:15:37.289Z",
   "versions": {
-    "gui": "0.5.1",
+    "gui": "0.5.2",
     "backend": "0.4.1",
     "nlp-api": "0.4.0",
     "unwrap-api": "0.4.0",
@@ -9,6 +9,62 @@
     "nginx": "0.4.0"
   },
   "releases": [
+    {
+      "version": "Unreleased",
+      "date": "2026-07-10T11:14:47+02:00",
+      "changes": {
+        "fix": [
+          {
+            "hash": "06ba8075b5a1d758b9e93823876ede5eae326cd4",
+            "shortHash": "06ba8075b",
+            "type": "fix",
+            "scope": null,
+            "breaking": false,
+            "subject": "fix: importing json from filesystem was not working, bad format.",
+            "description": "importing json from filesystem was not working, bad format.",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-10T11:14:47+02:00"
+          }
+        ],
+        "docs": [
+          {
+            "hash": "76ae80cfd69a2c2f191b1f1271e3bf0cecd94f33",
+            "shortHash": "76ae80cfd",
+            "type": "docs",
+            "scope": null,
+            "breaking": false,
+            "subject": "docs: regenerate changelog for 2026.07.0",
+            "description": "regenerate changelog for 2026.07.0",
+            "author": "Steven Gort",
+            "date": "2026-07-09T13:29:51+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "06ba8075b5a1d758b9e93823876ede5eae326cd4",
+          "shortHash": "06ba8075b",
+          "type": "fix",
+          "scope": null,
+          "breaking": false,
+          "subject": "fix: importing json from filesystem was not working, bad format.",
+          "description": "importing json from filesystem was not working, bad format.",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-10T11:14:47+02:00"
+        },
+        {
+          "hash": "76ae80cfd69a2c2f191b1f1271e3bf0cecd94f33",
+          "shortHash": "76ae80cfd",
+          "type": "docs",
+          "scope": null,
+          "breaking": false,
+          "subject": "docs: regenerate changelog for 2026.07.0",
+          "description": "regenerate changelog for 2026.07.0",
+          "author": "Steven Gort",
+          "date": "2026-07-09T13:29:51+02:00"
+        }
+      ]
+    },
     {
       "version": "2026.07.0",
       "date": "2026-07-09T13:28:01+02:00",
