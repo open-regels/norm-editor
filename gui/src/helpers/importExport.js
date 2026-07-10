@@ -42,7 +42,13 @@ function convertInterpretationToJson(task, frames, sourceDocuments) {
 
 //parse json to sourcedoc and frames
 function parseJsonToInterpretation(jsonText) {
-  const parsedInterpretation = jsonText.body
+  var parsedInterpretation = null;
+  if (typeof jsonText === 'object' && !Array.isArray(jsonText) && jsonText !== null) {
+    parsedInterpretation = jsonText
+  }
+  else {
+    parsedInterpretation = JSON.parse(jsonText)
+  }
   let task = new Task()
   task.id = parsedInterpretation.id
   task.label = parsedInterpretation.label

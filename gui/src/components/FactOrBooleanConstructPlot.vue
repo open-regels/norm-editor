@@ -86,6 +86,7 @@
                         </template>
                         <template v-else>
                             <text
+                                v-if="node.frame"
                                 class="cursor-pointer"
                                 font-size="14"
                                 :dx="node.outgoingLinks.length == 0 && !node.negated
