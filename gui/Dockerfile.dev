@@ -1,0 +1,19 @@
+FROM node:24.13.0 AS build
+RUN uname -m > /arch
+ARG TARGETOS
+ARG TARGETARCH
+
+WORKDIR /app
+
+# COPY package*.json ./
+# RUN npm i -g @quasar/cli
+# RUN npm install
+# EXPOSE 8080
+# RUN ["quasar", "dev"]
+
+# FROM nginx:alpine AS production
+
+# COPY --from=build /app/dist/spa /usr/share/nginx/html/spa
+# COPY nginx.conf /etc/nginx/templates/default.conf.template
+
+

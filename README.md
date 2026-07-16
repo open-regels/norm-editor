@@ -288,6 +288,15 @@ REVISION_SUFFIX="$GITHUB_SHA" ./deploy.sh
 
 The suffix is lowercased and prefixed with `r` to satisfy ACA's naming rules. It must be unique per deploy — re-deploying with the exact same `REVISION_SUFFIX` will fail because that revision already exists; leave it unset to use the timestamp default.
 
+To roll a new revision for **individual containers** without a full `./deploy.sh` bicep run, use `scripts/update-revision.sh`. It takes component names (`gui` and `nginx` resolve to the `web` app, which runs both) or `all`, optionally builds and pushes the images first, and supports `--dry-run`:
+
+```bash
+scripts/update-revision.sh backend              # new revision for the backend app
+scripts/update-revision.sh --build gui          # rebuild+push the gui image, then roll the web app
+scripts/update-revision.sh all                  # roll every app
+scripts/update-revision.sh --dry-run nlp-api    # show the az commands without running them
+```
+
 ---
 
 ### SSL certificate
@@ -419,12 +428,16 @@ Commit subjects follow [Conventional Commits](https://www.conventionalcommits.or
 
 `type` must be one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert` — the set the changelog UI renders with its own icon. Anything else parses, but falls under **Other changes**.
 
-Two dependency-free hooks in `.githooks/` enforce this:
+Dependency-free hooks in `.githooks/` enforce this and keep the shipped changelog fresh:
 
 | Hook | Runs | Does |
 |---|---|---|
+| `pre-commit` | on every commit | regenerates `gui/public/changelog.json` and stages it into the commit |
+| `pre-merge-commit` | on every merge commit | same — git runs this hook instead of `pre-commit` for merges |
 | `commit-msg` | on every commit | rejects a non-conforming subject immediately |
 | `pre-push` | on every push | re-checks all outgoing commit subjects — a net for commits made without the hook installed |
+
+The changelog a commit ships covers history up to its parent — a commit can't list its own hash, since that hash only exists after the commit is created. The release-time regeneration (step 3 below) closes the gap for tagged releases.
 
 They live in the repo, but `core.hooksPath` is local config, so enable them **once per clone**:
 

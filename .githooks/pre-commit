@@ -1,0 +1,23 @@
+#!/bin/sh
+# pre-commit — regenerate gui/public/changelog.json and stage it, so every
+# commit ships an up-to-date changelog (scripts/generate-changelog.mjs).
+#
+# The changelog covers history up to HEAD, i.e. up to the parent of the commit
+# being made: a commit can't list itself because its hash doesn't exist until
+# after the hooks run, and the index snapshot is frozen once this hook exits.
+# Regenerating on tag/release (see README "Cutting a release") closes the gap.
+
+# never block a commit just because node isn't installed
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node not found — skipping changelog regeneration" >&2
+  exit 0
+fi
+
+root=$(git rev-parse --show-toplevel)
+
+if ! node "$root/scripts/generate-changelog.mjs" --out gui/public/changelog.json; then
+  echo "pre-commit: changelog generation failed" >&2
+  exit 1
+fi
+
+git add "$root/gui/public/changelog.json"

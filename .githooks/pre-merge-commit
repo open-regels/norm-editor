@@ -1,0 +1,4 @@
+#!/bin/sh
+# pre-merge-commit — git merge runs this instead of pre-commit; reuse it so
+# merge commits also ship a regenerated changelog.
+. "$(git rev-parse --show-toplevel)/.githooks/pre-commit"

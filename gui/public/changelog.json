@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-10T09:15:37.289Z",
+  "generatedAt": "2026-07-17T08:41:36.732Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -9,6 +9,108 @@
     "nginx": "0.4.0"
   },
   "releases": [
+    {
+      "version": "2026.07.2",
+      "date": "2026-07-16T10:53:22+02:00",
+      "changes": {
+        "docs": [
+          {
+            "hash": "345ade9de642b3a50b0862de5e964de2622aa669",
+            "shortHash": "345ade9de",
+            "type": "docs",
+            "scope": null,
+            "breaking": false,
+            "subject": "docs: precommit for changelog",
+            "description": "precommit for changelog",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-16T10:53:22+02:00"
+          },
+          {
+            "hash": "343b5f63d199a006eb14867a244f72fca527e048",
+            "shortHash": "343b5f63d",
+            "type": "docs",
+            "scope": null,
+            "breaking": false,
+            "subject": "docs: regenerate changelog for 2026.07.1",
+            "description": "regenerate changelog for 2026.07.1",
+            "author": "Steven Gort",
+            "date": "2026-07-10T15:00:39+02:00"
+          }
+        ],
+        "other": [
+          {
+            "hash": "6671b9c490c0eeeff7a620b1e4f3c9e56a366ee8",
+            "shortHash": "6671b9c49",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Merge branch 'main' of git.open-regels.nl:regels/editor",
+            "description": "Merge branch 'main' of git.open-regels.nl:regels/editor",
+            "author": "Steven Gort",
+            "date": "2026-07-10T15:03:41+02:00"
+          }
+        ],
+        "fix": [
+          {
+            "hash": "8531abb8e15345ebf759c8d16fd54f798ee14f35",
+            "shortHash": "8531abb8e",
+            "type": "fix",
+            "scope": null,
+            "breaking": false,
+            "subject": "fix: importing json from filesystem was not working, bad format.",
+            "description": "importing json from filesystem was not working, bad format.",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-10T11:14:47+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "345ade9de642b3a50b0862de5e964de2622aa669",
+          "shortHash": "345ade9de",
+          "type": "docs",
+          "scope": null,
+          "breaking": false,
+          "subject": "docs: precommit for changelog",
+          "description": "precommit for changelog",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-16T10:53:22+02:00"
+        },
+        {
+          "hash": "6671b9c490c0eeeff7a620b1e4f3c9e56a366ee8",
+          "shortHash": "6671b9c49",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Merge branch 'main' of git.open-regels.nl:regels/editor",
+          "description": "Merge branch 'main' of git.open-regels.nl:regels/editor",
+          "author": "Steven Gort",
+          "date": "2026-07-10T15:03:41+02:00"
+        },
+        {
+          "hash": "343b5f63d199a006eb14867a244f72fca527e048",
+          "shortHash": "343b5f63d",
+          "type": "docs",
+          "scope": null,
+          "breaking": false,
+          "subject": "docs: regenerate changelog for 2026.07.1",
+          "description": "regenerate changelog for 2026.07.1",
+          "author": "Steven Gort",
+          "date": "2026-07-10T15:00:39+02:00"
+        },
+        {
+          "hash": "8531abb8e15345ebf759c8d16fd54f798ee14f35",
+          "shortHash": "8531abb8e",
+          "type": "fix",
+          "scope": null,
+          "breaking": false,
+          "subject": "fix: importing json from filesystem was not working, bad format.",
+          "description": "importing json from filesystem was not working, bad format.",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-10T11:14:47+02:00"
+        }
+      ]
+    },
     {
       "version": "2026.07.1",
       "date": "2026-07-10T14:59:55+02:00",
