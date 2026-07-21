@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-21T14:46:03.677Z",
+  "generatedAt": "2026-07-21T14:48:27.641Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -11,9 +11,20 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-21T14:37:03+02:00",
+      "date": "2026-07-21T16:46:03+02:00",
       "changes": {
         "test": [
+          {
+            "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
+            "shortHash": "a4d4584d1",
+            "type": "test",
+            "scope": null,
+            "breaking": false,
+            "subject": "test: wrapup + backend",
+            "description": "wrapup + backend",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-21T16:46:03+02:00"
+          },
           {
             "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",
             "shortHash": "47a56438d",
@@ -41,6 +52,17 @@
         ]
       },
       "commits": [
+        {
+          "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
+          "shortHash": "a4d4584d1",
+          "type": "test",
+          "scope": null,
+          "breaking": false,
+          "subject": "test: wrapup + backend",
+          "description": "wrapup + backend",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-21T16:46:03+02:00"
+        },
         {
           "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",
           "shortHash": "47a56438d",
