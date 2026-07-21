@@ -1,34 +1,39 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://purl.org/co/> .
+@prefix ns2: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:325f124a-bfd9-4e17-87ce-e829c6d08a0c
-    a flint:Object ;
+<http://ontology.tno.nl/normengineering/editor#325f124a-bfd9-4e17-87ce-e829c6d08a0c> a <http://ontology.tno.nl/normengineering/flint#Fact>,
+        <http://ontology.tno.nl/normengineering/flint#Object> ;
     rdfs:label "Object fact"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
 
-editor:8c60f40e-8627-451c-b214-6965798c0d25
-    a flint:Action ;
+<http://ontology.tno.nl/normengineering/editor#8c60f40e-8627-451c-b214-6965798c0d25> a <http://ontology.tno.nl/normengineering/flint#Action>,
+        <http://ontology.tno.nl/normengineering/flint#Fact> ;
     rdfs:label "Action fact"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
 
-editor:a9121ecc-9473-4de6-b666-fe6b1b980c73
-    a flint:Duty ;
+<http://ontology.tno.nl/normengineering/editor#a9121ecc-9473-4de6-b666-fe6b1b980c73> a <http://ontology.tno.nl/normengineering/flint#Duty>,
+        <http://ontology.tno.nl/normengineering/flint#Fact> ;
     rdfs:label "Duty fact"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
 
-editor:bb6f3ccc-4fa1-4be6-a6b2-96d4aee4994d
-    a flint:Fact ;
+<http://ontology.tno.nl/normengineering/editor#bb6f3ccc-4fa1-4be6-a6b2-96d4aee4994d> a <http://ontology.tno.nl/normengineering/flint#Fact> ;
     rdfs:label "Bare fact"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
 
-editor:f4bcced4-70e6-4b98-80da-9a6fd59547b1
-    a flint:Agent ;
+<http://ontology.tno.nl/normengineering/editor#f4bcced4-70e6-4b98-80da-9a6fd59547b1> a <http://ontology.tno.nl/normengineering/flint#Agent>,
+        <http://ontology.tno.nl/normengineering/flint#Fact> ;
     rdfs:label "Agent fact"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
+
+[] a ns2:Interpretation,
+        <http://ontology.tno.nl/normengineering/flint#FrameSet> ;
+    ns2:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns2:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns1:element <http://ontology.tno.nl/normengineering/editor#325f124a-bfd9-4e17-87ce-e829c6d08a0c>,
+        <http://ontology.tno.nl/normengineering/editor#8c60f40e-8627-451c-b214-6965798c0d25>,
+        <http://ontology.tno.nl/normengineering/editor#a9121ecc-9473-4de6-b666-fe6b1b980c73>,
+        <http://ontology.tno.nl/normengineering/editor#bb6f3ccc-4fa1-4be6-a6b2-96d4aee4994d>,
+        <http://ontology.tno.nl/normengineering/editor#f4bcced4-70e6-4b98-80da-9a6fd59547b1> .
+

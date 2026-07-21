@@ -1,105 +1,75 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX owl: <http://www.w3.org/2002/07/owl#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX src: <http://ontology.tno.nl/normengineering/source#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix ns2: <http://ontology.tno.nl/normengineering/source#> .
+@prefix ns3: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix ns4: <http://purl.org/co/> .
+@prefix ns5: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:b1a4e817-42a4-4e5d-a0df-18cae6812251
-    a flint:Duty ;
+ns3:b1a4e817-42a4-4e5d-a0df-18cae6812251 a ns1:Duty ;
     rdfs:label "claim13"^^xsd:string ;
-    editor:hasPositionOnScreen "[436, 505]"^^xsd:string ;
-    flint:hasClaimant editor:05d840e4-76fc-4485-ab84-20b99d4b6407 ;
-    flint:hasHolder editor:7dc0cc08-6956-4a9f-be59-668b3e2d5650 ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "192"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ;
-        ] ;
+    ns3:hasPositionOnScreen "[436, 505]"^^xsd:string ;
+    ns1:hasClaimant ns3:05d840e4-76fc-4485-ab84-20b99d4b6407 ;
+    ns1:hasHolder ns3:7dc0cc08-6956-4a9f-be59-668b3e2d5650 ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "192"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "0"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent "on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation)"^^xsd:string ] ;
     rdfs:comment "claim 13"^^xsd:string ;
-    owl:sameAs editor:6319ed82-7b81-4d9d-8ddc-6c59f5737321 ;
-.
+    owl:sameAs ns3:6319ed82-7b81-4d9d-8ddc-6c59f5737321 .
 
-editor:d1253d3b-5b2e-4eaa-8a1e-e5ffe26c5a3d
-    a flint:Fact ;
+ns3:d1253d3b-5b2e-4eaa-8a1e-e5ffe26c5a3d a ns1:Fact ;
     rdfs:label " protection of natural pe..."^^xsd:string ;
-    editor:hasPositionOnScreen "[1103, 377]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "36"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "6"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent " protection of natural persons"^^xsd:string ;
-        ] ;
-    rdfs:comment " protection of natural persons"^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[1103, 377]"^^xsd:string ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "36"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "6"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent " protection of natural persons"^^xsd:string ] ;
+    rdfs:comment " protection of natural persons"^^xsd:string .
 
-editor:05d840e4-76fc-4485-ab84-20b99d4b6407
-    a
-        flint:Agent ,
-        flint:Fact ;
+ns3:05d840e4-76fc-4485-ab84-20b99d4b6407 a ns1:Agent,
+        ns1:Fact ;
     rdfs:label "free movement"^^xsd:string ;
-    editor:hasPositionOnScreen "[1317, 401]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "108"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "95"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "free movement"^^xsd:string ;
-        ] ;
-    rdfs:comment "free movement"^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[1317, 401]"^^xsd:string ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "108"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "95"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent "free movement"^^xsd:string ] ;
+    rdfs:comment "free movement"^^xsd:string .
 
-editor:6319ed82-7b81-4d9d-8ddc-6c59f5737321
-    a
-        flint:Duty ,
-        flint:Fact ;
+ns3:6319ed82-7b81-4d9d-8ddc-6c59f5737321 a ns1:Duty,
+        ns1:Fact ;
     rdfs:label "regard to the processing ..."^^xsd:string ;
-    editor:hasPositionOnScreen "[1151, 406]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "84"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "42"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "regard to the processing of personal data "^^xsd:string ;
-        ] ;
-    rdfs:comment "regard to the processing of personal data "^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[1151, 406]"^^xsd:string ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "84"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "42"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent "regard to the processing of personal data "^^xsd:string ] ;
+    rdfs:comment "regard to the processing of personal data "^^xsd:string .
 
-editor:7dc0cc08-6956-4a9f-be59-668b3e2d5650
-    a
-        flint:Agent ,
-        flint:Fact ;
+ns3:7dc0cc08-6956-4a9f-be59-668b3e2d5650 a ns1:Agent,
+        ns1:Fact ;
     rdfs:label "and repealin"^^xsd:string ;
-    editor:hasPositionOnScreen "[1483, 401]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "135"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "123"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "and repealin"^^xsd:string ;
-        ] ;
-    rdfs:comment "and repealin"^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[1483, 401]"^^xsd:string ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "135"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "123"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent "and repealin"^^xsd:string ] ;
+    rdfs:comment "and repealin"^^xsd:string .
+
+[] a ns5:Interpretation,
+        ns1:FrameSet ;
+    ns5:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns5:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns4:element ns3:05d840e4-76fc-4485-ab84-20b99d4b6407,
+        ns3:6319ed82-7b81-4d9d-8ddc-6c59f5737321,
+        ns3:7dc0cc08-6956-4a9f-be59-668b3e2d5650,
+        ns3:b1a4e817-42a4-4e5d-a0df-18cae6812251,
+        ns3:d1253d3b-5b2e-4eaa-8a1e-e5ffe26c5a3d .
+

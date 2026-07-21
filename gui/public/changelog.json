@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-21T14:48:27.641Z",
+  "generatedAt": "2026-07-21T16:14:22.228Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -11,8 +11,21 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-21T16:46:03+02:00",
+      "date": "2026-07-21T16:48:27+02:00",
       "changes": {
+        "fix": [
+          {
+            "hash": "1e870c578ade7cec5e64d18d93f72b0648a57323",
+            "shortHash": "1e870c578",
+            "type": "fix",
+            "scope": null,
+            "breaking": false,
+            "subject": "fix: stages.",
+            "description": "stages.",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-21T16:48:27+02:00"
+          }
+        ],
         "test": [
           {
             "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
@@ -52,6 +65,17 @@
         ]
       },
       "commits": [
+        {
+          "hash": "1e870c578ade7cec5e64d18d93f72b0648a57323",
+          "shortHash": "1e870c578",
+          "type": "fix",
+          "scope": null,
+          "breaking": false,
+          "subject": "fix: stages.",
+          "description": "stages.",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-21T16:48:27+02:00"
+        },
         {
           "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
           "shortHash": "a4d4584d1",

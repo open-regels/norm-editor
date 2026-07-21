@@ -1,28 +1,27 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix ns2: <http://purl.org/co/> .
+@prefix ns3: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:f2ff6671-4f60-45f0-9dd3-543172306bf5
-    a flint:Act ;
-    rdfs:label "Act"^^xsd:string ;
-    flint:hasPrecondition editor:3976722c-46f4-45de-9fa5-5dbb1dd31c40 ;
-    rdfs:comment ""^^xsd:string ;
-.
-
-editor:26449893-d3a5-4a64-9310-0a3c6c2b0801
-    a flint:Fact ;
+<http://ontology.tno.nl/normengineering/editor#26449893-d3a5-4a64-9310-0a3c6c2b0801> a ns3:Fact ;
     rdfs:label "Child"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
 
-editor:3976722c-46f4-45de-9fa5-5dbb1dd31c40
-    a flint:ComplexFact ;
+<http://ontology.tno.nl/normengineering/editor#f2ff6671-4f60-45f0-9dd3-543172306bf5> a ns3:Act ;
+    rdfs:label "Act"^^xsd:string ;
+    ns3:hasPrecondition <http://ontology.tno.nl/normengineering/editor#3976722c-46f4-45de-9fa5-5dbb1dd31c40> ;
+    rdfs:comment ""^^xsd:string .
+
+<http://ontology.tno.nl/normengineering/editor#3976722c-46f4-45de-9fa5-5dbb1dd31c40> a ns3:Fact ;
     rdfs:label "Parent"^^xsd:string ;
-    flint:hasFunction flint:not ;
-    flint:hasOperands (
-        editor:26449893-d3a5-4a64-9310-0a3c6c2b0801
-    ) ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
+
+[] a ns1:Interpretation,
+        ns3:FrameSet ;
+    ns1:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns1:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns2:element <http://ontology.tno.nl/normengineering/editor#26449893-d3a5-4a64-9310-0a3c6c2b0801>,
+        <http://ontology.tno.nl/normengineering/editor#3976722c-46f4-45de-9fa5-5dbb1dd31c40>,
+        <http://ontology.tno.nl/normengineering/editor#f2ff6671-4f60-45f0-9dd3-543172306bf5> .
+

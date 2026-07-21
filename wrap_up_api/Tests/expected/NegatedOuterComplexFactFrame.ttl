@@ -1,112 +1,69 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX src: <http://ontology.tno.nl/normengineering/source#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://ontology.tno.nl/normengineering/source#> .
+@prefix ns2: <http://purl.org/co/> .
+@prefix ns3: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix ns4: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix ns5: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:40955955-d703-45bf-a8cc-15445e7d35b3
-    a flint:ComplexFact ;
+ns3:40955955-d703-45bf-a8cc-15445e7d35b3 a ns5:ComplexFact ;
     rdfs:label "yes"^^xsd:string ;
-    flint:hasFunction flint:not ;
-    flint:hasOperands (
-        
-        [
-            a flint:ComplexFact ;
-            flint:hasFunction flint:or ;
-            flint:hasOperands (
-                
-                [
-                    a flint:ComplexFact ;
-                    flint:hasFunction flint:and ;
-                    flint:hasOperands (
-                        editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b
-                        editor:7da81de4-f854-420c-8e0b-1f5379bc5411
-                    ) ;
-                ]
-                
-                [
-                    a flint:ComplexFact ;
-                    flint:hasFunction flint:and ;
-                    flint:hasOperands (
-                        editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453
-                        editor:d9ec72d1-194d-41bc-b9ec-8a76426193c9
-                    ) ;
-                ]
-            ) ;
-        ]
-    ) ;
-    rdfs:comment "fact negated simple"^^xsd:string ;
-.
+    ns5:hasFunction ns5:or ;
+    ns5:hasOperands ( [ a ns5:ComplexFact ;
+                ns5:hasFunction ns5:and ;
+                ns5:hasOperands ( ns3:1e237d91-6306-4425-9ee2-b6cdf5cc472b ns3:7da81de4-f854-420c-8e0b-1f5379bc5411 ) ] [ a ns5:ComplexFact ;
+                ns5:hasFunction ns5:and ;
+                ns5:hasOperands ( ns3:b6ba8a9e-a72f-4fef-95f4-772cd4c50453 ns3:d9ec72d1-194d-41bc-b9ec-8a76426193c9 ) ] ) ;
+    rdfs:comment "fact negated simple"^^xsd:string .
 
-editor:1e237d91-6306-4425-9ee2-b6cdf5cc472b
-    a flint:Fact ;
+ns3:1e237d91-6306-4425-9ee2-b6cdf5cc472b a ns5:Fact ;
     rdfs:label "on the protection of natu..."^^xsd:string ;
-    editor:hasPositionOnScreen "[304, 312]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "27"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "on the protection of natura"^^xsd:string ;
-        ] ;
-    rdfs:comment "on the protection of natura"^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[304, 312]"^^xsd:string ;
+    ns5:hasTextFragment [ a ns1:TextFragment ;
+            ns1:hasCharacterRange [ a ns1:CharacterRange ;
+                    ns1:endsAtIndex "27"^^xsd:nonNegativeInteger ;
+                    ns1:startsAtIndex "0"^^xsd:nonNegativeInteger ] ;
+            ns1:hasContent "on the protection of natura"^^xsd:string ] ;
+    rdfs:comment "on the protection of natura"^^xsd:string .
 
-editor:7da81de4-f854-420c-8e0b-1f5379bc5411
-    a flint:Fact ;
+ns3:7da81de4-f854-420c-8e0b-1f5379bc5411 a ns5:Fact ;
     rdfs:label " with regard to the proce..."^^xsd:string ;
-    editor:hasPositionOnScreen "[360, 265]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "155"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "36"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string ;
-        ] ;
-    rdfs:comment " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[360, 265]"^^xsd:string ;
+    ns5:hasTextFragment [ a ns1:TextFragment ;
+            ns1:hasCharacterRange [ a ns1:CharacterRange ;
+                    ns1:endsAtIndex "155"^^xsd:nonNegativeInteger ;
+                    ns1:startsAtIndex "36"^^xsd:nonNegativeInteger ] ;
+            ns1:hasContent " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string ] ;
+    rdfs:comment " with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC"^^xsd:string .
 
-editor:b6ba8a9e-a72f-4fef-95f4-772cd4c50453
-    a flint:Fact ;
+ns3:b6ba8a9e-a72f-4fef-95f4-772cd4c50453 a ns5:Fact ;
     rdfs:label "General Data Protection R..."^^xsd:string ;
-    editor:hasPositionOnScreen "[369, 499]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "192"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "157"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "General Data Protection Regulation)"^^xsd:string ;
-        ] ;
-    rdfs:comment "General Data Protection Regulation)"^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[369, 499]"^^xsd:string ;
+    ns5:hasTextFragment [ a ns1:TextFragment ;
+            ns1:hasCharacterRange [ a ns1:CharacterRange ;
+                    ns1:endsAtIndex "192"^^xsd:nonNegativeInteger ;
+                    ns1:startsAtIndex "157"^^xsd:nonNegativeInteger ] ;
+            ns1:hasContent "General Data Protection Regulation)"^^xsd:string ] ;
+    rdfs:comment "General Data Protection Regulation)"^^xsd:string .
 
-editor:d9ec72d1-194d-41bc-b9ec-8a76426193c9
-    a flint:Fact ;
+ns3:d9ec72d1-194d-41bc-b9ec-8a76426193c9 a ns5:Fact ;
     rdfs:label "THE EUROPEAN PARLIAMENT A..."^^xsd:string ;
-    editor:hasPositionOnScreen "[343, 382]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "62"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string ;
-        ] ;
-    rdfs:comment "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string ;
-.
+    ns3:hasPositionOnScreen "[343, 382]"^^xsd:string ;
+    ns5:hasTextFragment [ a ns1:TextFragment ;
+            ns1:hasCharacterRange [ a ns1:CharacterRange ;
+                    ns1:endsAtIndex "62"^^xsd:nonNegativeInteger ;
+                    ns1:startsAtIndex "0"^^xsd:nonNegativeInteger ] ;
+            ns1:hasContent "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string ] ;
+    rdfs:comment "THE EUROPEAN PARLIAMENT AND THE COUNCIL OF THE EUROPEAN UNION,"^^xsd:string .
+
+[] a ns4:Interpretation,
+        ns5:FrameSet ;
+    ns4:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns4:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns2:element ns3:1e237d91-6306-4425-9ee2-b6cdf5cc472b,
+        ns3:40955955-d703-45bf-a8cc-15445e7d35b3,
+        ns3:7da81de4-f854-420c-8e0b-1f5379bc5411,
+        ns3:b6ba8a9e-a72f-4fef-95f4-772cd4c50453,
+        ns3:d9ec72d1-194d-41bc-b9ec-8a76426193c9 .
+

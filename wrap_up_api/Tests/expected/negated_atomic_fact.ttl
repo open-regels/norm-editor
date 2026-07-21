@@ -1,21 +1,24 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://purl.org/co/> .
+@prefix ns2: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix ns3: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:0637e418-8d2d-4cce-b6ac-e4d9f04aa41b
-    a flint:ComplexFact ;
+<http://ontology.tno.nl/normengineering/editor#0637e418-8d2d-4cce-b6ac-e4d9f04aa41b> a ns3:ComplexFact ;
     rdfs:label "Negated Fact 1"^^xsd:string ;
-    flint:hasFunction flint:not ;
-    flint:hasOperands (
-        editor:75ca3031-cc17-4826-a7a6-9cf48d49cbc8
-    ) ;
-    rdfs:comment "Negated Fact 1"^^xsd:string ;
-.
+    ns3:hasFunction ns3:not ;
+    ns3:hasOperands ( <http://ontology.tno.nl/normengineering/editor#75ca3031-cc17-4826-a7a6-9cf48d49cbc8> ) ;
+    rdfs:comment "Negated Fact 1"^^xsd:string .
 
-editor:75ca3031-cc17-4826-a7a6-9cf48d49cbc8
-    a flint:Fact ;
+<http://ontology.tno.nl/normengineering/editor#75ca3031-cc17-4826-a7a6-9cf48d49cbc8> a ns3:Fact ;
     rdfs:label "Fact 1"^^xsd:string ;
-    rdfs:comment "Fact 1"^^xsd:string ;
-.
+    rdfs:comment "Fact 1"^^xsd:string .
+
+[] a ns2:Interpretation,
+        ns3:FrameSet ;
+    ns2:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns2:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns1:element <http://ontology.tno.nl/normengineering/editor#0637e418-8d2d-4cce-b6ac-e4d9f04aa41b>,
+        <http://ontology.tno.nl/normengineering/editor#75ca3031-cc17-4826-a7a6-9cf48d49cbc8> .
+

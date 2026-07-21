@@ -1,29 +1,24 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix ns2: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix ns3: <http://purl.org/co/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:fc1d9515-5a30-4cfd-b109-478337eb40e1
-    a flint:ComplexFact ;
+<http://ontology.tno.nl/normengineering/editor#fc1d9515-5a30-4cfd-b109-478337eb40e1> a ns2:ComplexFact ;
     rdfs:label "Parent 1"^^xsd:string ;
-    flint:hasFunction flint:and ;
-    flint:hasOperands (
-        
-        [
-            a flint:ComplexFact ;
-            flint:hasFunction flint:not ;
-            flint:hasOperands (
-                editor:731e2c3f-74f3-4578-818e-43eea5efb635
-            ) ;
-        ]
-        editor:731e2c3f-74f3-4578-818e-43eea5efb635
-    ) ;
-    rdfs:comment "Parent 1"^^xsd:string ;
-.
+    ns2:hasFunction ns2:and ;
+    ns2:hasOperands ( <http://ontology.tno.nl/normengineering/editor#731e2c3f-74f3-4578-818e-43eea5efb635> <http://ontology.tno.nl/normengineering/editor#731e2c3f-74f3-4578-818e-43eea5efb635> ) ;
+    rdfs:comment "Parent 1"^^xsd:string .
 
-editor:731e2c3f-74f3-4578-818e-43eea5efb635
-    a flint:Fact ;
+<http://ontology.tno.nl/normengineering/editor#731e2c3f-74f3-4578-818e-43eea5efb635> a ns2:Fact ;
     rdfs:label "Child 1"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
+
+[] a ns1:Interpretation,
+        ns2:FrameSet ;
+    ns1:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns1:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns3:element <http://ontology.tno.nl/normengineering/editor#731e2c3f-74f3-4578-818e-43eea5efb635>,
+        <http://ontology.tno.nl/normengineering/editor#fc1d9515-5a30-4cfd-b109-478337eb40e1> .
+
