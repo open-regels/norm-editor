@@ -17,4 +17,16 @@ The internal organization of the Wrap Up Api project folder can be outlined as f
 
 - **test_wrap_up.py**: This Python script is designed to automate testing for the conversion of editor JSON files to Flint RDF format. Utilizing the unittest framework and the [parameterized library](https://pypi.org/project/parameterized/), it dynamically generates tests for each JSON file located in the Tests directory, comparing the conversion output against expected RDF outcomes stored as .ttl files. It uses RDFlib's graph comparison features to ensure that the generated RDF graph is isomorphic to the expected graph. In cases where a test fails due to non-isomorphic graphs, the script outputs the differences. To execute the test suite, run the script from the command line: ```python test_wrap_up.py```
 
+- **test_helpers.py / test_routes.py**: Complementary unit tests that don't depend on the golden fixtures. `test_helpers.py` covers the pure helpers in `main.py` (`is_iri`, `convert_id_to_iri`, the id generators); `test_routes.py` uses Flask's test client to check the `/process_and_save` and `/process_and_send` endpoints, stubbing the conversion and Triply upload so the tests stay hermetic and offline.
+
+### Running the tests
+
+Test-only dependencies live in `requirements-dev.txt`. From this directory:
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+pytest                      # runs every test_*.py (helpers, routes, and the golden suite)
+pytest test_helpers.py test_routes.py   # just the hermetic unit/route tests
+```
+
 

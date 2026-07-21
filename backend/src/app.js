@@ -6,13 +6,26 @@ import process from 'process';
 import dotenv from 'dotenv';
 import bodyParser from 'body-parser';
 import SuperAgent from "superagent";
+import { fileURLToPath } from 'url';
 
 dotenv.config();
 
-async function load_graph(dataset, iri) {
+export async function load_graph(dataset, iri) {
     const graph = await dataset.getGraph(iri)
     const store = await graph.toStore()
     return store
+}
+
+// Remove from the local store any graph whose name already exists online, so
+// only new graphs get uploaded. Mutates and returns the store. Exported for testing.
+export function removeExistingGraphs(localStore, existingGraphNames) {
+    localStore.getGraphs().forEach(graph => {
+        if (existingGraphNames.includes(graph.value)) {
+            // This graph already exists online, remove it before uploading
+            localStore.removeQuads(localStore.getQuads(null, null, null, graph.value))
+        }
+    });
+    return localStore
 }
 const app = express();
 const port = 3000;
@@ -51,12 +64,7 @@ app.post('/api/saveTaskAtTriply', bodyParser.json(), cors(corsOptions), async (r
     local_store.addQuads(quads)
 
     // Remove graphs from the local store that already exist online
-    local_store.getGraphs().forEach(graph => {
-        if (existing_graphs.includes(graph.value)) {
-            // This graph already exists online, remove it from our local store before uploading
-            local_store.removeQuads(local_store.getQuads(null, null, null, graph.value))
-        }
-    });
+    removeExistingGraphs(local_store, existing_graphs)
 
     if (local_store.size > 0) {
         // Upload the remaining graphs to the triple store
@@ -295,9 +303,15 @@ app.post('/api/getSource', bodyParser.json(), cors(corsOptions), async (req, res
 });
 
 
-app.listen(port, () => {
-    console.log(`Backend server running at http://localhost:${port}`);
-});
+// Only start the HTTP server when run directly (node src/app.js), not when this
+// module is imported by tests.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    app.listen(port, () => {
+        console.log(`Backend server running at http://localhost:${port}`);
+    });
+}
+
+export { app };
 
 
 
