@@ -10,7 +10,9 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon src/app.js",
-    "start": "node src/app.js"
+    "start": "node src/app.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@triply/triplydb": "^9.3.2",
@@ -24,6 +26,8 @@
   "devDependencies": {
     "eslint": "^9.39.2",
     "nodemon": "^2.0.22",
-    "prettier": "3.8.0"
+    "prettier": "3.8.0",
+    "supertest": "^7.2.2",
+    "vitest": "^4.1.10"
   }
 }

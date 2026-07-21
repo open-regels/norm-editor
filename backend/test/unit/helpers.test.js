@@ -1,0 +1,62 @@
+import { describe, it, expect, vi } from 'vitest'
+import N3 from 'n3'
+import { removeExistingGraphs, load_graph } from '../../src/app.js'
+
+const { DataFactory } = N3
+const { namedNode, quad } = DataFactory
+
+// build a store holding one triple in each of the given named graphs
+function storeWithGraphs(...graphIris) {
+  const store = new N3.Store()
+  for (const iri of graphIris) {
+    store.addQuad(
+      quad(namedNode(`${iri}#s`), namedNode(`${iri}#p`), namedNode(`${iri}#o`), namedNode(iri)),
+    )
+  }
+  return store
+}
+
+describe('removeExistingGraphs', () => {
+  it('drops quads belonging to graphs that already exist online', () => {
+    const store = storeWithGraphs('http://ex.org/a', 'http://ex.org/b')
+
+    removeExistingGraphs(store, ['http://ex.org/a'])
+
+    const remaining = store.getGraphs().map((g) => g.value)
+    expect(remaining).toEqual(['http://ex.org/b'])
+    expect(store.getQuads(null, null, null, namedNode('http://ex.org/a'))).toHaveLength(0)
+    expect(store.getQuads(null, null, null, namedNode('http://ex.org/b'))).toHaveLength(1)
+  })
+
+  it('keeps everything when no graph overlaps with the online set', () => {
+    const store = storeWithGraphs('http://ex.org/a', 'http://ex.org/b')
+    removeExistingGraphs(store, ['http://ex.org/other'])
+    expect(store.size).toBe(2)
+  })
+
+  it('empties the store when every graph already exists online', () => {
+    const store = storeWithGraphs('http://ex.org/a', 'http://ex.org/b')
+    removeExistingGraphs(store, ['http://ex.org/a', 'http://ex.org/b'])
+    expect(store.size).toBe(0)
+  })
+
+  it('returns the same store instance it was given', () => {
+    const store = storeWithGraphs('http://ex.org/a')
+    expect(removeExistingGraphs(store, [])).toBe(store)
+  })
+})
+
+describe('load_graph', () => {
+  it('fetches a graph by iri and resolves it to a store', async () => {
+    const fakeStore = new N3.Store()
+    const toStore = vi.fn().mockResolvedValue(fakeStore)
+    const getGraph = vi.fn().mockResolvedValue({ toStore })
+    const dataset = { getGraph }
+
+    const result = await load_graph(dataset, 'http://ex.org/graph')
+
+    expect(getGraph).toHaveBeenCalledWith('http://ex.org/graph')
+    expect(toStore).toHaveBeenCalledOnce()
+    expect(result).toBe(fakeStore)
+  })
+})

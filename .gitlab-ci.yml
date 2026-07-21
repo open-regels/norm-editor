@@ -124,3 +124,27 @@ test_gui:
     - cd gui
     - npm i
     - npm test
+
+test_backend:
+  stage: test
+  image: node:24
+  services:
+    - docker:dind
+  before_script:
+    - echo "none"
+  script:
+    - cd backend
+    - npm i
+    - npm test
+
+test_wrap_up_api:
+  stage: test
+  image: python:3.14.6
+  services:
+    - docker:dind
+  before_script:
+    - echo "none"
+  script:
+    - cd wrap_up_api
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - pytest

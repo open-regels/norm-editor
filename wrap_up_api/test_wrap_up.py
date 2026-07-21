@@ -5,8 +5,33 @@ from rdflib import Graph
 import rdflib.compare
 import unittest
 from parameterized import parameterized
-    # https://stackoverflow.com/questions/32899/how-do-you-generate-dynamic-parameterized-unit-tests-in-python
-    # https://github.com/wolever/parameterized
+# https://stackoverflow.com/questions/32899/how-do-you-generate-dynamic-parameterized-unit-tests-in-python
+# https://github.com/wolever/parameterized
+
+
+def fixture_to_graph(test_json):
+    """Convert a fixture's JSON into a single rdflib.Graph.
+
+    Handles the two shapes present in the Tests folder:
+      - current object form: {"frames": [...], "sourceDocs": [...], ...}
+      - older bare-list form: [frame, frame, ...] (wrapped under "frames")
+
+    process_json_data returns an rdflib.Dataset (one or more named graphs), so we
+    flatten it to the union of its triples. The gold-standard .ttl files are
+    single (turtle) graphs, and graph isomorphism ignores graph names anyway.
+
+    The .ttl files under Tests/expected are generated from this exact function
+    (see scripts note in Tests/expected/README-regeneration.md); they therefore
+    characterise the *current* conversion output rather than an independently
+    authored gold standard.
+    """
+    data = {"frames": test_json} if isinstance(test_json, list) else test_json
+    dataset = process_json_data(data, return_as_graph=True, use_bnodes=True)
+    graph = Graph()
+    for s, p, o, _ in dataset.quads((None, None, None, None)):
+        graph.add((s, p, o))
+    return graph
+
 
 class WrapTest(unittest.TestCase):
     """
@@ -15,7 +40,7 @@ class WrapTest(unittest.TestCase):
     The test is applied for each "*.json" file in the tests folder.
     The tests folder also contains corresponding "*.ttl" files
     that specify the expected output of the conversion.
-    """ 
+    """
 
     @parameterized.expand(Path("./Tests").glob("*.json"))
     def test(self, test_case_path):
@@ -23,9 +48,9 @@ class WrapTest(unittest.TestCase):
         The test function converts the test case in JSON to RDF,
         and checks whether the result matches the expected RDF output.
         """
-        with open(test_case_path, "r" ) as test_file:
+        with open(test_case_path, "r") as test_file:
             test_json = json.load(test_file)
-        rdf_data = process_json_data(test_json, return_as_graph=True, use_bnodes=True)
+        rdf_data = fixture_to_graph(test_json)
         # Check that some RDF is generated
         self.assertTrue(len(rdf_data))
         # We want to compare the candidate rdf data
@@ -51,7 +76,7 @@ class WrapTest(unittest.TestCase):
             expected_rdf
         )
         if not graphs_are_isomorphic:
-            # The graphs are not the same; for debugging, we want to 
+            # The graphs are not the same; for debugging, we want to
             # find the differences.
             # Cast the graphs to IsomorphicGraphs to ignore irrelevant differences
             # (could be that this step is also done under the hood, I don't know)

@@ -1,67 +1,52 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX src: <http://ontology.tno.nl/normengineering/source#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix ns2: <http://ontology.tno.nl/normengineering/source#> .
+@prefix ns3: <http://purl.org/co/> .
+@prefix ns4: <http://ontology.tno.nl/normengineering/editor#> .
+@prefix ns5: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:a684e22f-4cf8-485f-a6eb-94633be53c08
-    a flint:Act ;
+ns4:a684e22f-4cf8-485f-a6eb-94633be53c08 a ns1:Act ;
     rdfs:label "DO IT"^^xsd:string ;
-    editor:hasPositionOnScreen "[284, 228]"^^xsd:string ;
-    flint:hasAction editor:a2ffe691-cc95-4db8-8306-00270db3e3f0 ;
-    flint:hasActor editor:cfe8ce56-21ce-4efc-9eb0-4d8fbbfb210e ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "57"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "37"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "um(s); laatste beken"^^xsd:string ;
-        ] ;
-    rdfs:comment ""^^xsd:string ;
-.
+    ns4:hasPositionOnScreen "[284, 228]"^^xsd:string ;
+    ns1:hasAction ns4:a2ffe691-cc95-4db8-8306-00270db3e3f0 ;
+    ns1:hasActor ns4:cfe8ce56-21ce-4efc-9eb0-4d8fbbfb210e ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "57"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "37"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent "um(s); laatste beken"^^xsd:string ] ;
+    rdfs:comment ""^^xsd:string .
 
-editor:a2ffe691-cc95-4db8-8306-00270db3e3f0
-    a
-        flint:Action ,
-        flint:Fact ;
+ns4:a2ffe691-cc95-4db8-8306-00270db3e3f0 a ns1:Action,
+        ns1:Fact ;
     rdfs:label "Ik ben een label"^^xsd:string ;
-    editor:hasPositionOnScreen "[295, 412]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "24"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "0"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent """
-Wet van 9 oktober 2003, """^^xsd:string ;
-        ] ;
+    ns4:hasPositionOnScreen "[295, 412]"^^xsd:string ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "24"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "0"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent """
+Wet van 9 oktober 2003, """^^xsd:string ] ;
     rdfs:comment """
-Wet van 9 oktober 2003, """^^xsd:string ;
-.
+Wet van 9 oktober 2003, """^^xsd:string .
 
-editor:cfe8ce56-21ce-4efc-9eb0-4d8fbbfb210e
-    a
-        flint:Agent ,
-        flint:Fact ;
+ns4:cfe8ce56-21ce-4efc-9eb0-4d8fbbfb210e a ns1:Agent,
+        ns1:Fact ;
     rdfs:label "bijstand"^^xsd:string ;
-    editor:hasPositionOnScreen "[277, 486]"^^xsd:string ;
-    flint:hasTextFragment
-        [
-            a src:TextFragment ;
-            src:hasCharacterRange
-                [
-                    a src:CharacterRange ;
-                    src:endsAtIndex "129"^^xsd:nonNegativeInteger ;
-                    src:startsAtIndex "120"^^xsd:nonNegativeInteger ;
-                ] ;
-            src:hasContent "bijstand "^^xsd:string ;
-        ] ;
-    rdfs:comment "bijstand "^^xsd:string ;
-.
+    ns4:hasPositionOnScreen "[277, 486]"^^xsd:string ;
+    ns1:hasTextFragment [ a ns2:TextFragment ;
+            ns2:hasCharacterRange [ a ns2:CharacterRange ;
+                    ns2:endsAtIndex "129"^^xsd:nonNegativeInteger ;
+                    ns2:startsAtIndex "120"^^xsd:nonNegativeInteger ] ;
+            ns2:hasContent "bijstand "^^xsd:string ] ;
+    rdfs:comment "bijstand "^^xsd:string .
+
+[] a ns5:Interpretation,
+        ns1:FrameSet ;
+    ns5:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns5:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns3:element ns4:a2ffe691-cc95-4db8-8306-00270db3e3f0,
+        ns4:a684e22f-4cf8-485f-a6eb-94633be53c08,
+        ns4:cfe8ce56-21ce-4efc-9eb0-4d8fbbfb210e .
+

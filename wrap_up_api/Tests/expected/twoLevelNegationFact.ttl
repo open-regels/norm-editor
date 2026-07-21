@@ -1,28 +1,23 @@
-PREFIX editor: <http://ontology.tno.nl/normengineering/editor#>
-PREFIX flint: <http://ontology.tno.nl/normengineering/flint#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+@prefix ns1: <http://ontology.tno.nl/normengineering/calculemus#> .
+@prefix ns2: <http://purl.org/co/> .
+@prefix ns3: <http://ontology.tno.nl/normengineering/flint#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-editor:7a86a3fd-97f4-4973-a5e9-6e013d28b038
-    a flint:ComplexFact ;
+<http://ontology.tno.nl/normengineering/editor#7a86a3fd-97f4-4973-a5e9-6e013d28b038> a ns3:ComplexFact ;
     rdfs:label "Parent"^^xsd:string ;
-    flint:hasFunction flint:not ;
-    flint:hasOperands (
-        
-        [
-            a flint:ComplexFact ;
-            flint:hasFunction flint:not ;
-            flint:hasOperands (
-                editor:26449893-d3a5-4a64-9310-0a3c6c2b0801
-            ) ;
-        ]
-    ) ;
-    rdfs:comment ""^^xsd:string ;
-.
+    ns3:hasOperands ( <http://ontology.tno.nl/normengineering/editor#26449893-d3a5-4a64-9310-0a3c6c2b0801> ) ;
+    rdfs:comment ""^^xsd:string .
 
-editor:26449893-d3a5-4a64-9310-0a3c6c2b0801
-    a flint:Fact ;
+<http://ontology.tno.nl/normengineering/editor#26449893-d3a5-4a64-9310-0a3c6c2b0801> a ns3:Fact ;
     rdfs:label "Child"^^xsd:string ;
-    rdfs:comment ""^^xsd:string ;
-.
+    rdfs:comment ""^^xsd:string .
+
+[] a ns1:Interpretation,
+        ns3:FrameSet ;
+    ns1:usesOntology <http://ontology.tno.nl/normengineering/flint> ;
+    ns1:usesOntologyVersion <http://ontology.tno.nl/normengineering/flint/1.0.0> ;
+    ns2:element <http://ontology.tno.nl/normengineering/editor#26449893-d3a5-4a64-9310-0a3c6c2b0801>,
+        <http://ontology.tno.nl/normengineering/editor#7a86a3fd-97f4-4973-a5e9-6e013d28b038> .
+

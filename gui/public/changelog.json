@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-21T14:26:04.064Z",
+  "generatedAt": "2026-07-21T16:14:22.228Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -11,19 +11,32 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-21T16:22:57+02:00",
+      "date": "2026-07-21T16:48:27+02:00",
       "changes": {
+        "fix": [
+          {
+            "hash": "1e870c578ade7cec5e64d18d93f72b0648a57323",
+            "shortHash": "1e870c578",
+            "type": "fix",
+            "scope": null,
+            "breaking": false,
+            "subject": "fix: stages.",
+            "description": "stages.",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-21T16:48:27+02:00"
+          }
+        ],
         "test": [
           {
-            "hash": "415b9df5810234f926d007b7848708964af19a60",
-            "shortHash": "415b9df58",
+            "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
+            "shortHash": "a4d4584d1",
             "type": "test",
             "scope": null,
             "breaking": false,
-            "subject": "test: gitlab ci",
-            "description": "gitlab ci",
+            "subject": "test: wrapup + backend",
+            "description": "wrapup + backend",
             "author": "Peter de Ruijter",
-            "date": "2026-07-21T16:22:57+02:00"
+            "date": "2026-07-21T16:46:03+02:00"
           },
           {
             "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",
@@ -53,15 +66,26 @@
       },
       "commits": [
         {
-          "hash": "415b9df5810234f926d007b7848708964af19a60",
-          "shortHash": "415b9df58",
+          "hash": "1e870c578ade7cec5e64d18d93f72b0648a57323",
+          "shortHash": "1e870c578",
+          "type": "fix",
+          "scope": null,
+          "breaking": false,
+          "subject": "fix: stages.",
+          "description": "stages.",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-21T16:48:27+02:00"
+        },
+        {
+          "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
+          "shortHash": "a4d4584d1",
           "type": "test",
           "scope": null,
           "breaking": false,
-          "subject": "test: gitlab ci",
-          "description": "gitlab ci",
+          "subject": "test: wrapup + backend",
+          "description": "wrapup + backend",
           "author": "Peter de Ruijter",
-          "date": "2026-07-21T16:22:57+02:00"
+          "date": "2026-07-21T16:46:03+02:00"
         },
         {
           "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",

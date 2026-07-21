@@ -3,6 +3,14 @@ my_token.txt
 
 # Python compiled files
 *.pyc
+__pycache__/
+
+# Virtual environments
+venv/
+.venv/
+
+# Test caches
+.pytest_cache/
 
 # Helper scripts
 helper*.py
