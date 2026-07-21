@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-21T12:37:03.106Z",
+  "generatedAt": "2026-07-21T14:26:04.064Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -11,8 +11,32 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-16T10:53:22+02:00",
+      "date": "2026-07-21T16:22:57+02:00",
       "changes": {
+        "test": [
+          {
+            "hash": "415b9df5810234f926d007b7848708964af19a60",
+            "shortHash": "415b9df58",
+            "type": "test",
+            "scope": null,
+            "breaking": false,
+            "subject": "test: gitlab ci",
+            "description": "gitlab ci",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-21T16:22:57+02:00"
+          },
+          {
+            "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",
+            "shortHash": "47a56438d",
+            "type": "test",
+            "scope": null,
+            "breaking": false,
+            "subject": "test: GUI domain logic",
+            "description": "GUI domain logic",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-21T14:37:03+02:00"
+          }
+        ],
         "docs": [
           {
             "hash": "ce013d220adaceb7cb8ac58d580394d468f4a61c",
@@ -28,6 +52,28 @@
         ]
       },
       "commits": [
+        {
+          "hash": "415b9df5810234f926d007b7848708964af19a60",
+          "shortHash": "415b9df58",
+          "type": "test",
+          "scope": null,
+          "breaking": false,
+          "subject": "test: gitlab ci",
+          "description": "gitlab ci",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-21T16:22:57+02:00"
+        },
+        {
+          "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",
+          "shortHash": "47a56438d",
+          "type": "test",
+          "scope": null,
+          "breaking": false,
+          "subject": "test: GUI domain logic",
+          "description": "GUI domain logic",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-21T14:37:03+02:00"
+        },
         {
           "hash": "ce013d220adaceb7cb8ac58d580394d468f4a61c",
           "shortHash": "ce013d220",

@@ -1,4 +1,5 @@
 stages:
+  - test
   - build
 
 variables:
@@ -111,3 +112,15 @@ build_nginx:
     - main
     - develop
     - tags
+
+test_gui:
+  stage: test
+  image: node:24
+  services:
+    - docker:dind
+  before_script:
+    - echo "none"
+  script:
+    - cd gui
+    - npm i
+    - npm test
