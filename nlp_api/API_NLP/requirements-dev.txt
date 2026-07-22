@@ -1,0 +1,5 @@
+# Test-only dependency. The labeling.py unit tests need only pytest -- they do
+# NOT require torch/transformers or the BERT model.
+# Install with:  pip install -r requirements-dev.txt
+# Run the suite:  pytest test_labeling.py
+pytest==8.4.2

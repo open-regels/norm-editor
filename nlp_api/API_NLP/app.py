@@ -20,6 +20,8 @@ import torch
 from flask_cors import CORS, cross_origin
 from flask_swagger_ui import get_swaggerui_blueprint
 
+from labeling import postprocess_labeled_tokens
+
 SWAGGER_URL="/swagger"
 API_URL="/static/swagger.json"
 
@@ -78,50 +80,15 @@ def label_sequence(sequence):
     model_path = './bertje_2022_e4'
     model = AutoModelForTokenClassification.from_pretrained(model_path)
     tokenizer = AutoTokenizer.from_pretrained(model_path)
-    label_list = ["O", "V", "ACTOR", "OBJ", "REC"]
 
     tokens = tokenizer.tokenize(tokenizer.decode(tokenizer.encode(sequence)))
-    print("tokens", tokens)
     inputs = tokenizer.encode(sequence, return_tensors="pt")
-    print("inputs", inputs)
     outputs = model(inputs)[0]
-    print("outputs", outputs)
     predictions = torch.argmax(outputs, dim=2)
-    print("predictions", predictions)
 
-    labeled_sequence = []
-
-    for idx, (token, prediction) in enumerate(zip(tokens, predictions[0].tolist())):
-        label = label_list[prediction]
-
-        # # Skip tokens labeled as "O"
-        if label == "O":
-            if token == "[CLS]" or token == "[SEP]":
-                continue;
-            else:
-                label = "None"
-        elif label == "V":
-            label = "Action"
-        elif label == "ACTOR":
-            label = "Actor"
-        elif label == "OBJ":
-            label = "Object"
-        elif label == "REC":
-            label = "Recipient"
-
-        # If token starts with ##, it should be linked to the previous word and have the label of the previous word.
-        if token.startswith("##"):
-            # Remove the ## prefix
-            token = token[2:]
-            # Link to the previous word
-            if labeled_sequence:
-                prev_token, prev_label = labeled_sequence.pop()
-                token = prev_token + token
-                label = prev_label
-
-        labeled_sequence.append((token, label))
-
-    return labeled_sequence
+    # Post-processing (label remapping + ## subword merging) lives in labeling.py
+    # so it can be unit-tested without loading the model.
+    return postprocess_labeled_tokens(tokens, predictions[0].tolist())
 
 @app.route('/api/predict', methods=['POST'])
 @cross_origin(origins="*")

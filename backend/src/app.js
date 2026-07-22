@@ -33,7 +33,7 @@ const corsOptions = {
     origin: '*', // Allow all origins, adjust as needed for security
 }
 app.use(cors(corsOptions));
-app.use(bodyParser.json({ limit: '1gb' }));
+app.use(bodyParser.json({ limit: '10gb' }));
 app.use(bodyParser.urlencoded({ extended: true }));
 
 
@@ -305,11 +305,11 @@ app.post('/api/getSource', bodyParser.json(), cors(corsOptions), async (req, res
 
 // Only start the HTTP server when run directly (node src/app.js), not when this
 // module is imported by tests.
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// if (process.argv[1] === fileURLToPath(import.meta.url)) {
     app.listen(port, () => {
         console.log(`Backend server running at http://localhost:${port}`);
     });
-}
+// }
 
 export { app };
 

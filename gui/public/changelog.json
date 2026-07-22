@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-21T16:23:05.187Z",
+  "generatedAt": "2026-07-22T13:12:11.422Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -9,6 +9,38 @@
     "nginx": "0.4.0"
   },
   "releases": [
+    {
+      "version": "Unreleased",
+      "date": "2026-07-21T18:23:05+02:00",
+      "changes": {
+        "chore": [
+          {
+            "hash": "84de61c6c0ae2c979224bbca1a59db2c6a4cbced",
+            "shortHash": "84de61c6c",
+            "type": "chore",
+            "scope": null,
+            "breaking": false,
+            "subject": "chore: bump version",
+            "description": "bump version",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-21T18:23:05+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "84de61c6c0ae2c979224bbca1a59db2c6a4cbced",
+          "shortHash": "84de61c6c",
+          "type": "chore",
+          "scope": null,
+          "breaking": false,
+          "subject": "chore: bump version",
+          "description": "bump version",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-21T18:23:05+02:00"
+        }
+      ]
+    },
     {
       "version": "2026.07.3",
       "date": "2026-07-21T18:17:29+02:00",

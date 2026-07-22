@@ -1,6 +1,13 @@
 .idea
 .vscode
-__pycache__
+__pycache__/
+
+# Virtual environments
+venv/
+.venv/
+
+# Test caches
+.pytest_cache/
 
 # ignore ALL .log files
 *.log

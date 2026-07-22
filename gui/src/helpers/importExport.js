@@ -42,18 +42,27 @@ function convertInterpretationToJson(task, frames, sourceDocuments) {
 
 //parse json to sourcedoc and frames
 function parseJsonToInterpretation(jsonText) {
-  var parsedInterpretation = null;
+  var unparsedSource = null;
   if (typeof jsonText === 'object' && !Array.isArray(jsonText) && jsonText !== null) {
-    parsedInterpretation = jsonText
+    unparsedSource = jsonText
   }
   else {
-    parsedInterpretation = JSON.parse(jsonText)
+    unparsedSource = JSON.parse(jsonText)
   }
+
+  var parsedInterpretation = null;
+
+  if ("body" in unparsedSource) {
+    parsedInterpretation = unparsedSource.body
+  } else {
+    parsedInterpretation = unparsedSource
+  }
+
   let task = new Task()
   task.id = parsedInterpretation.id
   task.label = parsedInterpretation.label
   task.description = parsedInterpretation.description
-  task.editor = parsedInterpretation.hasEditor
+  task.editor = parsedInterpretation.hasEditorx
   //for backward compatibility
   if ('interpretation' in parsedInterpretation) {
     task.interpretation = parsedInterpretation.interpretation //iri
@@ -96,6 +105,7 @@ function parseJsonToInterpretation(jsonText) {
   // Go to the loaded json once more, and fill each frame with data
   // while replacing references by ID with references to frame objects
   parsedInterpretation.frames.forEach((parsedFrame) => {
+    console.log(parsedFrame)
     let frame = frames.find((f) => f.id === parsedFrame.id)
     frame.fromFlatObject(parsedFrame, frames)
 
@@ -106,6 +116,7 @@ function parseJsonToInterpretation(jsonText) {
     parsedFrame.annotations.forEach((parsedAnnotation) => {
       const annotation = new Annotation()
       annotation.frame = frame
+      console.log(sourceDocs)
       //create snippet for each of the annotation's snippets
       parsedAnnotation.snippets.forEach((parsedSnippet) => {
         //ignore snippets of length 0

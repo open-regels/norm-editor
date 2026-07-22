@@ -1,0 +1,4 @@
+# Test-only dependencies (not needed to run the service).
+# Install with:  pip install -r requirements.txt -r requirements-dev.txt
+# Run the suite:  pytest
+pytest==8.4.2
