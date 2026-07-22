@@ -148,3 +148,27 @@ test_wrap_up_api:
     - cd wrap_up_api
     - pip install -r requirements.txt -r requirements-dev.txt
     - pytest
+
+test_unwrap_api:
+  stage: test
+  image: python:3.14.6
+  services:
+    - docker:dind
+  before_script:
+    - echo "none"
+  script:
+    - cd unwrap_api
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - pytest
+
+test_nlp_api:
+  stage: test
+  image: python:3.14.6
+  services:
+    - docker:dind
+  before_script:
+    - echo "none"
+  script:
+    - cd nlp_api/API_NLP
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - pytest
