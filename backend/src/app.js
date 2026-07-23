@@ -44,7 +44,7 @@ app.get('/', (req, res) => {
     res.json({ message: 'Welcome to the Interpretation Editor API!' });
 });
 
-app.post('/api/saveTaskAtTriply', bodyParser.json(), cors(corsOptions), async (req, res) => {
+app.post('/api/saveTaskAtTriply', cors(corsOptions), async (req, res) => {
     const token = process.env.TRIPLY_KEY_R
     const triply = App.get({ url: process.env.TRIPLY_ENDPOINT, token: token })
 
@@ -88,7 +88,7 @@ app.post('/api/saveTaskAtTriply', bodyParser.json(), cors(corsOptions), async (r
 
 });
 
-app.get('/api/getSources', bodyParser.json(), cors(corsOptions), async (req, res) => {
+app.get('/api/getSources', cors(corsOptions), async (req, res) => {
     try {
         // Docs on request and context https://docs.netlify.com/functions/build/#code-your-function-2
         const token = process.env.TRIPLY_KEY_R;
@@ -138,7 +138,7 @@ app.get('/api/getSources', bodyParser.json(), cors(corsOptions), async (req, res
 });
 
 
-app.post('/api/getTask', bodyParser.json(), cors(corsOptions), async (req, res) => {
+app.post('/api/getTask', cors(corsOptions), async (req, res) => {
     const prefixes = {
         calc: 'http://ontology.tno.nl/normengineering/calculemus#',
         choppr: 'http://ontology.tno.nl/normengineering/choppr#',
@@ -196,7 +196,7 @@ app.post('/api/getTask', bodyParser.json(), cors(corsOptions), async (req, res) 
     }
 })
 
-app.post('/api/getTasksFromTriply', bodyParser.json(), cors(corsOptions), async (req, res) => {
+app.post('/api/getTasksFromTriply', cors(corsOptions), async (req, res) => {
     try {
 
         const token = process.env.TRIPLY_KEY_R;
@@ -237,7 +237,7 @@ app.post('/api/getTasksFromTriply', bodyParser.json(), cors(corsOptions), async 
 });
 
 
-app.post('/api/getSource', bodyParser.json(), cors(corsOptions), async (req, res) => {
+app.post('/api/getSource', cors(corsOptions), async (req, res) => {
     try {
         const iri = req.body.iri
 
@@ -299,17 +299,13 @@ app.post('/api/getSource', bodyParser.json(), cors(corsOptions), async (req, res
             { message: `Issue retrieving the source! Error: ${error}, ${JSON.stringify(req.body)}` }
         )
     }
-
 });
-
 
 // Only start the HTTP server when run directly (node src/app.js), not when this
 // module is imported by tests.
-// if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    app.listen(port, () => {
-        console.log(`Backend server running at http://localhost:${port}`);
-    });
-// }
+app.listen(port, () => {
+    console.log(`Backend server running at http://localhost:${port}`);
+});
 
 export { app };
 

@@ -25,9 +25,9 @@
   },
   "devDependencies": {
     "eslint": "^9.39.2",
+    "light-my-request": "^6.6.0",
     "nodemon": "^2.0.22",
     "prettier": "3.8.0",
-    "supertest": "^7.2.2",
     "vitest": "^4.1.10"
   }
 }

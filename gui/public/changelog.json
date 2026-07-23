@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T07:15:47.148Z",
+  "generatedAt": "2026-07-23T07:56:38.612Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -15,8 +15,8 @@
       "changes": {
         "chore": [
           {
-            "hash": "e0026d99ae79badbe01aa4cdc1fd543fc1529c72",
-            "shortHash": "e0026d99a",
+            "hash": "ece41fc76cf45bfa458da2bd61893d0f45fa18aa",
+            "shortHash": "ece41fc76",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -64,8 +64,8 @@
       },
       "commits": [
         {
-          "hash": "e0026d99ae79badbe01aa4cdc1fd543fc1529c72",
-          "shortHash": "e0026d99a",
+          "hash": "ece41fc76cf45bfa458da2bd61893d0f45fa18aa",
+          "shortHash": "ece41fc76",
           "type": "chore",
           "scope": null,
           "breaking": false,
