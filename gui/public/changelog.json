@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T15:09:00.984Z",
+  "generatedAt": "2026-07-23T16:31:05.525Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -9,6 +9,38 @@
     "nginx": "0.4.0"
   },
   "releases": [
+    {
+      "version": "Unreleased",
+      "date": "2026-07-23T17:00:22+02:00",
+      "changes": {
+        "chore": [
+          {
+            "hash": "34829cbc79eb8f99010f101baabdd96057a39050",
+            "shortHash": "34829cbc7",
+            "type": "chore",
+            "scope": "nlp_api",
+            "breaking": false,
+            "subject": "chore(nlp_api): upgrades packages",
+            "description": "upgrades packages",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-23T17:00:22+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "34829cbc79eb8f99010f101baabdd96057a39050",
+          "shortHash": "34829cbc7",
+          "type": "chore",
+          "scope": "nlp_api",
+          "breaking": false,
+          "subject": "chore(nlp_api): upgrades packages",
+          "description": "upgrades packages",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-23T17:00:22+02:00"
+        }
+      ]
+    },
     {
       "version": "2026.07.4",
       "date": "2026-07-23T17:00:22+02:00",

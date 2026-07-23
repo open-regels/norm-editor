@@ -13,7 +13,7 @@
 #    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
-
+import os
 from flask import Flask, jsonify, request, make_response
 from transformers import AutoModelForTokenClassification, AutoTokenizer
 from transformers.utils.logging import disable_progress_bar
@@ -79,7 +79,8 @@ def label_sequence(sequence):
     """
     Can be used to label a single text sequence, as opposed to multiple sequences (in a csv file or a dataset object).
     """
-    model_path = './bertje_2022_e4'
+
+    model_path = os.environ.get("MODEL_PATH", './bertje_2022_e4')
     model = AutoModelForTokenClassification.from_pretrained(model_path)
     tokenizer = AutoTokenizer.from_pretrained(model_path)
 
