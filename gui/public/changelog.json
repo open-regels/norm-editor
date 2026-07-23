@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T16:31:05.525Z",
+  "generatedAt": "2026-07-23T16:34:28.139Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -11,8 +11,21 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-23T17:00:22+02:00",
+      "date": "2026-07-23T18:31:05+02:00",
       "changes": {
+        "feat": [
+          {
+            "hash": "533731117dabca3f102cdd43bf34d0f97cd24193",
+            "shortHash": "533731117",
+            "type": "feat",
+            "scope": "nlp-api",
+            "breaking": false,
+            "subject": "feat(nlp-api): configurable model storage",
+            "description": "configurable model storage",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-23T18:31:05+02:00"
+          }
+        ],
         "chore": [
           {
             "hash": "34829cbc79eb8f99010f101baabdd96057a39050",
@@ -28,6 +41,17 @@
         ]
       },
       "commits": [
+        {
+          "hash": "533731117dabca3f102cdd43bf34d0f97cd24193",
+          "shortHash": "533731117",
+          "type": "feat",
+          "scope": "nlp-api",
+          "breaking": false,
+          "subject": "feat(nlp-api): configurable model storage",
+          "description": "configurable model storage",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-23T18:31:05+02:00"
+        },
         {
           "hash": "34829cbc79eb8f99010f101baabdd96057a39050",
           "shortHash": "34829cbc7",

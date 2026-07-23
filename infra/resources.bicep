@@ -28,6 +28,15 @@ param revisionSuffix string = utcNow('yyyyMMddHHmmss')
 @description('Vault name')
 param vaultName string = '${registryName}v'
 
+@description('Storage account for Azure Files shares. Must be globally unique, 3–24 lowercase alphanumeric characters.')
+param storageAccountName string = take('regelc${uniqueString(resourceGroup().id)}', 24)
+
+@description('Azure Files share holding the NLP model, mounted read-write into nlp-api.')
+param nlpModelShareName string = 'nlp-models'
+
+@description('Quota (GiB) for the NLP model file share.')
+param nlpModelShareQuota int = 5
+
 var acrServer = '${registryName}.azurecr.io'
 var appGwName = 'regelc-appgw'
 // ACA revision suffix must be lowercase, start with a letter, and be unique per
@@ -217,6 +226,33 @@ resource vnet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
   }
 }
 
+// ── Storage (Azure Files for the NLP model) ──────────────────────────────────
+resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' = {
+  name: storageAccountName
+  location: location
+  sku: { name: 'Standard_LRS' }
+  kind: 'StorageV2'
+  properties: {
+    allowBlobPublicAccess: false
+    allowSharedKeyAccess: true // ACA mounts the share using the account key
+    minimumTlsVersion: 'TLS1_2'
+  }
+}
+
+resource fileService 'Microsoft.Storage/storageAccounts/fileServices@2023-01-01' = {
+  parent: storageAccount
+  name: 'default'
+}
+
+resource nlpModelShare 'Microsoft.Storage/storageAccounts/fileServices/shares@2023-01-01' = {
+  parent: fileService
+  name: nlpModelShareName
+  properties: {
+    shareQuota: nlpModelShareQuota
+    enabledProtocols: 'SMB'
+  }
+}
+
 // ── Container Apps Environment (internal — only reachable within the VNet) ───
 resource env 'Microsoft.App/managedEnvironments@2023-05-01' = {
   name: 'regelc-private-env'
@@ -232,6 +268,21 @@ resource env 'Microsoft.App/managedEnvironments@2023-05-01' = {
     vnetConfiguration: {
       infrastructureSubnetId: '${vnet.id}/subnets/aca-subnet'
       internal: true
+    }
+  }
+}
+
+// Expose the model file share to the Container Apps environment so nlp-api can
+// mount it as an AzureFile volume.
+resource nlpModelEnvStorage 'Microsoft.App/managedEnvironments/storages@2023-05-01' = {
+  parent: env
+  name: 'nlp-models'
+  properties: {
+    azureFile: {
+      accountName: storageAccount.name
+      accountKey: storageAccount.listKeys().keys[0].value
+      shareName: nlpModelShareName
+      accessMode: 'ReadWrite'
     }
   }
 }
@@ -330,11 +381,18 @@ resource nlpApi 'Microsoft.App/containerApps@2023-05-01' = {
     }
     template: {
       revisionSuffix: revSuffix
+      volumes: [{
+        name: 'model-vol'
+        storageType: 'AzureFile'
+        storageName: nlpModelEnvStorage.name
+      }]
       containers: [{
         name: 'nlp-api'
         image: '${acrServer}/interpretation-editor-nlp-api:${imageTag}'
-        env: commonEnv
+        // MODEL_PATH points app.py (AutoModel.from_pretrained) at the mounted share
+        env: concat(commonEnv, [{ name: 'MODEL_PATH', value: '/mnt/models' }])
         resources: { cpu: json('1'), memory: '2Gi' }
+        volumeMounts: [{ volumeName: 'model-vol', mountPath: '/mnt/models' }]
       }]
       scale: { minReplicas: 1, maxReplicas: 3 }
     }
