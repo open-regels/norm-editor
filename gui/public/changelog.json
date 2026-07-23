@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T13:41:03.028Z",
+  "generatedAt": "2026-07-23T15:09:00.984Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -10,13 +10,24 @@
   },
   "releases": [
     {
-      "version": "Unreleased",
-      "date": "2026-07-23T15:33:21+02:00",
+      "version": "2026.07.4",
+      "date": "2026-07-23T17:00:22+02:00",
       "changes": {
         "chore": [
           {
-            "hash": "d59af3901c0a7ff10f8e3c1b338c0c6702532cef",
-            "shortHash": "d59af3901",
+            "hash": "59cd9dbc30c89c93ef83be539267548df01a95db",
+            "shortHash": "59cd9dbc3",
+            "type": "chore",
+            "scope": "nlp_api",
+            "breaking": false,
+            "subject": "chore(nlp_api): upgrades packages",
+            "description": "upgrades packages",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-23T17:00:22+02:00"
+          },
+          {
+            "hash": "2380f2c9713b3b551b2cec6cd12e19547982e624",
+            "shortHash": "2380f2c97",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -88,8 +99,19 @@
       },
       "commits": [
         {
-          "hash": "d59af3901c0a7ff10f8e3c1b338c0c6702532cef",
-          "shortHash": "d59af3901",
+          "hash": "59cd9dbc30c89c93ef83be539267548df01a95db",
+          "shortHash": "59cd9dbc3",
+          "type": "chore",
+          "scope": "nlp_api",
+          "breaking": false,
+          "subject": "chore(nlp_api): upgrades packages",
+          "description": "upgrades packages",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-23T17:00:22+02:00"
+        },
+        {
+          "hash": "2380f2c9713b3b551b2cec6cd12e19547982e624",
+          "shortHash": "2380f2c97",
           "type": "chore",
           "scope": null,
           "breaking": false,
