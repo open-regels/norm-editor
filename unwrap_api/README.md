@@ -16,3 +16,22 @@ app.py: This is the central Python script serving two primary functions:
 index.html: is a HTML document designed for selecting graphs from Triply and download them.  
 
 Test Folder: This folder contains various test files. These files are specifically used for testing the functions that convert and  data from RDF to Json. Additionally, within this folder, there is a Jupyter Notebook where the conversion functions have been designed and developed. The notebook can be used to easily test and refine the functions.
+
+## Dependencies & tests
+
+Dependencies are declared in `pyproject.toml` (runtime deps under `[project.dependencies]`,
+test-only deps under the `dev` extra). The `requirements*.txt` files are **generated,
+hashed lockfiles** — do not edit them by hand.
+
+```bash
+pip install -r requirements-dev.txt   # runtime + test deps (self-contained)
+pytest                                # runs test_helpers.py and test_routes.py
+```
+
+Regenerate the lockfiles after editing `pyproject.toml` (needs `pip-tools`, run on a
+Python matching the Dockerfile — 3.11 for this service):
+
+```bash
+pip-compile --generate-hashes --strip-extras -o requirements.txt pyproject.toml
+pip-compile --generate-hashes --strip-extras --extra dev -o requirements-dev.txt pyproject.toml
+```

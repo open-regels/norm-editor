@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T07:56:38.612Z",
+  "generatedAt": "2026-07-23T13:41:03.028Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -11,9 +11,20 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-22T19:50:03+02:00",
+      "date": "2026-07-23T15:33:21+02:00",
       "changes": {
         "chore": [
+          {
+            "hash": "d59af3901c0a7ff10f8e3c1b338c0c6702532cef",
+            "shortHash": "d59af3901",
+            "type": "chore",
+            "scope": null,
+            "breaking": false,
+            "subject": "chore: add pyprojects/",
+            "description": "add pyprojects/",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-23T15:33:21+02:00"
+          },
           {
             "hash": "ece41fc76cf45bfa458da2bd61893d0f45fa18aa",
             "shortHash": "ece41fc76",
@@ -48,6 +59,19 @@
             "date": "2026-07-21T18:23:05+02:00"
           }
         ],
+        "refactor": [
+          {
+            "hash": "7598069ecc6489e3acbf966be5d85e4db7fc472b",
+            "shortHash": "7598069ec",
+            "type": "refactor",
+            "scope": "backend",
+            "breaking": false,
+            "subject": "refactor(backend): use light-my-request for tests",
+            "description": "use light-my-request for tests",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-23T09:56:38+02:00"
+          }
+        ],
         "fix": [
           {
             "hash": "37a486110bd7145ee7b58cee4f1f9406b9d7f198",
@@ -63,6 +87,28 @@
         ]
       },
       "commits": [
+        {
+          "hash": "d59af3901c0a7ff10f8e3c1b338c0c6702532cef",
+          "shortHash": "d59af3901",
+          "type": "chore",
+          "scope": null,
+          "breaking": false,
+          "subject": "chore: add pyprojects/",
+          "description": "add pyprojects/",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-23T15:33:21+02:00"
+        },
+        {
+          "hash": "7598069ecc6489e3acbf966be5d85e4db7fc472b",
+          "shortHash": "7598069ec",
+          "type": "refactor",
+          "scope": "backend",
+          "breaking": false,
+          "subject": "refactor(backend): use light-my-request for tests",
+          "description": "use light-my-request for tests",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-23T09:56:38+02:00"
+        },
         {
           "hash": "ece41fc76cf45bfa458da2bd61893d0f45fa18aa",
           "shortHash": "ece41fc76",

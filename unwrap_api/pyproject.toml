@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unwrap-api"
+version = "0.4.0"
+description = "Unwrap API — converts Flint RDF back to editor JSON."
+requires-python = ">=3.11"
+dependencies = [
+    "flask<3.0.0",
+    "flask-cors<6.0.2",
+    "python-dateutil",
+    "rdflib",
+    "requests",
+    "PyLD",
+    "python-dotenv<1.2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.2",
+]
+
+# This project is a Flask service run from app.py, not an installable package,
+# so there are no importable packages/modules to build — pip-compile only needs
+# the dependency metadata above.
+[tool.setuptools]
+py-modules = []

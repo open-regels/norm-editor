@@ -14,14 +14,16 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, make_response
 from transformers import AutoModelForTokenClassification, AutoTokenizer
+from transformers.utils.logging import disable_progress_bar
+
 import torch
 from flask_cors import CORS, cross_origin
 from flask_swagger_ui import get_swaggerui_blueprint
 
 from labeling import postprocess_labeled_tokens
-
+disable_progress_bar()
 SWAGGER_URL="/swagger"
 API_URL="/static/swagger.json"
 
@@ -35,7 +37,7 @@ swagger_ui_blueprint = get_swaggerui_blueprint(
 
 app = Flask(__name__)
 app.register_blueprint(swagger_ui_blueprint, url_prefix=SWAGGER_URL)
-
+app.config['JSON_AS_ASCII'] = False
 
 # to allow requests from the domain where the editor (Vue app) is hosted I use flask-cors package.
 CORS(app)
@@ -93,17 +95,23 @@ def label_sequence(sequence):
 @app.route('/api/predict', methods=['POST'])
 @cross_origin(origins="*")
 def predict():
-    print("request.text", request.json)
-    text = request.json['text']
+    try:
+        app.logger.info("Request: %s", request.json)
+        text = request.json['text']
 
-    labeled_sequence = label_sequence(text)
+        labeled_sequence = label_sequence(text)
 
-    response = {
-        'text': text,
-        'predicted_entities': labeled_sequence
-    }
+        response = {
+            'text': text,
+            'predicted_entities': labeled_sequence
+        }
 
-    return jsonify(response)
+        return jsonify(response)
+    except Exception as e:
+        app.logger.error("An error occurred: %s", e)
+
+        response = make_response(e, 500)
+        return response
 
 
 if __name__ == '__main__':

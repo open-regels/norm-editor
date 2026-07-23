@@ -19,12 +19,29 @@ The internal organization of the Wrap Up Api project folder can be outlined as f
 
 - **test_helpers.py / test_routes.py**: Complementary unit tests that don't depend on the golden fixtures. `test_helpers.py` covers the pure helpers in `main.py` (`is_iri`, `convert_id_to_iri`, the id generators); `test_routes.py` uses Flask's test client to check the `/process_and_save` and `/process_and_send` endpoints, stubbing the conversion and Triply upload so the tests stay hermetic and offline.
 
-### Running the tests
+### Dependencies
 
-Test-only dependencies live in `requirements-dev.txt`. From this directory:
+Dependencies are declared in `pyproject.toml` (runtime deps under `[project.dependencies]`,
+test-only deps under the `dev` extra). The `requirements*.txt` files are **generated,
+hashed lockfiles** — do not edit them by hand.
 
 ```bash
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt          # runtime only
+pip install -r requirements-dev.txt      # runtime + test deps (self-contained)
+```
+
+To regenerate the lockfiles after changing `pyproject.toml` (needs `pip-tools`, run on
+a Python matching the Dockerfile — 3.11 for this service):
+
+```bash
+pip-compile --generate-hashes --strip-extras -o requirements.txt pyproject.toml
+pip-compile --generate-hashes --strip-extras --extra dev -o requirements-dev.txt pyproject.toml
+```
+
+### Running the tests
+
+```bash
+pip install -r requirements-dev.txt
 pytest                      # runs every test_*.py (helpers, routes, and the golden suite)
 pytest test_helpers.py test_routes.py   # just the hermetic unit/route tests
 ```

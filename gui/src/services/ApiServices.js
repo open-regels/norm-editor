@@ -6,8 +6,7 @@ export async function fetchNlpPrediction(text) {
     const response = await fetch(`/api/predict`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'X-API-KEY': process.env.X_API_KEY,
+        'Content-Type': 'application/json; charset=UTF-8',
       },
       body: JSON.stringify({ text }),
     })
@@ -32,7 +31,6 @@ export async function convertToRDF(dataset, showWidget = true) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-API-KEY': process.env.X_API_KEY,
       },
       body: dataset,
     })

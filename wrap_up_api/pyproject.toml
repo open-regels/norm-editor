@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wrap-up-api"
+version = "0.4.0"
+description = "Wrap Up API — converts editor JSON to Flint RDF."
+requires-python = ">=3.11"
+dependencies = [
+    "pytz",
+    "requests",
+    "flask",
+    "rdflib",
+    "flask-cors",
+    "PyLD",
+    "rfc3987",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.2",
+    "parameterized==0.9.0",
+]
+
+# This project is a Flask service run from main.py, not an installable package,
+# so there are no importable packages/modules to build — pip-compile only needs
+# the dependency metadata above.
+[tool.setuptools]
+py-modules = []
