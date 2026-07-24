@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T16:34:28.139Z",
+  "generatedAt": "2026-07-24T11:54:56.113Z",
   "versions": {
     "gui": "0.5.2",
     "backend": "0.4.1",
@@ -11,9 +11,20 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-23T18:31:05+02:00",
+      "date": "2026-07-23T18:34:28+02:00",
       "changes": {
         "feat": [
+          {
+            "hash": "29da66ca918d23c1155c75cdd5f1bddad9a85812",
+            "shortHash": "29da66ca9",
+            "type": "feat",
+            "scope": "infra",
+            "breaking": false,
+            "subject": "feat(infra): adds storage account to store models.",
+            "description": "adds storage account to store models.",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-23T18:34:28+02:00"
+          },
           {
             "hash": "533731117dabca3f102cdd43bf34d0f97cd24193",
             "shortHash": "533731117",
@@ -41,6 +52,17 @@
         ]
       },
       "commits": [
+        {
+          "hash": "29da66ca918d23c1155c75cdd5f1bddad9a85812",
+          "shortHash": "29da66ca9",
+          "type": "feat",
+          "scope": "infra",
+          "breaking": false,
+          "subject": "feat(infra): adds storage account to store models.",
+          "description": "adds storage account to store models.",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-23T18:34:28+02:00"
+        },
         {
           "hash": "533731117dabca3f102cdd43bf34d0f97cd24193",
           "shortHash": "533731117",

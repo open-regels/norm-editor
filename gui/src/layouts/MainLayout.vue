@@ -1,6 +1,5 @@
 <template>
   <q-layout view="hHh lpR fFf">
-    <StateView />
     <q-header  bordered class="bg-white text-primary">
       <NavigationBar />
     </q-header>
