@@ -14,36 +14,21 @@
         <div class="col-2">
           <div class="row items-center float-right">
             <template v-if="sentences?.length > 0">
-              <q-btn
-                size="sm"
-                round
-                flat
-                color="primary"
-                class="q-mt-sm"
-                icon="mdi-text-recognition"
-                :loading="nlpIsBusy"
-                @click.stop="applyNlpToSource"
-                @mouseup.stop
-              >
+              <q-select v-model="selectedModel" :options="nlpModels" label="NLP model" dense options-dense emit-value
+                map-options class="q-mt-sm q-mr-sm" style="min-width: 140px" />
+              <q-btn size="lg" round flat color="primary" class="q-mt-sm" icon="mdi-text-recognition"
+                :loading="nlpIsBusy" @click.stop="applyNlpToSource" @mouseup.stop>
                 <q-tooltip anchor="bottom middle" class="text-subtitle2">
-                  <span
-                    >Detect roles of an act frame.<br />This feature is still experimental, so use
-                    it with caution.</span
-                  >
+                  <span>Detect roles of an act frame.<br />This feature is still experimental, so use
+                    it with caution.</span>
                 </q-tooltip>
                 <template v-slot:loading>
                   <q-spinner-gears />
                 </template>
               </q-btn>
             </template>
-            <q-btn
-              size="sm"
-              round
-              flat
-              color="primary"
-              icon="mdi-comment-text-outline"
-              @click="showComments = !showComments"
-            >
+            <q-btn size="sm" round flat color="primary" icon="mdi-comment-text-outline"
+              @click="showComments = !showComments">
               <q-badge v-if="frame.comments.length > 0" color="primary" floating>{{
                 frame.comments.length
               }}</q-badge>
@@ -53,75 +38,35 @@
         </div>
       </div>
 
-      <q-input
-        v-model="frame.shortName"
-        label="Short name"
-        input-style="font-size: 12pt; font-weight:bold"
-        @update:model-value="userChangedLabel"
-        @blur="updateLabel"
-        clearable
-      />
+      <q-input v-model="frame.shortName" label="Short name" input-style="font-size: 12pt; font-weight:bold"
+        @update:model-value="userChangedLabel" @blur="updateLabel" clearable />
       <q-input v-model="frame.fullName" label="Full name" autogrow />
 
       <div class="q-pa-md">
-        <RoleSelector
-          :frame="frame"
-          attribute="action"
-          label="Action"
-          :multipleFramesAllowed="false"
-        />
-        <RoleSelector
-          :frame="frame"
-          attribute="actor"
-          label="Actor"
-          :multipleFramesAllowed="false"
-        />
-        <RoleSelector
-          :frame="frame"
-          attribute="object"
-          label="Object"
-          :multipleFramesAllowed="false"
-        />
-        <RoleSelector
-          :frame="frame"
-          attribute="recipient"
-          label="Recipient"
-          :multipleFramesAllowed="false"
-        />
+        <RoleSelector :frame="frame" attribute="action" label="Action" :multipleFramesAllowed="false" />
+        <RoleSelector :frame="frame" attribute="actor" label="Actor" :multipleFramesAllowed="false" />
+        <RoleSelector :frame="frame" attribute="object" label="Object" :multipleFramesAllowed="false" />
+        <RoleSelector :frame="frame" attribute="recipient" label="Recipient" :multipleFramesAllowed="false" />
 
         <div class="label">Precondition</div>
-        <TreeviewBooleanConstruct
-          :boolean-construct="frame.precondition"
-        ></TreeviewBooleanConstruct>
+        <TreeviewBooleanConstruct :boolean-construct="frame.precondition"></TreeviewBooleanConstruct>
 
         <div class="label">Postcondition</div>
-        <RoleSelector
-          :frame="frame"
-          attribute="creates"
-          label="Creates"
-          :multipleFramesAllowed="true"
-        />
-        <RoleSelector
-          :frame="frame"
-          attribute="terminates"
-          label="Terminates"
-          :multipleFramesAllowed="true"
-        />
+        <RoleSelector :frame="frame" attribute="creates" label="Creates" :multipleFramesAllowed="true" />
+        <RoleSelector :frame="frame" attribute="terminates" label="Terminates" :multipleFramesAllowed="true" />
       </div>
     </q-card-section>
     <q-card-actions align="right">
       <template v-if="frameIsBeingDeleted">
         <div class="q-mr-sm">Are you sure you want to delete this frame?</div>
-        <q-btn color="negative" @click="deleteFrame"
-          >Yes
+        <q-btn color="negative" @click="deleteFrame">Yes
           <q-tooltip class="text-subtitle2"> Delete this frame </q-tooltip>
         </q-btn>
         <q-btn color="primary" @click="frameIsBeingDeleted = false">No</q-btn>
       </template>
       <template v-else>
         <q-btn color="negative" @click="frameIsBeingDeleted = true">Delete</q-btn>
-        <q-btn color="primary" @click="closeFrame"
-          >Close
+        <q-btn color="primary" @click="closeFrame">Close
           <q-tooltip class="text-subtitle2"> Any changes have been saved </q-tooltip>
         </q-btn>
       </template>
@@ -129,18 +74,10 @@
     <div class="flex flex-row items-center">
       <div class="frame-id">Frame id: {{ frame.id }}</div>
       <div class="col">
-        <q-btn
-          size="sm"
-          round
-          flat
-          color="primary"
-          :icon="
-            idIsCopiedToClipboard
-              ? 'mdi-clipboard-check-outline'
-              : 'mdi-clipboard-arrow-left-outline'
-          "
-          @click="copyIdToClipboard"
-        >
+        <q-btn size="sm" round flat color="primary" :icon="idIsCopiedToClipboard
+          ? 'mdi-clipboard-check-outline'
+          : 'mdi-clipboard-arrow-left-outline'
+          " @click="copyIdToClipboard">
           <q-tooltip class="text-subtitle2">
             {{ idIsCopiedToClipboard ? 'Copied' : 'Copy to clipboard' }}
           </q-tooltip>
@@ -165,6 +102,7 @@ import {
 import { Annotation } from '../model/annotation'
 import TreeviewBooleanConstruct from './TreeviewBooleanConstruct.vue'
 import { useRegelStore } from '../stores/regel'
+import { alertWidget } from '../helpers/alertWidget.js'
 
 export default {
   emits: ['closed'],
@@ -180,6 +118,12 @@ export default {
       Object: 'object',
       Duty: 'duty',
     },
+    //available NLP models for the role-detection dropdown; add more entries here
+    selectedModel: 'bertje_2022_e4',
+    nlpModels: [
+      { label: 'BERTje (2022)', value: 'bertje_2022_e4' },
+      { label: 'legal-bert-dutch-english', value: 'legal-bert-dutch-english' },
+      1],
     idIsCopiedToClipboard: false,
   }),
   mounted() {
@@ -247,8 +191,12 @@ export default {
     async sendDataToNlp(sentence) {
       // fetch the NLP prediction for a single sentence; loading drives nlpIsBusy
       sentence.loading = true
-      const response = await fetchNlpPrediction(sentence.text)
-      sentence.loading = false
+      var response = await fetchNlpPrediction(sentence.text, this.selectedModel).then(function (response) {
+        return response
+      }).catch(function (response) {
+        return { "text": sentence, "error": "Model not found." }
+      }).finally(function () { sentence.loading = false })
+      // sentence.loading = false
       return response
     },
     async applyNlpToSource() {
@@ -258,8 +206,13 @@ export default {
       const results = []
       for (const sentence of this.sentences) {
         const response = await this.sendDataToNlp(sentence)
+        if (response?.predicted_entities === undefined) {
+          alertWidget("error", "Model not present on filesystem.")
+          break;
+        }
         results.push({ sentence, predictions: response?.predicted_entities })
       }
+
       this.store.setNlpResults(results)
       this.store.setNlpModal(true)
     },

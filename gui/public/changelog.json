@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-07-24T11:54:56.113Z",
+  "generatedAt": "2026-08-05T15:30:56.770Z",
   "versions": {
-    "gui": "0.5.2",
+    "gui": "0.6.0",
     "backend": "0.4.1",
-    "nlp-api": "0.4.0",
+    "nlp-api": "0.5.0",
     "unwrap-api": "0.4.0",
     "wrap-up-api": "0.4.0",
     "nginx": "0.4.0"
@@ -11,9 +11,20 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-07-23T18:34:28+02:00",
+      "date": "2026-08-05T17:28:28+02:00",
       "changes": {
         "feat": [
+          {
+            "hash": "a52ddf664dbb66084f62d27b24daf75da681ba12",
+            "shortHash": "a52ddf664",
+            "type": "feat",
+            "scope": null,
+            "breaking": false,
+            "subject": "feat: Selectable models for interpretations",
+            "description": "Selectable models for interpretations",
+            "author": "Peter de Ruijter",
+            "date": "2026-08-05T17:28:28+02:00"
+          },
           {
             "hash": "29da66ca918d23c1155c75cdd5f1bddad9a85812",
             "shortHash": "29da66ca9",
@@ -37,6 +48,19 @@
             "date": "2026-07-23T18:31:05+02:00"
           }
         ],
+        "fix": [
+          {
+            "hash": "a94f05f8c5f6ea4c93d9def9e3d3d37ae98e730c",
+            "shortHash": "a94f05f8c",
+            "type": "fix",
+            "scope": null,
+            "breaking": false,
+            "subject": "fix: Remove state-debug, slows down too much.",
+            "description": "Remove state-debug, slows down too much.",
+            "author": "Peter de Ruijter",
+            "date": "2026-07-24T13:54:55+02:00"
+          }
+        ],
         "chore": [
           {
             "hash": "34829cbc79eb8f99010f101baabdd96057a39050",
@@ -52,6 +76,28 @@
         ]
       },
       "commits": [
+        {
+          "hash": "a52ddf664dbb66084f62d27b24daf75da681ba12",
+          "shortHash": "a52ddf664",
+          "type": "feat",
+          "scope": null,
+          "breaking": false,
+          "subject": "feat: Selectable models for interpretations",
+          "description": "Selectable models for interpretations",
+          "author": "Peter de Ruijter",
+          "date": "2026-08-05T17:28:28+02:00"
+        },
+        {
+          "hash": "a94f05f8c5f6ea4c93d9def9e3d3d37ae98e730c",
+          "shortHash": "a94f05f8c",
+          "type": "fix",
+          "scope": null,
+          "breaking": false,
+          "subject": "fix: Remove state-debug, slows down too much.",
+          "description": "Remove state-debug, slows down too much.",
+          "author": "Peter de Ruijter",
+          "date": "2026-07-24T13:54:55+02:00"
+        },
         {
           "hash": "29da66ca918d23c1155c75cdd5f1bddad9a85812",
           "shortHash": "29da66ca9",

@@ -75,12 +75,22 @@ CORS(app)
 #     return labeled_sequence
 
 
-def label_sequence(sequence):
+# Registry of selectable NLP models, keyed by the value the frontend sends.
+# The default entry keeps honouring the existing MODEL_PATH env var so current
+# deployments are unaffected. Add more entries here to expose them in the GUI.
+DEFAULT_MODEL = "bertje_2022_e4"
+AVAILABLE_MODELS: dict[str, str]= {
+    "bertje_2022_e4": "bertje_2022_e4",
+    "legal-bert-dutch-english": "legal-bert-dutch-english"
+}
+
+def label_sequence(sequence, model_path):
     """
     Can be used to label a single text sequence, as opposed to multiple sequences (in a csv file or a dataset object).
-    """
 
-    model_path = os.environ.get("MODEL_PATH", './bertje_2022_e4')
+    ``model_key`` selects which model to load from AVAILABLE_MODELS; an unknown
+    or missing key falls back to DEFAULT_MODEL.
+    """
     model = AutoModelForTokenClassification.from_pretrained(model_path)
     tokenizer = AutoTokenizer.from_pretrained(model_path)
 
@@ -99,11 +109,17 @@ def predict():
     try:
         app.logger.info("Request: %s", request.json)
         text = request.json['text']
-
-        labeled_sequence = label_sequence(text)
-
+        model_key = request.json.get('model')
+        model_path = f"{os.environ.get("MODEL_PATH", "./")}/{AVAILABLE_MODELS.get(model_key, AVAILABLE_MODELS[DEFAULT_MODEL])}"
+        
+        if not os.path.exists(model_path):
+            return jsonify({'text': text, 'error': 'Model does not exist on filesystem.'}), 500
+        
+        labeled_sequence = label_sequence(text, model_path)
+        AVAILABLE_MODELS.keys()
         response = {
             'text': text,
+            'model': model_key if model_key in AVAILABLE_MODELS else DEFAULT_MODEL,
             'predicted_entities': labeled_sequence
         }
 

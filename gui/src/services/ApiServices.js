@@ -1,14 +1,14 @@
 
 import { alertWidget } from '../helpers/alertWidget.js'
 
-export async function fetchNlpPrediction(text) {
+export async function fetchNlpPrediction(text, model) {
   try {
     const response = await fetch(`/api/predict`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json; charset=UTF-8',
       },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, model }),
     })
 
     if (!response.ok) {

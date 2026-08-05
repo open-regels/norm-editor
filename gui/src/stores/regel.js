@@ -24,7 +24,6 @@ import { defineStore } from 'pinia'
 import { source } from 'superagent'
 
 export const useRegelStore = defineStore('regel', {
-  persist: true,
   state() {
     return {
       frames: [], //list of frames in interpretation
