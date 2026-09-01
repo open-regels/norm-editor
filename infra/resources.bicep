@@ -391,7 +391,7 @@ resource nlpApi 'Microsoft.App/containerApps@2023-05-01' = {
         image: '${acrServer}/interpretation-editor-nlp-api:${imageTag}'
         // MODEL_PATH points app.py (AutoModel.from_pretrained) at the mounted share
         env: concat(commonEnv, [{ name: 'MODEL_PATH', value: '/mnt/models' }])
-        resources: { cpu: json('1'), memory: '2Gi' }
+        resources: { cpu: json('4'), memory: '8Gi' }
         volumeMounts: [{ volumeName: 'model-vol', mountPath: '/mnt/models' }]
       }]
       scale: { minReplicas: 1, maxReplicas: 3 }
@@ -412,11 +412,17 @@ resource backend 'Microsoft.App/containerApps@2023-05-01' = {
     }
     template: {
       revisionSuffix: revSuffix
+      volumes: [{
+        name: 'model-vol'
+        storageType: 'AzureFile'
+        storageName: nlpModelEnvStorage.name
+      }]
       containers: [{
         name: 'backend'
         image: '${acrServer}/interpretation-editor-backend:${imageTag}'
         env: commonEnv
-        resources: { cpu: json('1'), memory: '2Gi' }
+        resources: { cpu: json('2'), memory: '4Gi' }
+        volumeMounts: [{ volumeName: 'model-vol', mountPath: '/mnt/models' }]
       }]
       scale: { minReplicas: 1, maxReplicas: 3 }
     }
@@ -453,14 +459,14 @@ resource web 'Microsoft.App/containerApps@2023-05-01' = {
           name: 'nginx'
           image: '${acrServer}/interpretation-editor-nginx:${imageTag}'
           env: [{ name: 'ACA_DOMAIN', value: '${domain}' }]
-          resources: { cpu: json('0.25'), memory: '0.5Gi' }
+          resources: { cpu: json('1'), memory: '2Gi' }
         }
         {
           name: 'web'
           image: '${acrServer}/interpretation-editor-gui:${imageTag}'
           env: commonEnv
           volumeMounts: [{ volumeName: 'config-vol', mountPath: '/data' }]
-          resources: { cpu: json('0.75'), memory: '1.5Gi' }
+          resources: { cpu: json('1'), memory: '2Gi' }
         }
       ]
       scale: { minReplicas: 1, maxReplicas: 3 }

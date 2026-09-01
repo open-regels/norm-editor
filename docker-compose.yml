@@ -9,6 +9,7 @@ x-common-variables: &common-variables
     - NLP_BACKEND_URL=http://nlp-api:8081
     - WRAP_UP_BACKEND_URL=http://wrap-up-api:5002
     - APP_VERSION=1
+    - MODEL_PATH=/mnt/models
 
 services:
   nginx:
@@ -39,13 +40,19 @@ services:
     ports:
       - "3000:3000"
     <<: *common-variables
+    volumes:
+      - ./nlp_api/API_NLP/models:/mnt/models
     depends_on:
       - nlp-api
       - unwrap-api
       - wrap-up-api
 
   nlp-api:
+    tty: true
+    restart: always
     build: ./nlp_api/API_NLP
+    volumes:
+      - ./nlp_api/API_NLP/models:/mnt/models
     ports:
       - "8081:8081"
     <<: *common-variables

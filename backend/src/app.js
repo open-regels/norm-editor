@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import bodyParser from 'body-parser';
 import SuperAgent from "superagent";
 import { fileURLToPath } from 'url';
+import fsp from "fs/promises";
 
 dotenv.config();
 
@@ -87,6 +88,17 @@ app.post('/api/saveTaskAtTriply', cors(corsOptions), async (req, res) => {
     }
 
 });
+
+app.get('/api/nlp/models', cors(corsOptions), async (req, res) => {
+    const model_dir = os.environ.get("MODEL_PATH")
+
+    const contents = await fsp.readdir(model_dir ,{ withFileTypes: true }).then(contents => contents.filter(dirent => dirent.isDirectory()).map(dirent => dirent.name));
+    res.status(200).json(
+        {
+            models: contents
+        }
+    )
+})
 
 app.get('/api/getSources', cors(corsOptions), async (req, res) => {
     try {

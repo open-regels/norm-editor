@@ -123,7 +123,7 @@ export default {
     nlpModels: [
       { label: 'BERTje (2022)', value: 'bertje_2022_e4' },
       { label: 'legal-bert-dutch-english', value: 'legal-bert-dutch-english' },
-      1],
+    ],
     idIsCopiedToClipboard: false,
   }),
   mounted() {

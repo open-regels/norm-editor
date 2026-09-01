@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-05T15:30:56.770Z",
+  "generatedAt": "2026-09-01T10:33:46.484Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -11,12 +11,55 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-08-05T17:28:28+02:00",
+      "date": "2026-09-01T12:24:35+02:00",
+      "changes": {
+        "chore": [
+          {
+            "hash": "467f927d890f53581816284fabd3a77a742f060d",
+            "shortHash": "467f927d8",
+            "type": "chore",
+            "scope": null,
+            "breaking": false,
+            "subject": "chore: small adjustments to model selection",
+            "description": "small adjustments to model selection",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-01T12:24:35+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "467f927d890f53581816284fabd3a77a742f060d",
+          "shortHash": "467f927d8",
+          "type": "chore",
+          "scope": null,
+          "breaking": false,
+          "subject": "chore: small adjustments to model selection",
+          "description": "small adjustments to model selection",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-01T12:24:35+02:00"
+        }
+      ]
+    },
+    {
+      "version": "2026.09.1",
+      "date": "2026-09-01T12:24:35+02:00",
       "changes": {
         "feat": [
           {
-            "hash": "a52ddf664dbb66084f62d27b24daf75da681ba12",
-            "shortHash": "a52ddf664",
+            "hash": "bdbf9cdff75bd8cd7c645129a8338ab0d1df8d7a",
+            "shortHash": "bdbf9cdff",
+            "type": "feat",
+            "scope": null,
+            "breaking": false,
+            "subject": "feat: choose model.",
+            "description": "choose model.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-01T12:24:35+02:00"
+          },
+          {
+            "hash": "e1b0ffb9959d60b0ab43125203c4a5fe7f46eb90",
+            "shortHash": "e1b0ffb99",
             "type": "feat",
             "scope": null,
             "breaking": false,
@@ -77,8 +120,19 @@
       },
       "commits": [
         {
-          "hash": "a52ddf664dbb66084f62d27b24daf75da681ba12",
-          "shortHash": "a52ddf664",
+          "hash": "bdbf9cdff75bd8cd7c645129a8338ab0d1df8d7a",
+          "shortHash": "bdbf9cdff",
+          "type": "feat",
+          "scope": null,
+          "breaking": false,
+          "subject": "feat: choose model.",
+          "description": "choose model.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-01T12:24:35+02:00"
+        },
+        {
+          "hash": "e1b0ffb9959d60b0ab43125203c4a5fe7f46eb90",
+          "shortHash": "e1b0ffb99",
           "type": "feat",
           "scope": null,
           "breaking": false,
