@@ -65,7 +65,7 @@ function parseCommit(raw) {
   if (/BREAKING[ -]CHANGE/.test(body)) breaking = true
   return {
     hash,
-    shortHash: hash.slice(0, 9),
+    shortHash: hash.slice(0, 7),
     type,
     scope,
     breaking,

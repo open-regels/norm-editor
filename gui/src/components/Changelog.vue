@@ -8,6 +8,12 @@
           <div>
             <div class="cl-h2">Norm Editor — Changelog</div>
             <div class="cl-sub">Complete history of features, fixes and improvements</div>
+            <div v-if="latestCommit" class="cl-sub cl-latest-commit">
+              Latest commit
+              <code class="cl-latest-hash" :title="latestCommit.hash">{{
+                latestCommit.shortHash
+              }}</code>
+            </div>
           </div>
         </div>
         <a
@@ -170,6 +176,11 @@ export default {
   computed: {
     hasVersions() {
       return this.versions && Object.keys(this.versions).length > 0
+    },
+    // releases are newest first, and so are the commits within a release,
+    // so the very first commit of the first release is the most recent one
+    latestCommit() {
+      return this.releases[0]?.commits?.[0] ?? null
     },
   },
   async mounted() {
@@ -374,6 +385,15 @@ export default {
 .changelog-list li {
   margin-bottom: 3px;
   line-height: 1.4;
+}
+.cl-latest-commit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cl-latest-hash {
+  font-family: monospace;
+  color: #374151;
 }
 .commit-hash {
   font-size: 0.8em;

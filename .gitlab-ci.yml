@@ -36,6 +36,7 @@ build_gui:
   services:
     - docker:dind
   script:
+    - ./scripts/generate-changelog.mjs && mv ./changelog.json gui/public
     - cd gui
     - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG .
     - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$LATEST_TAG

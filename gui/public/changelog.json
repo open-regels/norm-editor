@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-01T10:33:46.484Z",
+  "generatedAt": "2026-09-10T11:48:09.705Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -11,12 +11,25 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-09-01T12:24:35+02:00",
+      "date": "2026-09-10T13:28:26+02:00",
       "changes": {
+        "feat": [
+          {
+            "hash": "b62046094fadb24b39a9e439119cf09592d8eab2",
+            "shortHash": "b620460",
+            "type": "feat",
+            "scope": null,
+            "breaking": false,
+            "subject": "feat: changelog shows latest hash.",
+            "description": "changelog shows latest hash.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-10T13:28:26+02:00"
+          }
+        ],
         "chore": [
           {
-            "hash": "467f927d890f53581816284fabd3a77a742f060d",
-            "shortHash": "467f927d8",
+            "hash": "46e44c8e9f1f0e47a28659831e5743bcf4088647",
+            "shortHash": "46e44c8",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -29,8 +42,19 @@
       },
       "commits": [
         {
-          "hash": "467f927d890f53581816284fabd3a77a742f060d",
-          "shortHash": "467f927d8",
+          "hash": "b62046094fadb24b39a9e439119cf09592d8eab2",
+          "shortHash": "b620460",
+          "type": "feat",
+          "scope": null,
+          "breaking": false,
+          "subject": "feat: changelog shows latest hash.",
+          "description": "changelog shows latest hash.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-10T13:28:26+02:00"
+        },
+        {
+          "hash": "46e44c8e9f1f0e47a28659831e5743bcf4088647",
+          "shortHash": "46e44c8",
           "type": "chore",
           "scope": null,
           "breaking": false,
@@ -48,7 +72,7 @@
         "feat": [
           {
             "hash": "bdbf9cdff75bd8cd7c645129a8338ab0d1df8d7a",
-            "shortHash": "bdbf9cdff",
+            "shortHash": "bdbf9cd",
             "type": "feat",
             "scope": null,
             "breaking": false,
@@ -59,7 +83,7 @@
           },
           {
             "hash": "e1b0ffb9959d60b0ab43125203c4a5fe7f46eb90",
-            "shortHash": "e1b0ffb99",
+            "shortHash": "e1b0ffb",
             "type": "feat",
             "scope": null,
             "breaking": false,
@@ -70,7 +94,7 @@
           },
           {
             "hash": "29da66ca918d23c1155c75cdd5f1bddad9a85812",
-            "shortHash": "29da66ca9",
+            "shortHash": "29da66c",
             "type": "feat",
             "scope": "infra",
             "breaking": false,
@@ -81,7 +105,7 @@
           },
           {
             "hash": "533731117dabca3f102cdd43bf34d0f97cd24193",
-            "shortHash": "533731117",
+            "shortHash": "5337311",
             "type": "feat",
             "scope": "nlp-api",
             "breaking": false,
@@ -94,7 +118,7 @@
         "fix": [
           {
             "hash": "a94f05f8c5f6ea4c93d9def9e3d3d37ae98e730c",
-            "shortHash": "a94f05f8c",
+            "shortHash": "a94f05f",
             "type": "fix",
             "scope": null,
             "breaking": false,
@@ -107,7 +131,7 @@
         "chore": [
           {
             "hash": "34829cbc79eb8f99010f101baabdd96057a39050",
-            "shortHash": "34829cbc7",
+            "shortHash": "34829cb",
             "type": "chore",
             "scope": "nlp_api",
             "breaking": false,
@@ -121,7 +145,7 @@
       "commits": [
         {
           "hash": "bdbf9cdff75bd8cd7c645129a8338ab0d1df8d7a",
-          "shortHash": "bdbf9cdff",
+          "shortHash": "bdbf9cd",
           "type": "feat",
           "scope": null,
           "breaking": false,
@@ -132,7 +156,7 @@
         },
         {
           "hash": "e1b0ffb9959d60b0ab43125203c4a5fe7f46eb90",
-          "shortHash": "e1b0ffb99",
+          "shortHash": "e1b0ffb",
           "type": "feat",
           "scope": null,
           "breaking": false,
@@ -143,7 +167,7 @@
         },
         {
           "hash": "a94f05f8c5f6ea4c93d9def9e3d3d37ae98e730c",
-          "shortHash": "a94f05f8c",
+          "shortHash": "a94f05f",
           "type": "fix",
           "scope": null,
           "breaking": false,
@@ -154,7 +178,7 @@
         },
         {
           "hash": "29da66ca918d23c1155c75cdd5f1bddad9a85812",
-          "shortHash": "29da66ca9",
+          "shortHash": "29da66c",
           "type": "feat",
           "scope": "infra",
           "breaking": false,
@@ -165,7 +189,7 @@
         },
         {
           "hash": "533731117dabca3f102cdd43bf34d0f97cd24193",
-          "shortHash": "533731117",
+          "shortHash": "5337311",
           "type": "feat",
           "scope": "nlp-api",
           "breaking": false,
@@ -176,7 +200,7 @@
         },
         {
           "hash": "34829cbc79eb8f99010f101baabdd96057a39050",
-          "shortHash": "34829cbc7",
+          "shortHash": "34829cb",
           "type": "chore",
           "scope": "nlp_api",
           "breaking": false,
@@ -194,7 +218,7 @@
         "chore": [
           {
             "hash": "59cd9dbc30c89c93ef83be539267548df01a95db",
-            "shortHash": "59cd9dbc3",
+            "shortHash": "59cd9db",
             "type": "chore",
             "scope": "nlp_api",
             "breaking": false,
@@ -205,7 +229,7 @@
           },
           {
             "hash": "2380f2c9713b3b551b2cec6cd12e19547982e624",
-            "shortHash": "2380f2c97",
+            "shortHash": "2380f2c",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -216,7 +240,7 @@
           },
           {
             "hash": "ece41fc76cf45bfa458da2bd61893d0f45fa18aa",
-            "shortHash": "ece41fc76",
+            "shortHash": "ece41fc",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -227,7 +251,7 @@
           },
           {
             "hash": "02bcdb153506034a43c76c570360ff41949dfb75",
-            "shortHash": "02bcdb153",
+            "shortHash": "02bcdb1",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -238,7 +262,7 @@
           },
           {
             "hash": "84de61c6c0ae2c979224bbca1a59db2c6a4cbced",
-            "shortHash": "84de61c6c",
+            "shortHash": "84de61c",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -251,7 +275,7 @@
         "refactor": [
           {
             "hash": "7598069ecc6489e3acbf966be5d85e4db7fc472b",
-            "shortHash": "7598069ec",
+            "shortHash": "7598069",
             "type": "refactor",
             "scope": "backend",
             "breaking": false,
@@ -264,7 +288,7 @@
         "fix": [
           {
             "hash": "37a486110bd7145ee7b58cee4f1f9406b9d7f198",
-            "shortHash": "37a486110",
+            "shortHash": "37a4861",
             "type": "fix",
             "scope": null,
             "breaking": false,
@@ -278,7 +302,7 @@
       "commits": [
         {
           "hash": "59cd9dbc30c89c93ef83be539267548df01a95db",
-          "shortHash": "59cd9dbc3",
+          "shortHash": "59cd9db",
           "type": "chore",
           "scope": "nlp_api",
           "breaking": false,
@@ -289,7 +313,7 @@
         },
         {
           "hash": "2380f2c9713b3b551b2cec6cd12e19547982e624",
-          "shortHash": "2380f2c97",
+          "shortHash": "2380f2c",
           "type": "chore",
           "scope": null,
           "breaking": false,
@@ -300,7 +324,7 @@
         },
         {
           "hash": "7598069ecc6489e3acbf966be5d85e4db7fc472b",
-          "shortHash": "7598069ec",
+          "shortHash": "7598069",
           "type": "refactor",
           "scope": "backend",
           "breaking": false,
@@ -311,7 +335,7 @@
         },
         {
           "hash": "ece41fc76cf45bfa458da2bd61893d0f45fa18aa",
-          "shortHash": "ece41fc76",
+          "shortHash": "ece41fc",
           "type": "chore",
           "scope": null,
           "breaking": false,
@@ -322,7 +346,7 @@
         },
         {
           "hash": "02bcdb153506034a43c76c570360ff41949dfb75",
-          "shortHash": "02bcdb153",
+          "shortHash": "02bcdb1",
           "type": "chore",
           "scope": null,
           "breaking": false,
@@ -333,7 +357,7 @@
         },
         {
           "hash": "37a486110bd7145ee7b58cee4f1f9406b9d7f198",
-          "shortHash": "37a486110",
+          "shortHash": "37a4861",
           "type": "fix",
           "scope": null,
           "breaking": false,
@@ -344,7 +368,7 @@
         },
         {
           "hash": "84de61c6c0ae2c979224bbca1a59db2c6a4cbced",
-          "shortHash": "84de61c6c",
+          "shortHash": "84de61c",
           "type": "chore",
           "scope": null,
           "breaking": false,
@@ -362,7 +386,7 @@
         "other": [
           {
             "hash": "ad5d88b7bb2672eefe692a9f066fc24298d98e80",
-            "shortHash": "ad5d88b7b",
+            "shortHash": "ad5d88b",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -373,7 +397,7 @@
           },
           {
             "hash": "b59f7799a110ffdb72931ef07dc17730e756b9ee",
-            "shortHash": "b59f7799a",
+            "shortHash": "b59f779",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -384,7 +408,7 @@
           },
           {
             "hash": "7477cea4f2da9b5f5b8a6bb1eb04341d4a1aa19e",
-            "shortHash": "7477cea4f",
+            "shortHash": "7477cea",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -397,7 +421,7 @@
         "test": [
           {
             "hash": "7dd99ed41f735622abc4e91a83ca492d3bddc3e2",
-            "shortHash": "7dd99ed41",
+            "shortHash": "7dd99ed",
             "type": "test",
             "scope": null,
             "breaking": false,
@@ -408,7 +432,7 @@
           },
           {
             "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
-            "shortHash": "a4d4584d1",
+            "shortHash": "a4d4584",
             "type": "test",
             "scope": null,
             "breaking": false,
@@ -419,7 +443,7 @@
           },
           {
             "hash": "297a43892e2aa839b559c09f5d5134ab74ba726a",
-            "shortHash": "297a43892",
+            "shortHash": "297a438",
             "type": "test",
             "scope": null,
             "breaking": false,
@@ -430,7 +454,7 @@
           },
           {
             "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",
-            "shortHash": "47a56438d",
+            "shortHash": "47a5643",
             "type": "test",
             "scope": null,
             "breaking": false,
@@ -443,7 +467,7 @@
         "fix": [
           {
             "hash": "1e870c578ade7cec5e64d18d93f72b0648a57323",
-            "shortHash": "1e870c578",
+            "shortHash": "1e870c5",
             "type": "fix",
             "scope": null,
             "breaking": false,
@@ -456,7 +480,7 @@
         "docs": [
           {
             "hash": "ce013d220adaceb7cb8ac58d580394d468f4a61c",
-            "shortHash": "ce013d220",
+            "shortHash": "ce013d2",
             "type": "docs",
             "scope": null,
             "breaking": false,
@@ -470,7 +494,7 @@
       "commits": [
         {
           "hash": "ad5d88b7bb2672eefe692a9f066fc24298d98e80",
-          "shortHash": "ad5d88b7b",
+          "shortHash": "ad5d88b",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -481,7 +505,7 @@
         },
         {
           "hash": "b59f7799a110ffdb72931ef07dc17730e756b9ee",
-          "shortHash": "b59f7799a",
+          "shortHash": "b59f779",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -492,7 +516,7 @@
         },
         {
           "hash": "7dd99ed41f735622abc4e91a83ca492d3bddc3e2",
-          "shortHash": "7dd99ed41",
+          "shortHash": "7dd99ed",
           "type": "test",
           "scope": null,
           "breaking": false,
@@ -503,7 +527,7 @@
         },
         {
           "hash": "1e870c578ade7cec5e64d18d93f72b0648a57323",
-          "shortHash": "1e870c578",
+          "shortHash": "1e870c5",
           "type": "fix",
           "scope": null,
           "breaking": false,
@@ -514,7 +538,7 @@
         },
         {
           "hash": "a4d4584d114a415f228fb772d5f1e02262a95489",
-          "shortHash": "a4d4584d1",
+          "shortHash": "a4d4584",
           "type": "test",
           "scope": null,
           "breaking": false,
@@ -525,7 +549,7 @@
         },
         {
           "hash": "7477cea4f2da9b5f5b8a6bb1eb04341d4a1aa19e",
-          "shortHash": "7477cea4f",
+          "shortHash": "7477cea",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -536,7 +560,7 @@
         },
         {
           "hash": "297a43892e2aa839b559c09f5d5134ab74ba726a",
-          "shortHash": "297a43892",
+          "shortHash": "297a438",
           "type": "test",
           "scope": null,
           "breaking": false,
@@ -547,7 +571,7 @@
         },
         {
           "hash": "47a56438d0f1e2324b2332a2f946be4420b6b489",
-          "shortHash": "47a56438d",
+          "shortHash": "47a5643",
           "type": "test",
           "scope": null,
           "breaking": false,
@@ -558,7 +582,7 @@
         },
         {
           "hash": "ce013d220adaceb7cb8ac58d580394d468f4a61c",
-          "shortHash": "ce013d220",
+          "shortHash": "ce013d2",
           "type": "docs",
           "scope": null,
           "breaking": false,
@@ -576,7 +600,7 @@
         "docs": [
           {
             "hash": "345ade9de642b3a50b0862de5e964de2622aa669",
-            "shortHash": "345ade9de",
+            "shortHash": "345ade9",
             "type": "docs",
             "scope": null,
             "breaking": false,
@@ -587,7 +611,7 @@
           },
           {
             "hash": "343b5f63d199a006eb14867a244f72fca527e048",
-            "shortHash": "343b5f63d",
+            "shortHash": "343b5f6",
             "type": "docs",
             "scope": null,
             "breaking": false,
@@ -600,7 +624,7 @@
         "other": [
           {
             "hash": "6671b9c490c0eeeff7a620b1e4f3c9e56a366ee8",
-            "shortHash": "6671b9c49",
+            "shortHash": "6671b9c",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -613,7 +637,7 @@
         "fix": [
           {
             "hash": "8531abb8e15345ebf759c8d16fd54f798ee14f35",
-            "shortHash": "8531abb8e",
+            "shortHash": "8531abb",
             "type": "fix",
             "scope": null,
             "breaking": false,
@@ -627,7 +651,7 @@
       "commits": [
         {
           "hash": "345ade9de642b3a50b0862de5e964de2622aa669",
-          "shortHash": "345ade9de",
+          "shortHash": "345ade9",
           "type": "docs",
           "scope": null,
           "breaking": false,
@@ -638,7 +662,7 @@
         },
         {
           "hash": "6671b9c490c0eeeff7a620b1e4f3c9e56a366ee8",
-          "shortHash": "6671b9c49",
+          "shortHash": "6671b9c",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -649,7 +673,7 @@
         },
         {
           "hash": "343b5f63d199a006eb14867a244f72fca527e048",
-          "shortHash": "343b5f63d",
+          "shortHash": "343b5f6",
           "type": "docs",
           "scope": null,
           "breaking": false,
@@ -660,7 +684,7 @@
         },
         {
           "hash": "8531abb8e15345ebf759c8d16fd54f798ee14f35",
-          "shortHash": "8531abb8e",
+          "shortHash": "8531abb",
           "type": "fix",
           "scope": null,
           "breaking": false,
@@ -678,7 +702,7 @@
         "chore": [
           {
             "hash": "0554bb4e207e1b7716028bc3dc742df3f3bcf2d4",
-            "shortHash": "0554bb4e2",
+            "shortHash": "0554bb4",
             "type": "chore",
             "scope": "release",
             "breaking": false,
@@ -691,7 +715,7 @@
         "fix": [
           {
             "hash": "6e6ab2a80b91be9311aa177577dba052e9e66b3c",
-            "shortHash": "6e6ab2a80",
+            "shortHash": "6e6ab2a",
             "type": "fix",
             "scope": null,
             "breaking": false,
@@ -704,7 +728,7 @@
         "docs": [
           {
             "hash": "76ae80cfd69a2c2f191b1f1271e3bf0cecd94f33",
-            "shortHash": "76ae80cfd",
+            "shortHash": "76ae80c",
             "type": "docs",
             "scope": null,
             "breaking": false,
@@ -718,7 +742,7 @@
       "commits": [
         {
           "hash": "0554bb4e207e1b7716028bc3dc742df3f3bcf2d4",
-          "shortHash": "0554bb4e2",
+          "shortHash": "0554bb4",
           "type": "chore",
           "scope": "release",
           "breaking": false,
@@ -729,7 +753,7 @@
         },
         {
           "hash": "6e6ab2a80b91be9311aa177577dba052e9e66b3c",
-          "shortHash": "6e6ab2a80",
+          "shortHash": "6e6ab2a",
           "type": "fix",
           "scope": null,
           "breaking": false,
@@ -740,7 +764,7 @@
         },
         {
           "hash": "76ae80cfd69a2c2f191b1f1271e3bf0cecd94f33",
-          "shortHash": "76ae80cfd",
+          "shortHash": "76ae80c",
           "type": "docs",
           "scope": null,
           "breaking": false,
@@ -758,7 +782,7 @@
         "other": [
           {
             "hash": "c20c86f805a17dbcf53b57589f5bdf8384d43af6",
-            "shortHash": "c20c86f80",
+            "shortHash": "c20c86f",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -769,7 +793,7 @@
           },
           {
             "hash": "dab0fe185110068aa58d8c4212fdb97ad7ff7dab",
-            "shortHash": "dab0fe185",
+            "shortHash": "dab0fe1",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -780,7 +804,7 @@
           },
           {
             "hash": "65194762746bf268e7040242825204ada3e18331",
-            "shortHash": "651947627",
+            "shortHash": "6519476",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -791,7 +815,7 @@
           },
           {
             "hash": "009a1ac04cdc9a884267635272c59fb761a14b59",
-            "shortHash": "009a1ac04",
+            "shortHash": "009a1ac",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -802,7 +826,7 @@
           },
           {
             "hash": "4bb83f849c361080b33c538caeddf2b7394d6d1d",
-            "shortHash": "4bb83f849",
+            "shortHash": "4bb83f8",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -813,7 +837,7 @@
           },
           {
             "hash": "db2aba304ab69aef58b659f2d908aa2a65913eb4",
-            "shortHash": "db2aba304",
+            "shortHash": "db2aba3",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -824,7 +848,7 @@
           },
           {
             "hash": "2e39c97d352c22089d801d9670ce0dd0d375edb0",
-            "shortHash": "2e39c97d3",
+            "shortHash": "2e39c97",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -835,7 +859,7 @@
           },
           {
             "hash": "8046d83246586594ad735214e6c703bd1a59c858",
-            "shortHash": "8046d8324",
+            "shortHash": "8046d83",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -846,7 +870,7 @@
           },
           {
             "hash": "0400f3cd1a9cea229b39c64bbda8072de34e8e14",
-            "shortHash": "0400f3cd1",
+            "shortHash": "0400f3c",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -857,7 +881,7 @@
           },
           {
             "hash": "f6ccb486a359911339518398e8023b95e28e845f",
-            "shortHash": "f6ccb486a",
+            "shortHash": "f6ccb48",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -868,7 +892,7 @@
           },
           {
             "hash": "94dbb2ad4e6654645b72bad202ee03baa1b4f265",
-            "shortHash": "94dbb2ad4",
+            "shortHash": "94dbb2a",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -879,7 +903,7 @@
           },
           {
             "hash": "9df60bef8571b34278bebf2a093e208c79fb921b",
-            "shortHash": "9df60bef8",
+            "shortHash": "9df60be",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -890,7 +914,7 @@
           },
           {
             "hash": "f5458155a40a3e4928417bc99e0f1e9699222a90",
-            "shortHash": "f5458155a",
+            "shortHash": "f545815",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -901,7 +925,7 @@
           },
           {
             "hash": "558e56721b312ee8ad4d28401317e7288ea310f5",
-            "shortHash": "558e56721",
+            "shortHash": "558e567",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -912,7 +936,7 @@
           },
           {
             "hash": "cf1cb48aa37ee695d532ed40f23f1faf98f47a19",
-            "shortHash": "cf1cb48aa",
+            "shortHash": "cf1cb48",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -923,7 +947,7 @@
           },
           {
             "hash": "c66a254da405b95d15b786770cfeb222dd93a8ef",
-            "shortHash": "c66a254da",
+            "shortHash": "c66a254",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -934,7 +958,7 @@
           },
           {
             "hash": "c9e2662df064594f85ec517c5ccb1b40662b56c2",
-            "shortHash": "c9e2662df",
+            "shortHash": "c9e2662",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -945,7 +969,7 @@
           },
           {
             "hash": "490f108130e6d61cc5fd0aee1cf55e1dc72aef21",
-            "shortHash": "490f10813",
+            "shortHash": "490f108",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -956,7 +980,7 @@
           },
           {
             "hash": "eb563dd48704c768f4793b1fb6d0c6ed9b522cb1",
-            "shortHash": "eb563dd48",
+            "shortHash": "eb563dd",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -967,7 +991,7 @@
           },
           {
             "hash": "260e5549198204969ca25a23d4189f3549c49ded",
-            "shortHash": "260e55491",
+            "shortHash": "260e554",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -978,7 +1002,7 @@
           },
           {
             "hash": "31e67097976aca1397dc87882df3a5c7a5c98778",
-            "shortHash": "31e670979",
+            "shortHash": "31e6709",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -989,7 +1013,7 @@
           },
           {
             "hash": "aab50b980a0f55f161552712847407249e323904",
-            "shortHash": "aab50b980",
+            "shortHash": "aab50b9",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -1000,7 +1024,7 @@
           },
           {
             "hash": "3f0cef6bf1644558a83469a6162a2772def03bdf",
-            "shortHash": "3f0cef6bf",
+            "shortHash": "3f0cef6",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -1011,7 +1035,7 @@
           },
           {
             "hash": "7d4602e9c4dcc52cf325d29e71c34f19b903e250",
-            "shortHash": "7d4602e9c",
+            "shortHash": "7d4602e",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -1022,7 +1046,7 @@
           },
           {
             "hash": "9e9d64791aa9b2b3cdd5c92fef99435c6620c809",
-            "shortHash": "9e9d64791",
+            "shortHash": "9e9d647",
             "type": "other",
             "scope": null,
             "breaking": false,
@@ -1035,7 +1059,7 @@
         "docs": [
           {
             "hash": "67417ebfbac9a3c9e530b9b1d7f599138fdec4d0",
-            "shortHash": "67417ebfb",
+            "shortHash": "67417eb",
             "type": "docs",
             "scope": null,
             "breaking": false,
@@ -1048,7 +1072,7 @@
         "chore": [
           {
             "hash": "619ef96b98771af5b9d73a5c87f686326d746f37",
-            "shortHash": "619ef96b9",
+            "shortHash": "619ef96",
             "type": "chore",
             "scope": null,
             "breaking": false,
@@ -1059,7 +1083,7 @@
           },
           {
             "hash": "0b19c7ec60ec64ff230d9daaa5b4ad19a79e5a2e",
-            "shortHash": "0b19c7ec6",
+            "shortHash": "0b19c7e",
             "type": "chore",
             "scope": "gui",
             "breaking": false,
@@ -1072,7 +1096,7 @@
         "feat": [
           {
             "hash": "34e7da45baa501dd840ba1eb2b05cbf83bd41f72",
-            "shortHash": "34e7da45b",
+            "shortHash": "34e7da4",
             "type": "feat",
             "scope": "gui",
             "breaking": false,
@@ -1086,7 +1110,7 @@
       "commits": [
         {
           "hash": "c20c86f805a17dbcf53b57589f5bdf8384d43af6",
-          "shortHash": "c20c86f80",
+          "shortHash": "c20c86f",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1097,7 +1121,7 @@
         },
         {
           "hash": "67417ebfbac9a3c9e530b9b1d7f599138fdec4d0",
-          "shortHash": "67417ebfb",
+          "shortHash": "67417eb",
           "type": "docs",
           "scope": null,
           "breaking": false,
@@ -1108,7 +1132,7 @@
         },
         {
           "hash": "619ef96b98771af5b9d73a5c87f686326d746f37",
-          "shortHash": "619ef96b9",
+          "shortHash": "619ef96",
           "type": "chore",
           "scope": null,
           "breaking": false,
@@ -1119,7 +1143,7 @@
         },
         {
           "hash": "0b19c7ec60ec64ff230d9daaa5b4ad19a79e5a2e",
-          "shortHash": "0b19c7ec6",
+          "shortHash": "0b19c7e",
           "type": "chore",
           "scope": "gui",
           "breaking": false,
@@ -1130,7 +1154,7 @@
         },
         {
           "hash": "34e7da45baa501dd840ba1eb2b05cbf83bd41f72",
-          "shortHash": "34e7da45b",
+          "shortHash": "34e7da4",
           "type": "feat",
           "scope": "gui",
           "breaking": false,
@@ -1141,7 +1165,7 @@
         },
         {
           "hash": "dab0fe185110068aa58d8c4212fdb97ad7ff7dab",
-          "shortHash": "dab0fe185",
+          "shortHash": "dab0fe1",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1152,7 +1176,7 @@
         },
         {
           "hash": "65194762746bf268e7040242825204ada3e18331",
-          "shortHash": "651947627",
+          "shortHash": "6519476",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1163,7 +1187,7 @@
         },
         {
           "hash": "009a1ac04cdc9a884267635272c59fb761a14b59",
-          "shortHash": "009a1ac04",
+          "shortHash": "009a1ac",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1174,7 +1198,7 @@
         },
         {
           "hash": "4bb83f849c361080b33c538caeddf2b7394d6d1d",
-          "shortHash": "4bb83f849",
+          "shortHash": "4bb83f8",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1185,7 +1209,7 @@
         },
         {
           "hash": "db2aba304ab69aef58b659f2d908aa2a65913eb4",
-          "shortHash": "db2aba304",
+          "shortHash": "db2aba3",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1196,7 +1220,7 @@
         },
         {
           "hash": "2e39c97d352c22089d801d9670ce0dd0d375edb0",
-          "shortHash": "2e39c97d3",
+          "shortHash": "2e39c97",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1207,7 +1231,7 @@
         },
         {
           "hash": "8046d83246586594ad735214e6c703bd1a59c858",
-          "shortHash": "8046d8324",
+          "shortHash": "8046d83",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1218,7 +1242,7 @@
         },
         {
           "hash": "0400f3cd1a9cea229b39c64bbda8072de34e8e14",
-          "shortHash": "0400f3cd1",
+          "shortHash": "0400f3c",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1229,7 +1253,7 @@
         },
         {
           "hash": "f6ccb486a359911339518398e8023b95e28e845f",
-          "shortHash": "f6ccb486a",
+          "shortHash": "f6ccb48",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1240,7 +1264,7 @@
         },
         {
           "hash": "94dbb2ad4e6654645b72bad202ee03baa1b4f265",
-          "shortHash": "94dbb2ad4",
+          "shortHash": "94dbb2a",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1251,7 +1275,7 @@
         },
         {
           "hash": "9df60bef8571b34278bebf2a093e208c79fb921b",
-          "shortHash": "9df60bef8",
+          "shortHash": "9df60be",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1262,7 +1286,7 @@
         },
         {
           "hash": "f5458155a40a3e4928417bc99e0f1e9699222a90",
-          "shortHash": "f5458155a",
+          "shortHash": "f545815",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1273,7 +1297,7 @@
         },
         {
           "hash": "558e56721b312ee8ad4d28401317e7288ea310f5",
-          "shortHash": "558e56721",
+          "shortHash": "558e567",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1284,7 +1308,7 @@
         },
         {
           "hash": "cf1cb48aa37ee695d532ed40f23f1faf98f47a19",
-          "shortHash": "cf1cb48aa",
+          "shortHash": "cf1cb48",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1295,7 +1319,7 @@
         },
         {
           "hash": "c66a254da405b95d15b786770cfeb222dd93a8ef",
-          "shortHash": "c66a254da",
+          "shortHash": "c66a254",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1306,7 +1330,7 @@
         },
         {
           "hash": "c9e2662df064594f85ec517c5ccb1b40662b56c2",
-          "shortHash": "c9e2662df",
+          "shortHash": "c9e2662",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1317,7 +1341,7 @@
         },
         {
           "hash": "490f108130e6d61cc5fd0aee1cf55e1dc72aef21",
-          "shortHash": "490f10813",
+          "shortHash": "490f108",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1328,7 +1352,7 @@
         },
         {
           "hash": "eb563dd48704c768f4793b1fb6d0c6ed9b522cb1",
-          "shortHash": "eb563dd48",
+          "shortHash": "eb563dd",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1339,7 +1363,7 @@
         },
         {
           "hash": "260e5549198204969ca25a23d4189f3549c49ded",
-          "shortHash": "260e55491",
+          "shortHash": "260e554",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1350,7 +1374,7 @@
         },
         {
           "hash": "31e67097976aca1397dc87882df3a5c7a5c98778",
-          "shortHash": "31e670979",
+          "shortHash": "31e6709",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1361,7 +1385,7 @@
         },
         {
           "hash": "aab50b980a0f55f161552712847407249e323904",
-          "shortHash": "aab50b980",
+          "shortHash": "aab50b9",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1372,7 +1396,7 @@
         },
         {
           "hash": "3f0cef6bf1644558a83469a6162a2772def03bdf",
-          "shortHash": "3f0cef6bf",
+          "shortHash": "3f0cef6",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1383,7 +1407,7 @@
         },
         {
           "hash": "7d4602e9c4dcc52cf325d29e71c34f19b903e250",
-          "shortHash": "7d4602e9c",
+          "shortHash": "7d4602e",
           "type": "other",
           "scope": null,
           "breaking": false,
@@ -1394,7 +1418,7 @@
         },
         {
           "hash": "9e9d64791aa9b2b3cdd5c92fef99435c6620c809",
-          "shortHash": "9e9d64791",
+          "shortHash": "9e9d647",
           "type": "other",
           "scope": null,
           "breaking": false,
