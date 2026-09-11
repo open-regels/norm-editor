@@ -1,4 +1,6 @@
 // app global css in SCSS form
+// Look and feel follows the IOU architecture documentation (MkDocs Material with
+// the NL Design System palette); tokens live in quasar.variables.scss.
 
 // full-height shell (ported from gui2) so the top-nav + content column fills the viewport
 html,
@@ -7,13 +9,35 @@ body,
   margin: 0;
 }
 
+// tokens as CSS custom properties, for plain-CSS scoped component styles
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  --iou-primary: #{$iou-primary};
+  --iou-primary-light: #{$iou-primary-light};
+  --iou-primary-dark: #{$iou-primary-dark};
+  --iou-accent: #{$iou-accent};
+  --iou-accent-light: #{$iou-accent-light};
+  --iou-accent-dark: #{$iou-accent-dark};
+  --iou-compliant: #{$iou-compliant};
+  --iou-acc: #{$iou-acc};
+  --iou-surface: #{$iou-surface};
+  --iou-border: #{$iou-border};
+  --iou-text: #{$iou-text};
+  --iou-text-light: #{$iou-text-light};
+  --iou-text-lightest: #{$iou-text-lightest};
+  --iou-info: #{$iou-info};
+  --iou-info-tint: #{$iou-info-tint};
+  --iou-shadow-z1: #{$iou-shadow-z1};
+  --iou-shadow-z2: #{$iou-shadow-z2};
+  // font stacks are written out: Sass interpolation would strip the quotes
+  --iou-sans: Roboto, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+  --iou-mono: 'Roboto Mono', SFMono-Regular, Consolas, Menlo, monospace;
+
+  font-family: $iou-sans;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
 
-  color: #213547;
+  color: $iou-text;
   background-color: #ffffff;
 
   font-synthesis: none;
@@ -21,4 +45,251 @@ body,
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: $iou-text;
+  background: #ffffff;
+}
+
+// links are orange, like the documentation site
+a:not(.q-btn) {
+  color: $iou-accent;
+  &:hover {
+    color: $iou-accent-dark;
+  }
+}
+
+// keyboard focus indicator from the documentation site
+a:focus-visible,
+button:focus-visible,
+.q-btn:focus-visible {
+  outline: 3px solid $iou-accent;
+  outline-offset: 2px;
+}
+
+// ── Quasar component overrides ─────────────────────────────────────────────
+
+.q-btn,
+.q-tab {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.q-card:not(.q-card--square) {
+  border-radius: 4px;
+}
+.q-card--bordered {
+  border-color: $iou-text-lightest;
+  box-shadow: $iou-shadow-z1;
+}
+
+.q-field--filled .q-field__control {
+  background: $iou-surface;
+  border-radius: 4px 4px 0 0;
+}
+
+.q-menu {
+  border-radius: 4px;
+  box-shadow: $iou-shadow-z2;
+}
+
+// q-table header row in the navy of the documentation tables
+.q-table thead tr th {
+  background: $iou-primary;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+// ── IOU building blocks ────────────────────────────────────────────────────
+
+// two-tier header: navy title bar on top of a darker tabs bar
+.iou-header {
+  background: $iou-primary;
+  color: #ffffff;
+  box-shadow: 0 0 0.2rem rgba(0, 0, 0, 0.1), 0 0.2rem 0.4rem rgba(0, 0, 0, 0.2);
+}
+.iou-header__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px 0 20px;
+}
+.iou-header__title {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.iou-tabs {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 48px;
+  padding: 0 20px;
+  background: $iou-primary-dark;
+  overflow-x: auto;
+}
+// tabs are orange, the active one white
+.iou-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: $iou-accent;
+  cursor: pointer;
+  transition: color 0.15s;
+  &:hover {
+    color: $iou-accent-light;
+  }
+  &.selected {
+    color: #ffffff;
+  }
+}
+
+// cards with a coloured top border, like the "What's New" grid
+.iou-card {
+  border-top: 4px solid $iou-primary !important;
+}
+.iou-card--accent {
+  border-top-color: $iou-accent !important;
+}
+.iou-card--green {
+  border-top-color: $iou-compliant !important;
+}
+
+// small grey line above a title (Material's breadcrumb path)
+.iou-eyebrow {
+  font-size: 12.8px;
+  line-height: 1.4;
+  color: $iou-text-light;
+}
+
+// card title (Material h3)
+.iou-title {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: $iou-text;
+}
+
+// page title (Material h1: large, light, grey)
+.iou-h1 {
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: $iou-text-light;
+}
+
+// muted text under a title
+.iou-lead {
+  font-size: 14px;
+  line-height: 1.6;
+  color: $iou-text-light;
+}
+
+// section heading (Material h4)
+.iou-section-head {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: $iou-text;
+}
+
+// mono meta text: versions, hashes
+.iou-meta {
+  font-family: $iou-mono;
+  font-size: 12px;
+  color: $iou-text-light;
+}
+
+// Material "info" admonition
+.iou-admonition {
+  background: #ffffff;
+  border: 1.5px solid $iou-info;
+  border-radius: 4px;
+  box-shadow: $iou-shadow-z1;
+  font-size: 12.8px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+.iou-admonition__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: $iou-info-tint;
+  font-weight: 700;
+  color: $iou-text;
+  .q-icon {
+    color: $iou-info;
+  }
+}
+.iou-admonition__body {
+  padding: 4px 12px 12px;
+}
+
+// documentation table: navy header row, light row rules
+.iou-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85em;
+  th {
+    background: $iou-primary;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+    padding: 0.5em 0.75em;
+  }
+  td {
+    padding: 0.4em 0.75em;
+    border-bottom: 1px solid $iou-border;
+    vertical-align: middle;
+  }
+}
+
+// inline code, as in the version column of the documentation table
+.iou-code {
+  font-family: $iou-mono;
+  font-size: 0.85em;
+  padding: 0 0.3em;
+  border-radius: 2px;
+  background: $iou-surface;
+  color: #36464e;
+}
+
+// environment badges (ACC / PROD)
+.iou-badge {
+  display: inline-block;
+  padding: 0.15em 0.55em;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  vertical-align: middle;
+  color: #ffffff;
+}
+.iou-badge--acc {
+  background: $iou-acc;
+}
+.iou-badge--prod {
+  background: $iou-compliant;
+}
+
+// tooltip styled like the site's admonitions (navy left rule)
+.q-tooltip.iou-tip {
+  background: #ffffff;
+  border: 1px solid $iou-text-lightest;
+  border-left: 4px solid $iou-primary;
+  border-radius: 4px;
+  color: $iou-text;
+  font-size: 12.8px;
+  line-height: 1.6;
+  padding: 8px 12px;
+  box-shadow: $iou-shadow-z2;
 }

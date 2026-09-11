@@ -16,7 +16,7 @@
         <div class="col-1">
           <q-avatar class="float-right" size="lg">
             <q-icon name="mdi-information-outline" class="cursor-pointer"></q-icon>
-            <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+            <q-tooltip class="iou-tip">
               <div style="max-width: 300px">
                 This view lists the frames in the interpretation, grouped by type and, if applicable, subtype. Click a
                 frame to edit it or view its details.

@@ -1,17 +1,15 @@
 <template>
   <div id="task-definition-view">
-    <q-card flat bordered style="margin: 4rem auto; width: 500px; max-width: 600px">
-      <q-item class="q-ma-md">
-        <q-item-section avatar>
-          <q-avatar icon="mdi-head-dots-horizontal-outline" rounded size="xl"> </q-avatar>
-        </q-item-section>
+    <q-card flat bordered class="iou-card" style="margin: 4rem auto; width: 500px; max-width: 600px">
+      <q-item class="q-px-lg q-pt-lg q-pb-md">
         <q-item-section>
-          <q-item-label>Define a task</q-item-label>
+          <div class="iou-eyebrow">Step 1 · Task</div>
+          <div class="iou-title">Define a task</div>
         </q-item-section>
         <q-item-section avatar>
           <q-avatar>
             <q-icon name="mdi-information-outline" class="cursor-pointer"></q-icon>
-            <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+            <q-tooltip class="iou-tip">
               <div style="max-width: 300px">Define a task.</div>
             </q-tooltip>
           </q-avatar>
@@ -50,7 +48,9 @@
         <q-space></q-space>
         <q-btn
           type="submit"
-          color="primary"
+          unelevated
+          color="accent"
+          icon-right="mdi-arrow-right"
           @click="$router.push({ name: 'sources' })"
           :disable="formIsInvalid"
           >Continue</q-btn

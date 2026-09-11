@@ -1,6 +1,6 @@
 <template>
   <q-layout view="hHh lpR fFf">
-    <q-header  bordered class="bg-white text-primary">
+    <q-header class="iou-header">
       <NavigationBar />
     </q-header>
     <q-page-container>

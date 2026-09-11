@@ -12,7 +12,7 @@
     >
       {{ frame.shortName?.length > 0 ? frame.shortName : frame.typeId }}
     </div>
-    <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+    <q-tooltip class="iou-tip">
       <div style="max-width: 300px">
         {{ frame.shortName != '' ? frame.shortName : '- no label given yet -' }}
       </div>

@@ -53,7 +53,7 @@
         text-color="primary"
         @click="chooseFile"
       >
-        <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+        <q-tooltip class="iou-tip">
           <div>Upload source from local filesystem</div>
         </q-tooltip>
       </q-btn>

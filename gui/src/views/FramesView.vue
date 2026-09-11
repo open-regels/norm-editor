@@ -1,8 +1,8 @@
 <template>
-  <q-card flat bordered class="my-card q-ma-sm">
+  <q-card flat bordered class="my-card iou-card iou-card--accent q-ma-sm">
     <div :class="{ 'height-fill-available': !sourceViewIsCollapsed }" class="fit">
       <div class="height-content row q-ma-lg items-center">
-        <div class="col-1 text-bold">Frames</div>
+        <div class="col-1 iou-section-head">Frames</div>
         <div class="col-auto">
           <div class="row q-gutter-xs items-center">
             <div>View as:</div>
@@ -28,7 +28,7 @@
         <div class="col-1">
           <q-avatar class="float-right" size="lg">
             <q-icon name="mdi-information-outline" class="cursor-pointer"></q-icon>
-            <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+            <q-tooltip class="iou-tip">
               <div style="max-width: 300px">
                 This view lists the frames in the interpretation, grouped by type and, if
                 applicable, subtype. Click a frame to edit it or view its details.

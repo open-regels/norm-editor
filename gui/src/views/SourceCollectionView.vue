@@ -5,7 +5,7 @@
   </template>
   <!-- This component contains the content of the source collection view -->
   <div v-else id="source-collection-view">
-    <q-card flat bordered class="my-card q-ma-sm" style="width: 1000px">
+    <q-card flat bordered class="my-card iou-card q-ma-sm" style="width: 1000px">
       <!-- header -->
       <!--<q-item class="q-ma-sm">
         <q-item-section avatar>
@@ -18,7 +18,7 @@
         <q-item-section avatar>
           <q-avatar>
             <q-icon name="mdi-information-outline" class="cursor-pointer"></q-icon>
-            <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+            <q-tooltip class="iou-tip">
               <div style="max-width: 300px">
                 In this view, you can select legal sources either from the server or from your local file system.
               </div>
@@ -27,6 +27,10 @@
         </q-item-section>
       </q-item>
       <q-separator />-->
+      <div class="q-px-lg q-pt-lg">
+        <div class="iou-eyebrow">Step 2 · Sources</div>
+        <div class="iou-title">Collect sources</div>
+      </div>
       <!--  main content of the card-->
       <q-card-section>
         <SourceLoader />
@@ -67,10 +71,10 @@
       </div>
       <!--  action section  -->
       <q-card-actions class="q-pa-md" id="source-collection-view-actions">
-        <q-btn type="submit" color="primary" @click="$router.push({ name: 'task' })">Back</q-btn>
+        <q-btn flat color="primary" icon="mdi-arrow-left" @click="$router.push({ name: 'task' })">Back</q-btn>
         <q-space></q-space>
 
-        <q-btn type="submit" color="primary" @click="storeSelectSources"
+        <q-btn type="submit" unelevated color="accent" icon-right="mdi-arrow-right" @click="storeSelectSources"
           :disable="!anyCheckedSentences">Continue</q-btn>
       </q-card-actions>
     </q-card>
