@@ -14,7 +14,7 @@
         <q-card-section>
           <div class="ellipsis" style="max-width: 200px">
             {{ getAnnotationSource(annotationBeingDeleted) }}
-            <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+            <q-tooltip class="iou-tip">
               <div style="max-width: 300px">
                 {{ getAnnotationSource(annotationBeingDeleted) }}
               </div>
@@ -37,7 +37,7 @@
           >
             <div class="ellipsis" style="max-width: 200px">
               {{ getAnnotationSource(annotation) }}
-              <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+              <q-tooltip class="iou-tip">
                 <div style="max-width: 300px">
                   {{ getAnnotationSource(annotation) }}
                 </div>

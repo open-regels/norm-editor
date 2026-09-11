@@ -1,25 +1,59 @@
 // Quasar SCSS (& Sass) Variables
 // --------------------------------------------------
-// To customize the look and feel of this app, you can override
-// the Sass/SCSS variables found in Quasar's source Sass/SCSS files.
+// Theme aligned with the IOU architecture documentation
+// (https://iou-architectuur.open-regels.nl), which follows the NL Design System
+// palette on top of MkDocs Material. The $iou-* tokens are also exposed as CSS
+// custom properties in app.scss so plain-CSS scoped styles can use var(--iou-*).
 
-// Check documentation for full list of Quasar variables
+// IOU / NL Design System tokens
+$iou-primary: #154273;
+$iou-primary-light: #2a5a8a;
+$iou-primary-dark: #0d2f4f;
+$iou-accent: #e17000;
+$iou-accent-light: #f58220;
+$iou-accent-dark: #b35900;
 
-// Your own variables (that are declared here) and Quasar's own
-// ones will be available out of the box in your .vue/.scss/.sass files
+$iou-compliant: #007a3d;
+$iou-in-progress: #275fa0;
+$iou-non-compliant: #cc0000;
+$iou-acc: #f59e0b;
 
-// It's highly recommended to change the default colors
-// to match your app's branding.
-// Tip: Use the "Theme Builder" on Quasar's documentation website.
+$iou-surface: #f5f5f5;
+$iou-border: #d9d9d9;
+$iou-text: rgba(0, 0, 0, 0.87);
+$iou-text-light: rgba(0, 0, 0, 0.54);
+$iou-text-lightest: rgba(0, 0, 0, 0.07);
 
-$primary: #1976d2;
-$secondary: #26a69a;
-$accent: #9c27b0;
+// Material "info" admonition
+$iou-info: #00b8d4;
+$iou-info-tint: rgba(0, 184, 212, 0.1);
 
-$dark: #1d1d1d;
+$iou-shadow-z1: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.05), 0 0 0.05rem rgba(0, 0, 0, 0.1);
+$iou-shadow-z2: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.1), 0 0 0.05rem rgba(0, 0, 0, 0.25);
+
+$iou-sans: Roboto, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+$iou-mono: 'Roboto Mono', SFMono-Regular, Consolas, Menlo, monospace;
+
+// Quasar brand colors
+$primary: $iou-primary;
+$secondary: $iou-primary-light;
+$accent: $iou-accent;
+
+$dark: $iou-primary-dark;
 $dark-page: #121212;
 
-$positive: #21ba45;
-$negative: #c10015;
-$info: #31ccec;
-$warning: #f2c037;
+$positive: $iou-compliant;
+$negative: $iou-non-compliant;
+$info: $iou-in-progress;
+$warning: $iou-acc;
+
+// Quasar component defaults (Material-style: small radii, flat buttons)
+$typography-font-family: $iou-sans;
+$generic-border-radius: 4px;
+$button-border-radius: 2px;
+$button-font-weight: 700;
+$button-shadow: $iou-shadow-z1;
+$button-shadow-active: $iou-shadow-z2;
+$separator-color: $iou-text-lightest;
+$tooltip-background: $iou-primary-dark;
+$tooltip-fontsize: 12px;

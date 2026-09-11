@@ -16,6 +16,7 @@
     "postinstall": "quasar prepare"
   },
   "dependencies": {
+    "@fontsource/roboto-mono": "^5.3.0",
     "@quasar/extras": "^1.16.4",
     "@triply/triplydb": "^9.3.2",
     "axios": "^1.2.1",

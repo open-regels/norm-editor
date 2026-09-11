@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-10T11:48:09.705Z",
+  "generatedAt": "2026-09-11T11:48:04.687Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -11,12 +11,23 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-09-10T13:28:26+02:00",
+      "date": "2026-09-11T13:47:06+02:00",
       "changes": {
         "feat": [
           {
-            "hash": "b62046094fadb24b39a9e439119cf09592d8eab2",
-            "shortHash": "b620460",
+            "hash": "e068d603f2619a2f142e08b2d88c55f166ab82ee",
+            "shortHash": "e068d60",
+            "type": "feat",
+            "scope": null,
+            "breaking": false,
+            "subject": "feat: new IOU style for Norm Editor.",
+            "description": "new IOU style for Norm Editor.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-11T13:47:06+02:00"
+          },
+          {
+            "hash": "945a70f124f8cc9f8e69c861dc3b20b3b9b4191a",
+            "shortHash": "945a70f",
             "type": "feat",
             "scope": null,
             "breaking": false,
@@ -42,8 +53,19 @@
       },
       "commits": [
         {
-          "hash": "b62046094fadb24b39a9e439119cf09592d8eab2",
-          "shortHash": "b620460",
+          "hash": "e068d603f2619a2f142e08b2d88c55f166ab82ee",
+          "shortHash": "e068d60",
+          "type": "feat",
+          "scope": null,
+          "breaking": false,
+          "subject": "feat: new IOU style for Norm Editor.",
+          "description": "new IOU style for Norm Editor.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-11T13:47:06+02:00"
+        },
+        {
+          "hash": "945a70f124f8cc9f8e69c861dc3b20b3b9b4191a",
+          "shortHash": "945a70f",
           "type": "feat",
           "scope": null,
           "breaking": false,

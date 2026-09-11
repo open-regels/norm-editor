@@ -1,32 +1,37 @@
 <template>
-  <div class="row items-center">
-    <div class="q-ml-lg row items-center q-gutter-xs cursor-pointer nav-button"
-      :class="{'selected': $route.name == view.routeName}"
+  <!-- top bar: app title and actions -->
+  <div class="iou-header__bar">
+    <q-icon name="mdi-scale-balance" size="24px" />
+    <div class="iou-header__title">Norm Editor</div>
+    <q-space />
+    <q-btn flat round dense icon="mdi-history" color="white" @click="showChangelog = true">
+      <q-tooltip>What's new</q-tooltip>
+    </q-btn>
+    <a
+      class="repo-link"
+      href="https://git.open-regels.nl/regels/editor"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <q-icon name="mdi-gitlab" size="20px" />
+      <span>GitLab</span>
+    </a>
+    <LoadSaveInterpretationBanner />
+  </div>
+
+  <!-- tabs bar: one tab per step -->
+  <nav class="iou-tabs">
+    <div
       v-for="view in views"
       :key="view.id"
-      @click="$router.push({ name: view.routeName })">
-       <q-icon :name="view.icon" size="sm"/>
-         <div>
-          {{ view.label }}
-         </div>
+      class="iou-tab"
+      :class="{ selected: $route.name == view.routeName }"
+      @click="$router.push({ name: view.routeName })"
+    >
+      <q-icon :name="view.icon" size="16px" />
+      <span>{{ view.label }}</span>
     </div>
-    <div class="q-ml-lg col">
-      <div class="float-right row items-center no-wrap">
-        <q-btn
-          flat
-          round
-          dense
-          icon="mdi-history"
-          color="primary"
-          class="q-mr-sm"
-          @click="showChangelog = true"
-        >
-          <q-tooltip>What's new</q-tooltip>
-        </q-btn>
-        <LoadSaveInterpretationBanner />
-      </div>
-    </div>
-  </div>
+  </nav>
 
   <!-- Changelog dialog, opened from the "What's new" button -->
   <q-dialog v-model="showChangelog">
@@ -115,15 +120,19 @@ export default {
 }
 </script>
 
-<style>
-.nav-button {
-  border-bottom: 2px solid #ffffff00;
-  padding: 8px 2px;
+<style scoped>
+/* GitLab link in the top bar, orange like on the documentation site */
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--iou-accent);
 }
-.nav-button:hover {
-  border-bottom: 2px solid #b6d1ec;
-}
-.nav-button.selected {
-  border-bottom: 2px solid #b6d1ec;
+.repo-link:hover {
+  color: var(--iou-accent-light);
 }
 </style>

@@ -1,9 +1,16 @@
 <template>
-  <q-page class="q-pa-md bg-grey-1 column items-center justify-center">
-    <q-icon name="mdi-playlist-check" size="64px" color="grey-5" />
-    <div class="text-h6 text-grey-7 q-mt-md">Execute task</div>
-    <div class="text-grey-6">Coming soon</div>
+  <q-page class="q-pa-md column items-center justify-center">
+    <q-icon name="mdi-playlist-check" size="64px" color="primary" class="coming-soon-icon" />
+    <div class="iou-eyebrow q-mt-md">Step 6 · Coming soon</div>
+    <div class="iou-h1 q-mt-xs">Execute task</div>
+    <div class="iou-lead q-mt-xs">This step is not available yet.</div>
   </q-page>
 </template>
 
 <script setup></script>
+
+<style scoped>
+.coming-soon-icon {
+  opacity: 0.35;
+}
+</style>

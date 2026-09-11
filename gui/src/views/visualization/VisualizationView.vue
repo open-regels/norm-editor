@@ -1,29 +1,20 @@
 <template>
    <div class="row">
     <template v-for="panel in panels">
-      <template v-if="panel.expanded">
+      <!-- <template v-if="panel.expanded"> -->
         <!-- if panel is not the only one expanded, and has a max width, apply the max width -->
-        <div class="col"
-          :style="'maxWidth' in panel && panels.filter(p => p.expanded).length > 1 ? { 'max-width': panel.maxWidth + 'px' } : ''">
-          <div class="col-auto">
-            <div class="row items-center q-px-xs bg-primary">
-              <q-btn round flat text-color="white" size="sm" :icon="panel.icon" @click="panel.expanded = false"></q-btn>
-              <div class="col text-white">{{ panel.label }}</div>
-              <q-btn round flat text-color="white" size="xs" icon="mdi-arrow-collapse-left"
-                @click="panel.expanded = false"></q-btn>
-            </div>
-          </div>
+        <div :class="panel.col">
+            
           <!-- this part scrolls -->
-          <div class="col-8 scroll" style="height: 100vh;">
+          <div class="scroll" style="height: 100vh;">
+
+            <div class="row items-center q-px-xs bg-primary">
+              <q-btn round flat text-color="white" size="sm" :icon="panel.icon"></q-btn>
+              <div class="text-white">{{ panel.label }}</div>
+            </div>
             <component :is="panel.component" />
           </div>
         </div>
-      </template>
-      <template v-else>
-        <div class="q-mr-xs">
-          <q-btn round color="primary" size="sm" :icon="panel.icon" @click="panel.expanded = true"></q-btn>
-        </div>
-      </template>
     </template>
   </div>
 </template>
@@ -48,13 +39,14 @@ export default {
         component: markRaw(FrameListView),
         expanded: false,
         icon: 'mdi-format-list-bulleted-square',
-        maxWidth: 300
+        col: 'col-sm-3'
       },
       {
         label: "Network",
         component: markRaw(VisualizationPanel),
         expanded: true,
-        icon: 'mdi-file-tree'
+        icon: 'mdi-file-tree',
+        col: 'col-sm-9'
       },
     ]
   }),

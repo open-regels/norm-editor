@@ -1,5 +1,5 @@
 <template>
-  <q-page class="fit">
+  <q-page class="q-pa-md">
     <VisualizationView />
   </q-page>
 </template>

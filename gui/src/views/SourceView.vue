@@ -1,7 +1,7 @@
 <template>
-  <q-card flat bordered class="q-ma-sm">
+  <q-card flat bordered class="iou-card q-ma-sm">
     <div class="row items-center q-pa-sm">
-      <div class="col-1 text-bold">Sources</div>
+      <div class="col-1 iou-section-head">Sources</div>
       <div class="col">
         <q-btn
           class="q-mx-sm"
@@ -19,7 +19,7 @@
       <div class="col-1">
         <q-avatar class="float-right" size="lg">
           <q-icon name="mdi-information-outline" class="cursor-pointer"></q-icon>
-          <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+          <q-tooltip class="iou-tip">
             <div style="max-width: 300px">
               In this view, you are able to start the interpretation process by selecting text
               snippets and assigning a frame type.

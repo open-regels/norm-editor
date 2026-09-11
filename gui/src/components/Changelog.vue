@@ -1,56 +1,65 @@
 <template>
   <div class="changelog q-pa-md">
-    <!-- header box: title, repo link, description, component versions -->
-    <div class="cl-header q-mb-lg">
-      <div class="cl-header-top">
-        <div class="cl-header-title">
-          <q-icon name="mdi-history" size="28px" class="cl-header-icon" />
-          <div>
-            <div class="cl-h2">Norm Editor — Changelog</div>
-            <div class="cl-sub">Complete history of features, fixes and improvements</div>
-            <div v-if="latestCommit" class="cl-sub cl-latest-commit">
-              Latest commit
-              <code class="cl-latest-hash" :title="latestCommit.hash">{{
-                latestCommit.shortHash
-              }}</code>
-            </div>
-          </div>
+    <!-- page heading: title, latest commit, repo link -->
+    <div class="cl-page-head q-mb-md">
+      <div>
+        <div class="iou-h1">Norm Editor — Changelog</div>
+        <div class="cl-sub">Complete history of features, fixes and improvements</div>
+        <div v-if="latestCommit" class="cl-sub cl-latest-commit">
+          Latest commit
+          <a
+            class="cl-hash"
+            :href="commitUrl(latestCommit.hash)"
+            target="_blank"
+            rel="noopener noreferrer"
+            :title="latestCommit.hash"
+            >{{ latestCommit.shortHash }}</a
+          >
         </div>
-        <a
-          class="cl-repo"
-          href="https://git.open-regels.nl/regels/editor"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="View on GitLab"
-        >
-          <q-icon name="mdi-gitlab" size="18px" />
-          <span>GitLab</span>
-        </a>
       </div>
+      <a
+        class="cl-repo"
+        :href="repoUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="View on GitLab"
+      >
+        <q-icon name="mdi-gitlab" size="18px" />
+        <span>GitLab</span>
+      </a>
+    </div>
 
-      <div class="cl-header-docs">
-        <div class="cl-docs-title">A RONL Initiative</div>
+    <!-- status box, modelled on the "Documentation Status" admonition -->
+    <div class="iou-admonition q-mb-lg">
+      <div class="iou-admonition__title">
+        <q-icon name="mdi-information" size="18px" />
+        <span v-if="generatedAt">Changelog generated on {{ formatDate(generatedAt) }}</span>
+        <span v-else>A RONL Initiative</span>
+      </div>
+      <div class="iou-admonition__body">
         <p class="cl-docs-text">
-          The Norm Editor lets you create interpretations of sources of norms in FLINT in a
-          user-friendly, interactive way.
+          A RONL initiative. The Norm Editor lets you create interpretations of sources of norms
+          in FLINT in a user-friendly, interactive way.
+          <template v-if="hasVersions">
+            The table below records the component versions this changelog was generated from.
+          </template>
         </p>
 
         <!-- component versions -->
-        <div v-if="hasVersions" class="cl-versions">
-          <span class="cl-versions-label">Component versions</span>
-          <div class="cl-versions-chips">
-            <q-chip
-              v-for="(v, name) in versions"
-              :key="name"
-              dense
-              square
-              color="primary"
-              text-color="white"
-            >
-              {{ name }}&nbsp;<span class="text-weight-bold">{{ v }}</span>
-            </q-chip>
-          </div>
-        </div>
+        <table v-if="hasVersions" class="iou-table cl-versions">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Version</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(v, name) in versions" :key="name">
+              <td>{{ name }}</td>
+              <td><code class="iou-code">{{ v }}</code></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -87,7 +96,9 @@
                 </q-item-label>
               </q-item-section>
               <q-item-section side>
-                <span class="status-pill">{{ releaseStatus(release).label }}</span>
+                <span class="iou-badge" :class="`iou-badge--${releaseStatus(release).badge}`">{{
+                  releaseStatus(release).label
+                }}</span>
               </q-item-section>
             </template>
 
@@ -109,7 +120,13 @@
                       label="breaking"
                       class="q-ml-xs"
                     />
-                    <code class="commit-hash">{{ c.shortHash }}</code>
+                    <a
+                      class="cl-hash commit-hash"
+                      :href="commitUrl(c.hash)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{{ c.shortHash }}</a
+                    >
                     <span class="text-grey-6"> — {{ c.author }}</span>
                   </li>
                 </ul>
@@ -119,9 +136,6 @@
         </div>
       </div>
 
-      <div v-if="generatedAt" class="text-caption text-grey-6 q-mt-md">
-        Generated {{ formatDate(generatedAt) }}
-      </div>
     </template>
   </div>
 </template>
@@ -157,6 +171,9 @@ const TYPE_ORDER = [
   'other',
 ]
 
+// commit hashes and the repo button link here
+const REPO_URL = 'https://git.open-regels.nl/regels/editor'
+
 export default {
   name: 'Changelog',
   props: {
@@ -167,6 +184,7 @@ export default {
     },
   },
   data: () => ({
+    repoUrl: REPO_URL,
     loading: true,
     error: null,
     generatedAt: null,
@@ -200,14 +218,17 @@ export default {
     }
   },
   methods: {
+    commitUrl(hash) {
+      return `${REPO_URL}/-/commit/${hash}`
+    },
     typeMeta(type) {
       return TYPE_META[type] || TYPE_META.other
     },
     // an "Unreleased" bucket is pending work; anything tagged is a shipped release
     releaseStatus(release) {
       return release.version === 'Unreleased'
-        ? { key: 'unreleased', label: 'Unreleased' }
-        : { key: 'released', label: 'Released' }
+        ? { key: 'unreleased', label: 'Unreleased', badge: 'acc' }
+        : { key: 'released', label: 'Released', badge: 'prod' }
     },
     // turn release.changes (an object keyed by type) into an ordered array
     orderedGroups(release) {
@@ -238,122 +259,74 @@ export default {
 </script>
 
 <style scoped>
-/* header box */
-.cl-header {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  padding: 20px;
-}
-.cl-header-top {
+/* page heading */
+.cl-page-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
-}
-.cl-header-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.cl-header-icon {
-  color: #2563eb;
-}
-.cl-h2 {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #1f2937;
-  line-height: 1.2;
 }
 .cl-sub {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--iou-text-light);
   margin-top: 2px;
+}
+.cl-latest-commit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .cl-repo {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  color: #374151;
-  font-size: 0.85rem;
-  font-weight: 500;
+  border: 1px solid var(--iou-border);
+  border-radius: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s, background 0.15s;
 }
 .cl-repo:hover {
-  color: #ea580c;
-  background: #fff7ed;
-}
-.cl-header-docs {
-  border-top: 1px solid #bfdbfe;
-  padding-top: 12px;
-  text-align: left;
-  color: #374151;
-  font-size: 0.85rem;
-}
-.cl-docs-title {
-  font-weight: 600;
-  color: #1f2937;
-  margin-bottom: 4px;
-}
-.cl-docs-text {
-  margin: 0;
-}
-.cl-versions {
-  margin-top: 12px;
-}
-.cl-versions-label {
-  display: block;
-  font-size: 0.75rem;
-  color: #6b7280;
-  margin-bottom: 4px;
-}
-.cl-versions-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  background: var(--iou-surface);
 }
 
-/* release cards */
+/* status admonition */
+.cl-docs-text {
+  margin: 0 0 8px;
+}
+.cl-versions {
+  margin: 4px 0 0;
+}
+
+/* commit hashes: mono links, as in the commit column of the documentation table */
+.cl-hash {
+  font-family: var(--iou-mono);
+  font-size: 0.95em;
+  text-decoration: none;
+}
+
+/* release cards: "What's New" cards with a coloured top border */
 .release-card {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-left-width: 4px;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--iou-text-lightest);
+  border-top-width: 4px;
+  border-radius: 4px;
+  box-shadow: var(--iou-shadow-z1);
   margin-bottom: 14px;
   overflow: hidden;
 }
 .status-unreleased {
-  border-left-color: #f59e0b;
+  border-top-color: var(--iou-accent);
 }
 .status-released {
-  border-left-color: #22c55e;
+  border-top-color: var(--iou-primary);
 }
 .release-title {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #1f2937;
-}
-.status-pill {
-  padding: 3px 12px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.status-unreleased .status-pill {
-  background: #fef3c7;
-  color: #92400e;
-}
-.status-released .status-pill {
-  background: #dcfce7;
-  color: #166534;
+  color: var(--iou-text);
 }
 
 /* release body sections */
@@ -381,23 +354,15 @@ export default {
 .changelog-list {
   margin: 0;
   padding-left: 1.8rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--iou-text);
 }
 .changelog-list li {
   margin-bottom: 3px;
-  line-height: 1.4;
-}
-.cl-latest-commit {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.cl-latest-hash {
-  font-family: monospace;
-  color: #374151;
 }
 .commit-hash {
   font-size: 0.8em;
-  color: #888;
   margin-left: 4px;
 }
 </style>

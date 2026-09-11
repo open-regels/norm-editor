@@ -52,7 +52,7 @@ export default {
 </script>
 
 <template>
-  <div class="row q-gutter-sm q-ma-sm save-load-button-container">
+  <div class="row no-wrap items-center save-load-button-container">
     <q-btn round size="sm" icon="mdi-file-upload-outline" color="white" text-color="primary">
       <q-menu fit transition-show="jump-down" transition-hide="jump-up">
         <q-list>
@@ -76,7 +76,7 @@ export default {
           </q-item>
         </q-list>
       </q-menu>
-      <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+      <q-tooltip class="iou-tip">
         <div>Load an interpretation</div>
       </q-tooltip>
     </q-btn>
@@ -103,7 +103,7 @@ export default {
           </q-item>
         </q-list>
       </q-menu>
-      <q-tooltip class="bg-blue-1 text-grey-10 text-body2">
+      <q-tooltip class="iou-tip">
         <div>Save the current interpretation</div>
       </q-tooltip>
     </q-btn>
@@ -125,9 +125,11 @@ export default {
 }
 
 .save-load-button-container {
-  /* border-left: 2px solid #1976D2; */
-  background-color: #b6d1ec;
-  padding: 0px 7px 7px 0px;
-  border-radius: 5px;
+  /* translucent group on the navy header, like the search box on the documentation site */
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  gap: 6px;
+  padding: 3px 6px;
 }
 </style>
