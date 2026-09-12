@@ -3,14 +3,17 @@ targetScope = 'subscription'
 @description('Name for application')
 param name string
 
-@description('Resource group identifier')
-param resourceGroupName string
+@description('App environment')
+param environment string
 
 @description('Azure region for all resources')
 param location string = 'westeurope'
 
 @description('Name of the resource group to create or use')
-param resourceFullGroupName string = '${name}-${resourceGroupName}'
+param resourceFullGroupName string = '${name}-${environment}-rg'
+
+@description('Name of resource group where the container registry lives.')
+param containerRegistryResourceGroup string = '${name}-general-rg'
 
 @description('Image tag to deploy — defaults to latest, pass a commit hash for versioned deploys')
 param imageTag string = 'latest'
@@ -49,10 +52,29 @@ resource resourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   tags: tags
 }
 
+resource registryResourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: containerRegistryResourceGroup
+  location: location
+  tags: tags
+}
+
+module containerRegistry 'container.bicep' = {
+  name: 'container'
+  scope: registryResourceGroup
+  params: {
+    location: location
+    registryName: registryName
+    newOrExisting: 'existing'
+  }
+}
+
 module resources 'resources.bicep' = {
   name: 'resources'
   scope: resourceGroup
   params: {
+    name: name
+    acrPullIdentity: containerRegistry.outputs.acrPullIdentity
+    environment: environment
     location: location
     imageTag: imageTag
     triplyKeyR: triplyKeyR

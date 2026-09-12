@@ -29,7 +29,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-APP_NAME="${APP_NAME:-regels-production}"
+APP_NAME="${APP_NAME:-regels-acceptance}"
 RESOURCE_GROUP="${RESOURCE_GROUP:-${APP_NAME}-rg}"
 SUFFIX="r$(printf '%s' "${REVISION_SUFFIX:-$(date -u +%Y%m%d%H%M%S)}" | tr '[:upper:]' '[:lower:]')"
 

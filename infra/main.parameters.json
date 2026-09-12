@@ -5,14 +5,8 @@
     "location": {
       "value": "westeurope"
     },
-    "resourceGroupName": {
+    "resourceGroupSuffix": {
       "value": "rg"
-    },
-    "name": {
-      "value": "regels-production"
-    },
-    "dnsZoneName": {
-      "value": "example.com"
     }
   }
 }

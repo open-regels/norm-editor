@@ -15,7 +15,7 @@
         "description": "Name for application"
       }
     },
-    "resourceGroupName": {
+    "resourceGroupSuffix": {
       "type": "string",
       "metadata": {
         "description": "Resource group identifier"
@@ -30,7 +30,7 @@
     },
     "resourceFullGroupName": {
       "type": "string",
-      "defaultValue": "[format('{0}-{1}', parameters('name'), parameters('resourceGroupName'))]",
+      "defaultValue": "[format('{0}-{1}', parameters('name'), parameters('resourceGroupSuffix'))]",
       "metadata": {
         "description": "Name of the resource group to create or use"
       }

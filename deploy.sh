@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # ── Configuration (override via environment variables) ────────────────────────
-APP_NAME="${APP_NAME:-regels-production}"
+APP_NAME="${APP_NAME:-regels}"
+ENVIRONMENT="${ENVIRONMENT:-acceptance}"
 RESOURCE_GROUP_SUFFIX="${RESOURCE_GROUP_SUFFIX:-rg}"
-RESOURCE_GROUP="${RESOURCE_GROUP:-${APP_NAME}-${RESOURCE_GROUP_SUFFIX}}"
 LOCATION="${LOCATION:-westeurope}"
 TEMPLATE_FILE="${TEMPLATE_FILE:-infra/main.bicep}"
 PARAMETERS_FILE="${PARAMETERS_FILE:-infra/main.parameters.json}"
@@ -49,7 +49,7 @@ if [[ -z "${SSL_CERTIFICATE_PASSWORD:-}" ]]; then
 fi
 
 # ── Deploy ────────────────────────────────────────────────────────────────────
-echo "Deploying '$APP_NAME' to '$RESOURCE_GROUP' in '$LOCATION' (image tag: $IMAGE_TAG)..."
+echo "Deploying '$APP_NAME' to '$ENVIRONMENT' in '$LOCATION' (image tag: $IMAGE_TAG)..."
 
 EXTRA_PARAMS=()
 [[ -n "$DNS_ZONE_NAME" ]] && EXTRA_PARAMS+=("dnsZoneName=$DNS_ZONE_NAME")
@@ -58,8 +58,9 @@ EXTRA_PARAMS=()
 DEPLOY_OUTPUT=$(az deployment sub create \
   --location "$LOCATION" \
   --template-file "$TEMPLATE_FILE" \
-  --parameters "$PARAMETERS_FILE" \
   --parameters \
+    name="$APP_NAME" \
+    environment="$ENVIRONMENT" \
     imageTag="$IMAGE_TAG" \
     triplyKeyR="$TRIPLY_KEY_R" \
     registryPassword="$REGISTRY_PASSWORD" \

@@ -1,5 +1,8 @@
 param location string
 
+@description('Name of app')
+param name string
+
 @description('Image tag to deploy. Defaults to latest.')
 param imageTag string = 'latest'
 
@@ -10,6 +13,12 @@ param triplyKeyR string
 param registryPassword string
 
 param registryName string
+
+@description('App environment')
+param environment string
+
+@description('pull identity')
+param acrPullIdentity object
 
 @description('DNS zone name — the domain to create (e.g. example.com). Must be a domain you own.')
 param dnsZoneName string
@@ -26,10 +35,10 @@ param sslCertificatePassword string
 param revisionSuffix string = utcNow('yyyyMMddHHmmss')
 
 @description('Vault name')
-param vaultName string = '${registryName}v'
+param vaultName string = take('vault${name}${uniqueString(resourceGroup().id)}', 24)
 
 @description('Storage account for Azure Files shares. Must be globally unique, 3–24 lowercase alphanumeric characters.')
-param storageAccountName string = take('regelc${uniqueString(resourceGroup().id)}', 24)
+param storageAccountName string = take('${name}${uniqueString(resourceGroup().id)}', 24)
 
 @description('Azure Files share holding the NLP model, mounted read-write into nlp-api.')
 param nlpModelShareName string = 'nlp-models'
@@ -38,48 +47,48 @@ param nlpModelShareName string = 'nlp-models'
 param nlpModelShareQuota int = 5
 
 var acrServer = '${registryName}.azurecr.io'
-var appGwName = 'regelc-appgw'
+var appGwName = '${name}-appgw'
 // ACA revision suffix must be lowercase, start with a letter, and be unique per
 // deploy. Prefix with 'r' so a numeric timestamp/sha is always valid.
 var revSuffix = toLower('r${revisionSuffix}')
 
-// ── Managed identity ─────────────────────────────────────────────────────────
-resource acrPullIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'regelc-acr-pull'
-  location: location
-}
+// // ── Managed identity ─────────────────────────────────────────────────────────
+// resource acrPullIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+//   name: '${name}-acr-pull'
+//   location: location
+// }
 
-// ── Container registry ───────────────────────────────────────────────────────
-resource acr 'Microsoft.ContainerRegistry/registries@2021-08-01-preview' = {
-  name: registryName
-  location: location
-  sku: { name: 'Standard' }
-  properties: {
-    adminUserEnabled: true
-    anonymousPullEnabled: true
-    dataEndpointEnabled: false
-    encryption: { status: 'disabled' }
-    networkRuleBypassOptions: 'AzureServices'
-    publicNetworkAccess: 'Enabled'
-    zoneRedundancy: 'Disabled'
-    policies: {
-      exportPolicy:    { status: 'enabled' }
-      quarantinePolicy: { status: 'disabled' }
-      retentionPolicy:  { status: 'disabled' }
-      trustPolicy:      { status: 'disabled' }
-    }
-  }
-}
+// // ── Container registry ───────────────────────────────────────────────────────
+// resource acr 'Microsoft.ContainerRegistry/registries@2021-08-01-preview' = {
+//   name: registryName
+//   location: location
+//   sku: { name: 'Standard' }
+//   properties: {
+//     adminUserEnabled: true
+//     anonymousPullEnabled: true
+//     dataEndpointEnabled: false
+//     encryption: { status: 'disabled' }
+//     networkRuleBypassOptions: 'AzureServices'
+//     publicNetworkAccess: 'Enabled'
+//     zoneRedundancy: 'Disabled'
+//     policies: {
+//       exportPolicy:    { status: 'enabled' }
+//       quarantinePolicy: { status: 'disabled' }
+//       retentionPolicy:  { status: 'disabled' }
+//       trustPolicy:      { status: 'disabled' }
+//     }
+//   }
+// }
 
-resource acrPullRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(acr.id, acrPullIdentity.id, 'acrpull')
-  scope: acr
-  properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
-    principalId: acrPullIdentity.properties.principalId
-    principalType: 'ServicePrincipal'
-  }
-}
+// resource acrPullRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+//   name: guid(acr.id, acrPullIdentity.id, 'acrpull')
+//   scope: acr
+//   properties: {
+//     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
+//     principalId: acrPullIdentity.properties.principalId
+//     principalType: 'ServicePrincipal'
+//   }
+// }
 
 // ── Key Vault ────────────────────────────────────────────────────────────────
 resource vault 'Microsoft.KeyVault/vaults@2023-02-01' = {
@@ -123,7 +132,7 @@ resource usernameSecret 'Microsoft.KeyVault/vaults/secrets@2023-02-01' = {
 
 // ── Log Analytics ─────────────────────────────────────────────────────────────
 resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
-  name: 'regelc-logs'
+  name: '${name}-logs'
   location: location
   properties: {
     sku: { name: 'PerGB2018' }
@@ -135,7 +144,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
 // App Gateway requires a dedicated /24 subnet.
 // ACA Consumption environment requires a /23 subnet.
 resource nsgAppGw 'Microsoft.Network/networkSecurityGroups@2023-05-01' = {
-  name: 'regelc-nsg-appgw'
+  name: '${name}-nsg-appgw'
   location: location
   properties: {
     securityRules: [
@@ -196,7 +205,7 @@ resource nsgAppGw 'Microsoft.Network/networkSecurityGroups@2023-05-01' = {
 }
 
 resource vnet 'Microsoft.Network/virtualNetworks@2023-05-01' = {
-  name: 'regelc-vnet'
+  name: '${name}-vnet'
   location: location
   properties: {
     addressSpace: { addressPrefixes: ['10.0.0.0/16'] }
@@ -255,7 +264,7 @@ resource nlpModelShare 'Microsoft.Storage/storageAccounts/fileServices/shares@20
 
 // ── Container Apps Environment (internal — only reachable within the VNet) ───
 resource env 'Microsoft.App/managedEnvironments@2023-05-01' = {
-  name: 'regelc-private-env'
+  name: '${name}-private-env'
   location: location
   properties: {
     appLogsConfiguration: {
@@ -299,7 +308,7 @@ var commonSecrets = [
 ]
 
 // env.properties.defaultDomain already contains the correct suffix for internal
-// environments (e.g. regelc-env.westeurope.internal.azurecontainerapps.io).
+// environments (e.g. ${name}-env.westeurope.internal.azurecontainerapps.io).
 // Service FQDNs: {appname}.{defaultDomain}
 var domain = 'internal.${env.properties.defaultDomain}'
 
@@ -477,7 +486,7 @@ resource web 'Microsoft.App/containerApps@2023-05-01' = {
 
 // ── Application Gateway ───────────────────────────────────────────────────────
 resource appGwPip 'Microsoft.Network/publicIPAddresses@2023-05-01' = {
-  name: 'regelc-appgw-pip'
+  name: '${name}-appgw-pip'
   location: location
   sku: { name: 'Standard' }
   properties: {

@@ -46,6 +46,7 @@ VNet (10.0.0.0/16)
           └── web   (:8080)  ← Quasar SSR (internal only)
 
        backend, nlp-api, unwrap-api, wrap-up-api  ← internal only, not internet-accessible
+          └── nlp-api + backend mount the "nlp-models" Azure Files share at /mnt/models
 ```
 
 | Service | Description | Local port |
@@ -125,23 +126,34 @@ The application is deployed to **Azure Container Apps** behind an **Azure Applic
 
 ### Azure resources
 
-Running `./deploy.sh` creates or updates the following:
+`./deploy.sh` deploys at **subscription scope** (`az deployment sub create`) and creates or updates two resource groups:
 
-| Resource | Purpose |
+| Resource group | Contents |
 |---|---|
-| Resource Group | Container for all resources |
-| Virtual Network | Isolates the ACA environment; required by Application Gateway |
-| NSG (App Gateway subnet) | Allows App Gateway management traffic and inbound HTTP/HTTPS |
-| Application Gateway (Standard_v2) | Public entry point; redirects HTTP→HTTPS, terminates TLS, routes to ACA |
-| Public IP | Static IP attached to the Application Gateway |
-| Container Apps Environment | Internal-only; services not reachable from the internet directly |
-| Container App: `web` | nginx sidecar + Quasar SSR; the only app with external ACA ingress |
-| Container Apps: `backend`, `nlp-api`, `unwrap-api`, `wrap-up-api` | Internal only |
-| Azure Container Registry | Stores all Docker images |
-| Key Vault | Stores registry credentials |
-| Log Analytics Workspace | Centralised logs for all Container Apps |
-| Managed Identity | Used by Container Apps to pull images from ACR |
-| Azure DNS Zone | Public DNS zone for your domain; A record points to the App Gateway IP |
+| `{name}-{environment}-rg` | Everything belonging to one environment — VNet, Container Apps, App Gateway, storage, DNS, logs |
+| `{name}-general-rg` | Shared across environments — the container registry and the identity used to pull from it |
+
+With the default `APP_NAME=regels` / `ENVIRONMENT=acceptance` those are `regels-acceptance-rg` and `regels-general-rg`.
+
+Inside them:
+
+| Resource | Group | Purpose |
+|---|---|---|
+| Virtual Network | environment | Isolates the ACA environment; required by Application Gateway |
+| NSG (App Gateway subnet) | environment | Allows App Gateway management traffic and inbound HTTP/HTTPS |
+| Application Gateway (Standard_v2) | environment | Public entry point; redirects HTTP→HTTPS, terminates TLS, routes to ACA |
+| Public IP | environment | Static IP attached to the Application Gateway |
+| Container Apps Environment | environment | Internal-only; services not reachable from the internet directly |
+| Container App: `web` | environment | nginx sidecar + Quasar SSR; the only app with external ACA ingress |
+| Container Apps: `backend`, `nlp-api`, `unwrap-api`, `wrap-up-api` | environment | Internal only |
+| Storage Account + `nlp-models` file share | environment | Azure Files share holding the NLP models, mounted into `nlp-api` and `backend` — see [NLP models](#nlp-models) |
+| Key Vault | environment | Stores registry credentials |
+| Log Analytics Workspace | environment | Centralised logs for all Container Apps |
+| Azure DNS Zone | environment | Public DNS zone for your domain; A record points to the App Gateway IP |
+| Azure Container Registry | general | Stores all Docker images — referenced as **existing**; the deploy does not create it |
+| Managed Identity `regelc-acr-pull` + AcrPull role assignment | general | Used by the Container Apps to pull images from ACR |
+
+The registry half lives in `infra/container.bicep`, deployed as a module scoped to `{name}-general-rg`. `main.bicep` wires it with `newOrExisting: 'existing'`, so the ACR must already exist — the module only creates the pull identity and its role assignment, and hands the identity to `resources.bicep`. This is why registry and identity survive tearing down an environment resource group.
 
 ### Prerequisites
 
@@ -161,26 +173,34 @@ Running `./deploy.sh` creates or updates the following:
 
 ### Configuration
 
-Non-secret deployment parameters live in `infra/main.parameters.json`:
+`deploy.sh` passes every Bicep parameter on the command line. `infra/main.parameters.json` is **not** read by the deploy — the `PARAMETERS_FILE` variable is still declared in the script, but nothing uses it, and the file's `resourceGroupSuffix` no longer corresponds to a template parameter.
 
-| Parameter | Description |
-|---|---|
-| `location` | Azure region (default: `westeurope`) |
-| `name` | Application name — used as a prefix for all resources |
-| `resourceGroupName` | Resource group suffix: full name = `{name}-{suffix}` |
-| `dnsZoneName` | Domain name for the Azure DNS zone (e.g. `example.com`) |
+The values the script passes come from these environment variables:
 
-The `deploy.sh` script also reads the following optional environment variables:
+| Variable | Default | Bicep parameter | Description |
+|---|---|---|---|
+| `APP_NAME` | `regels` | `name` | Application name — prefix for every resource name |
+| `ENVIRONMENT` | `acceptance` | `environment` | Environment name — second segment of the resource group name |
+| `IMAGE_TAG` | Current git commit hash | `imageTag` | Docker image tag to deploy |
+| `LOCATION` | `westeurope` | — | Azure region (deployment location) |
+| `DNS_ZONE_NAME` | *(unset)* | `dnsZoneName` | Domain for the Azure DNS zone; passed only when non-empty |
+| `REVISION_SUFFIX` | *(unset)* | `revisionSuffix` | Container App revision suffix; passed only when non-empty |
+| `TEMPLATE_FILE` | `infra/main.bicep` | — | Path to the Bicep template |
 
-| Variable | Default | Description |
+`dnsZoneName` has no default in the template and is no longer supplied by a parameters file, so **set `DNS_ZONE_NAME`** — otherwise `az` stops and prompts for it interactively.
+
+`RESOURCE_GROUP_SUFFIX`, `WEB_APP_NAME` and `OUTPUT_DIR` are still declared in `deploy.sh` but are no longer used; the resource group name now comes from `{name}-{environment}-rg` in the template. There is no `RESOURCE_GROUP` override any more — change `APP_NAME`/`ENVIRONMENT` instead.
+
+Parameters that have no environment variable — override them by editing the template or adding them to the `az deployment` call:
+
+| Parameter | Default | Description |
 |---|---|---|
-| `IMAGE_TAG` | Current git commit hash | Docker image tag to deploy |
-| `APP_NAME` | Value of `name` parameter | Overrides the application name |
-| `RESOURCE_GROUP` | `{APP_NAME}-{suffix}` | Overrides the full resource group name |
-| `LOCATION` | `westeurope` | Overrides the Azure region |
-| `DNS_ZONE_NAME` | Value of `dnsZoneName` parameter | Overrides the DNS zone domain name |
-| `TEMPLATE_FILE` | `infra/main.bicep` | Path to the Bicep template |
-| `PARAMETERS_FILE` | `infra/main.parameters.json` | Path to the parameters file |
+| `resourceFullGroupName` | `{name}-{environment}-rg` | Environment resource group |
+| `containerRegistryResourceGroup` | `{name}-general-rg` | Resource group holding the ACR and pull identity |
+| `nlpModelShareName` | `nlp-models` | Azure Files share for the NLP models |
+| `nlpModelShareQuota` | `5` | Share size in GiB |
+| `storageAccountName` | `{name}{uniqueString(rg)}`, truncated to 24 chars | Storage account backing the share |
+| `vaultName` | `vault{name}{uniqueString(rg)}`, truncated to 24 chars | Key Vault name |
 
 ---
 
@@ -193,8 +213,10 @@ The first deploy requires a valid SSL certificate, which in turn requires the DN
 Create the Azure DNS zone and get the nameservers:
 
 ```bash
-RESOURCE_GROUP=myapp-rg DNS_ZONE_NAME=example.com ./scripts/bootstrap-dns.sh
+RESOURCE_GROUP=regels-acceptance-rg DNS_ZONE_NAME=example.com ./scripts/bootstrap-dns.sh
 ```
+
+Use the same resource group the deploy will use — `{APP_NAME}-{ENVIRONMENT}-rg` — so the zone `resources.bicep` manages is the one you delegated, rather than a second zone for the same domain.
 
 The script creates the resource group and DNS zone if they don't exist, then prints four nameservers:
 
@@ -222,7 +244,7 @@ The output should show the Azure nameservers.
 `scripts/issue-cert.sh` uses a Docker container running [certbot](https://certbot.eff.org/) with the Azure DNS plugin to get a Let's Encrypt certificate via DNS-01 challenge. No webserver or open port is needed.
 
 ```bash
-DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=myapp-rg \
+DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
   source <(./scripts/issue-cert.sh)
 ```
 
@@ -236,10 +258,14 @@ After the script completes, `SSL_CERTIFICATE_DATA` and `SSL_CERTIFICATE_PASSWORD
 export TRIPLY_KEY_R=...
 export REGISTRY_PASSWORD=...
 export REGISTRY_NAME=...
+export DNS_ZONE_NAME=example.com
 # SSL_CERTIFICATE_DATA and SSL_CERTIFICATE_PASSWORD are already set from step 3
 
-./deploy.sh
+./deploy.sh                                    # regels / acceptance
+APP_NAME=regels ENVIRONMENT=production ./deploy.sh   # a second environment
 ```
+
+`APP_NAME` and `ENVIRONMENT` together decide the resource group, so deploying a second environment is a matter of changing `ENVIRONMENT` — the registry in `{APP_NAME}-general-rg` is shared between them.
 
 The script prints the Application Gateway's public IP, the web URL (`https://example.com`), and the DNS nameservers when complete.
 
@@ -251,7 +277,7 @@ For regular deploys (new image tag, config change, etc.) steps 1 and 2 are skipp
 
 ```bash
 # Renew cert if needed, then deploy
-DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=myapp-rg \
+DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
   source <(./scripts/issue-cert.sh)
 
 TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
@@ -297,6 +323,12 @@ scripts/update-revision.sh all                  # roll every app
 scripts/update-revision.sh --dry-run nlp-api    # show the az commands without running them
 ```
 
+It resolves the resource group as `${APP_NAME}-rg`, where its own `APP_NAME` defaults to `regels-acceptance` — i.e. the *full* `{name}-{environment}` pair, not the `APP_NAME=regels` that `deploy.sh` uses. For another environment, pass the pair:
+
+```bash
+APP_NAME=regels-production scripts/update-revision.sh all
+```
+
 ---
 
 ### SSL certificate
@@ -317,6 +349,34 @@ export SSL_CERTIFICATE_DATA=$(base64 -i cert.pfx)    # macOS
 # export SSL_CERTIFICATE_DATA=$(base64 -w 0 cert.pfx) # Linux
 export SSL_CERTIFICATE_PASSWORD=yourpassword
 ```
+
+---
+
+### NLP models
+
+The models are **not** baked into the `nlp-api` image. The deploy creates a Standard_LRS storage account with an Azure Files share (`nlp-models`, 5 GiB by default), registers it on the Container Apps environment as a ReadWrite `AzureFile` storage, and mounts it at `/mnt/models` in both `nlp-api` and `backend`. `nlp-api` additionally gets `MODEL_PATH=/mnt/models`.
+
+`nlp_api/API_NLP/app.py` resolves each request to `$MODEL_PATH/{model}`, where `{model}` is a key of its `AVAILABLE_MODELS` registry, and returns HTTP 500 `Model does not exist on filesystem` when that directory is absent. Every selectable model therefore needs its own directory on the share:
+
+```
+/mnt/models/
+├── bertje_2022_e4/            # DEFAULT_MODEL
+└── legal-bert-dutch-english/
+```
+
+The share starts out empty, so upload the models once after the first deploy:
+
+```bash
+# storage account name is generated — read it back from the resource group
+STORAGE=$(az storage account list -g regels-acceptance-rg --query "[0].name" -o tsv)
+
+az storage file upload-batch \
+  --account-name "$STORAGE" \
+  --destination nlp-models/bertje_2022_e4 \
+  --source nlp_api/API_NLP/models/bertje_2022_e4
+```
+
+Locally, Docker Compose mounts `./nlp_api/API_NLP/models` at the same `/mnt/models`, so the layout is identical in both environments. Adding a model means uploading its directory and adding a key to `AVAILABLE_MODELS`; raise `nlpModelShareQuota` in `infra/resources.bicep` if 5 GiB runs out.
 
 ---
 
@@ -497,9 +557,11 @@ Notes:
 │       └── middlewares/
 │           └── api.js         # No-op — routing is handled by nginx
 ├── infra/                     # Azure Bicep templates
-│   ├── main.bicep             # Subscription-scoped entry point; creates resource group
-│   ├── main.parameters.json   # Non-secret deployment parameters
-│   └── resources.bicep        # All Azure resources
+│   ├── container.bicep        # ACR (existing) + acr-pull identity, in the shared "general" RG
+│   ├── main.bicep             # Subscription-scoped entry point; creates both resource groups
+│   ├── main.json              # Compiled ARM output of main.bicep
+│   ├── main.parameters.json   # Legacy parameters file — not read by deploy.sh
+│   └── resources.bicep        # All per-environment Azure resources
 ├── nginx/
 │   ├── aca.conf               # nginx config for Azure (uses __NAMESERVER__ and __DOMAIN__ placeholders)
 │   ├── default.conf           # nginx config for local Docker Compose
@@ -510,7 +572,8 @@ Notes:
 │   ├── bootstrap-dns.sh       # Creates the Azure DNS zone and prints nameservers (run once)
 │   ├── issue-cert.sh          # Obtains/renews a Let's Encrypt cert and exports SSL_* env vars
 │   ├── bump-version.mjs       # SemVer bump per component; syncs versions.json + VERSION files
-│   └── generate-changelog.mjs # Builds changelog.json from git history for display
+│   ├── generate-changelog.mjs # Builds changelog.json from git history for display
+│   └── update-revision.sh     # Rolls a new ACA revision per app, without a full deploy
 ├── unwrap_api/                # Graph unwrapping service
 ├── wrap_up_api/               # Graph wrapping service
 ├── versions.json              # Source of truth for per-component SemVer versions
