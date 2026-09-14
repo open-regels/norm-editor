@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-13T07:34:15.010Z",
+  "generatedAt": "2026-09-14T10:58:19.241Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -9,6 +9,60 @@
     "nginx": "0.4.0"
   },
   "releases": [
+    {
+      "version": "Unreleased",
+      "date": "2026-09-14T12:58:15+02:00",
+      "changes": {
+        "chore": [
+          {
+            "hash": "67dd8a5c83f1b7f3a3e29d401ced14a6394378e6",
+            "shortHash": "67dd8a5",
+            "type": "chore",
+            "scope": null,
+            "breaking": false,
+            "subject": "chore: changes title and description/",
+            "description": "changes title and description/",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-14T12:58:15+02:00"
+          },
+          {
+            "hash": "db0a26a68d3bcd1f9ac6898139ffbdaff078ce07",
+            "shortHash": "db0a26a",
+            "type": "chore",
+            "scope": null,
+            "breaking": false,
+            "subject": "chore: add general rg for container registry.",
+            "description": "add general rg for container registry.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-12T17:13:10+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "67dd8a5c83f1b7f3a3e29d401ced14a6394378e6",
+          "shortHash": "67dd8a5",
+          "type": "chore",
+          "scope": null,
+          "breaking": false,
+          "subject": "chore: changes title and description/",
+          "description": "changes title and description/",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-14T12:58:15+02:00"
+        },
+        {
+          "hash": "db0a26a68d3bcd1f9ac6898139ffbdaff078ce07",
+          "shortHash": "db0a26a",
+          "type": "chore",
+          "scope": null,
+          "breaking": false,
+          "subject": "chore: add general rg for container registry.",
+          "description": "add general rg for container registry.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-12T17:13:10+02:00"
+        }
+      ]
+    },
     {
       "version": "2026.09.13",
       "date": "2026-09-12T17:13:10+02:00",
