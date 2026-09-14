@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-14T10:58:19.241Z",
+  "generatedAt": "2026-09-14T11:17:29.763Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -11,17 +11,30 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-09-14T12:58:15+02:00",
+      "date": "2026-09-14T13:03:44+02:00",
       "changes": {
+        "style": [
+          {
+            "hash": "3f78b3bd3d5e86f5fe4402207422bb73c73d50d3",
+            "shortHash": "3f78b3b",
+            "type": "style",
+            "scope": null,
+            "breaking": false,
+            "subject": "style: new favicon",
+            "description": "new favicon",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-14T13:03:44+02:00"
+          }
+        ],
         "chore": [
           {
-            "hash": "67dd8a5c83f1b7f3a3e29d401ced14a6394378e6",
-            "shortHash": "67dd8a5",
+            "hash": "fbad69eb4148e917f42de5928fa1184bcbf1e21e",
+            "shortHash": "fbad69e",
             "type": "chore",
             "scope": null,
             "breaking": false,
-            "subject": "chore: changes title and description/",
-            "description": "changes title and description/",
+            "subject": "chore: changes title and description.",
+            "description": "changes title and description.",
             "author": "Peter de Ruijter",
             "date": "2026-09-14T12:58:15+02:00"
           },
@@ -40,13 +53,24 @@
       },
       "commits": [
         {
-          "hash": "67dd8a5c83f1b7f3a3e29d401ced14a6394378e6",
-          "shortHash": "67dd8a5",
+          "hash": "3f78b3bd3d5e86f5fe4402207422bb73c73d50d3",
+          "shortHash": "3f78b3b",
+          "type": "style",
+          "scope": null,
+          "breaking": false,
+          "subject": "style: new favicon",
+          "description": "new favicon",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-14T13:03:44+02:00"
+        },
+        {
+          "hash": "fbad69eb4148e917f42de5928fa1184bcbf1e21e",
+          "shortHash": "fbad69e",
           "type": "chore",
           "scope": null,
           "breaking": false,
-          "subject": "chore: changes title and description/",
-          "description": "changes title and description/",
+          "subject": "chore: changes title and description.",
+          "description": "changes title and description.",
           "author": "Peter de Ruijter",
           "date": "2026-09-14T12:58:15+02:00"
         },
