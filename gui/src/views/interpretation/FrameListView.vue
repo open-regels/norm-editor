@@ -1,64 +1,43 @@
 <template>
-  <q-card flat bordered>
-
-    <div class="q-pa-sm" >
-      <div class="height-content row q-pa-sm items-center q-gutter-md">
-        <div class="col">
-          <q-input bottom-slots v-model="searchTerm" label="Filter frames on label" dense>
-            <template v-slot:prepend>
-              <q-icon name="mdi-magnify" />
-            </template>
-            <template v-slot:append>
-              <q-icon size="xs" name="mdi-close" @click="searchTerm = ''" class="cursor-pointer" />
-            </template>
-          </q-input>
-        </div>
-        <div class="col-1">
-          <q-avatar class="float-right" size="lg">
-            <q-icon name="mdi-information-outline" class="cursor-pointer"></q-icon>
-            <q-tooltip class="iou-tip">
-              <div style="max-width: 300px">
-                This view lists the frames in the interpretation, grouped by type and, if applicable, subtype. Click a
-                frame to edit it or view its details.
-              </div>
-            </q-tooltip>
-          </q-avatar>
-        </div>
-      </div>
-
-      <div class="fill-height scrollable">
-        <FramesList :searchTerm="searchTerm" />
-      </div>
-
+  <section class="iou-pane">
+    <div class="iou-pane__head">
+      <q-icon name="mdi-shape-outline" size="20px" color="accent" />
+      <div class="iou-pane__title">Frames</div>
+      <span class="iou-count">{{ store.frames.length }}</span>
     </div>
-
-  </q-card>
+    <div class="iou-pane__toolbar">
+      <q-input v-model="searchTerm" dense outlined clearable placeholder="Filter on name" @clear="searchTerm = ''">
+        <template v-slot:prepend>
+          <q-icon name="mdi-magnify" size="18px" />
+        </template>
+      </q-input>
+    </div>
+    <div class="iou-pane__body">
+      <FramesList
+        :searchTerm="searchTerm ?? ''"
+        selectable
+        :selectedFrameId="selectedFrameId"
+        @select="$emit('select', $event)"
+      />
+    </div>
+  </section>
 </template>
 
 <script>
-import FramesList from "../../components/FramesList.vue";
+import FramesList from '../../components/FramesList.vue'
+import { useRegelStore } from '../../stores/regel.js'
 
 export default {
+  props: {
+    selectedFrameId: String,
+  },
+  emits: ['select'],
   data: () => ({
-    searchTerm: "",
+    searchTerm: '',
+    store: useRegelStore(),
   }),
   components: {
-    FramesList
+    FramesList,
   },
-};
+}
 </script>
-
-<style lang="css" scoped>
-.height-content {
-  flex: 0 0 auto;
-  /* Take only the needed height */
-}
-
-.fill-height {
-  height: calc(100vh - 185px);
-}
-
-.scrollable {
-  overflow-y: auto;
-}
-</style>

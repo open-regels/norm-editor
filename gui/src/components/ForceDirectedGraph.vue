@@ -109,7 +109,8 @@ export default {
   mounted() {
     //follow the size of the container, so the graph is centred in whatever space it gets
     this.setSize()
-    this.resizeObserver = new ResizeObserver(() => this.setSize())
+    //resize in the next frame, so the svg's new size does not trigger the observer in the same frame
+    this.resizeObserver = new ResizeObserver(() => requestAnimationFrame(() => this.setSize()))
     this.resizeObserver.observe(this.$refs.container)
     this.initZoom()
     this.initSimulation()
@@ -185,6 +186,8 @@ export default {
       }
     },
     setSize() {
+      //the component may have been unmounted before a deferred resize runs
+      if (!this.$refs.container) return
       const bbox = this.$refs.container.getBoundingClientRect()
       //keep the default size while the container is hidden or not laid out yet
       if (bbox.width > 0 && bbox.height > 0) {

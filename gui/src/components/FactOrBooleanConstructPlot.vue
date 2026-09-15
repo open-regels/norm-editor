@@ -112,7 +112,7 @@ import Cross from "./Cross.vue"
 
 export default {
     data: () => ({
-        margin: { left: 20, right: 700, top: 16, bottom: 16 },
+        margin: { left: 20, right: 260, top: 16, bottom: 16 }, //right: room for the labels of the deepest nodes
         nodeSpacing: {
             hor: 30,
             vert: 30,

@@ -17,6 +17,8 @@ let linksInSimulation = []
 
 export function initSimulation() {
     console.log("initializing network");
+    //a previous simulation would keep ticking and overwrite positions
+    simulation?.stop()
     //resize();
     //gravitate towards center
     const fX = forceX(0).strength(0.05);
@@ -77,6 +79,7 @@ export function restartSimulation(nodes, links) {
 }
 
 export function stopSimulation() {
-    simulation.stop()
+    //nothing to stop when the network was restored from stored positions
+    simulation?.stop()
 }
 

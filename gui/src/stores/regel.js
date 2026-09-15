@@ -46,7 +46,7 @@ export const useRegelStore = defineStore('regel', {
       showDependenciesBetweenActs: false, //whether or not to show dependeny relations 'Before' between acts
       availableTasksInTripleStore: [], // list of tasks available at TriplyDB
       showTaskOverview: false,
-      selectedNode: new Object(), //node that is selected in the network visualization
+      selectedNode: null, //node that is selected in the network visualization; for a fact: { frame }
       network: null, //network model for the node-link visualization
       networkZoomTransform: null, // default zoom transform for the network view
       showNlpModal: false, // whether or not the NLP modal is open

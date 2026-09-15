@@ -24,6 +24,7 @@
           :key="frame.id"
           :frame="frame"
           block
+          :selected="selectable ? frame.id == selectedFrameId : null"
           @frameclicked="onClick(frame)"
         />
 
@@ -45,6 +46,7 @@
               :key="frame.id"
               :frame="frame"
               block
+              :selected="selectable ? frame.id == selectedFrameId : null"
               @frameclicked="onClick(frame)"
             />
           </div>
@@ -72,7 +74,11 @@ export default {
   },
   props: {
     searchTerm: String,
+    //when true, clicking a frame emits 'select' instead of opening it in the editor
+    selectable: Boolean,
+    selectedFrameId: String,
   },
+  emits: ['select'],
   computed: {
     frames() {
       return this.store.frames
@@ -116,7 +122,9 @@ export default {
       return this.framesOfType('fact').filter((f) => f.subTypeIds.includes(subTypeId))
     },
     onClick(frame) {
-      if (this.addingAnnotationToExistingFrame) {
+      if (this.selectable) {
+        this.$emit('select', frame)
+      } else if (this.addingAnnotationToExistingFrame) {
         //add annotation to this frame
         this.store.annotationToBeAddedToExistingFrame.frame = frame
         this.store.addingAnnotationToExistingFrame = false

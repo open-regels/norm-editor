@@ -1,101 +1,107 @@
+<!-- one act or claim-duty in the network: acts are circles, claim-duties squares -->
 <template>
-    <g @mouseenter="hovered = true" @mouseleave="hovered = false">
-        <g v-if="hovered">
-            <rect width="60" height="50" x="-30" y="-30" fill="#ffffff"/>
-            <g :transform="`translate(20,-20)`">
-                <text class="" @mousedown.stop="" @mouseup.stop="" @click="$emit('delete')">x</text>
-            </g>
-        </g>
-        <circle
-            :fill="selectedNode && node.id != selectedNode.id
-                ? grayedOutColor
-                : getColor(node.frame)"
-            :r="node.frame.typeId == 'act' ? 12 : 8">
-            </circle>
-         <!-- add circles for roles -->
-        <g v-for="role,i in roles" :transform="`translate(-20,${-9 + i*10})`">
-            <circle
-                :fill="node.frame[role]
-                    ? (this.selectedNode && node.id != this.selectedNode.id ? this.grayedOutColor : roleColors[role])
-                    : 'None'"
-                :stroke="this.selectedNode && node.id != this.selectedNode.id ? this.grayedOutColor : roleColors[role]"
-                r="4"
-            />
-            
-        </g>
-        <text
-            font-size="12"
-            dx="16"
-            dy="5"
-            fill="#111111">{{node.frame.shortName}}
-        </text>
-        
-    </g>
+  <g class="node" :class="{ 'node--dimmed': dimmed, 'node--selected': selected }">
+    <title>{{ title }}</title>
+    <!-- larger invisible target, so small nodes are easy to click -->
+    <circle :r="size + 10" fill="transparent" />
+    <circle
+      v-if="selected"
+      :r="size + 6"
+      fill="none"
+      :stroke="selectionColor"
+      stroke-width="3"
+    />
+    <circle v-if="isAct" :r="size" :fill="color" stroke="#ffffff" stroke-width="2" />
+    <rect
+      v-else
+      :x="-size"
+      :y="-size"
+      :width="size * 2"
+      :height="size * 2"
+      rx="2"
+      :fill="color"
+      stroke="#ffffff"
+      stroke-width="2"
+    />
+    <text class="node__label" :x="size + 8" dy="4" font-size="13">{{ label }}</text>
+    <text v-if="missingRoles > 0" class="node__meta" :x="size + 8" dy="19" font-size="11">
+      {{ missingRoles }} of {{ roles.length }} roles not set
+    </text>
+  </g>
 </template>
 
 <script>
-    import { useRegelStore } from "../stores/regel.js";
-    const typeColors = {
-        act: "#311b92",
-        fact: "#1976D2",
-        claim_duty: "#c51162",
-    };
-    const subTypeColors = {
-        action: "#26A69A",
-        agent: "#F2C037",
-        object: "#9C27B0",
-        duty: "#c51162",
-        condition: "#21BA45",
-    };
-    export default {
-        data: () => ({
-            store: useRegelStore(),
-            roleColors: {
-                actor: subTypeColors.agent,
-                action: subTypeColors.action,
-                object: subTypeColors.object,
-                recipient: subTypeColors.agent,
-                duty: subTypeColors.duty,
-                claimant: subTypeColors.agent,
-                holder: subTypeColors.agent,
-                condition: subTypeColors.condition
-            },
-            grayedOutColor: "#dddddd",
-            hovered: false
-        }),
-        props: {
-            node: Object
-        },
-        emits: ["delete"],
-        computed: {
-            roles() {
-                return this.node.frame.typeId == "act"
-                    ? ["actor", "object", "recipient"]
-                    : this.node.frame.typeId == "claimDuty"
-                        ? ["duty", "claimant", "holder"]
-                        : []
-            },
-            selectedNode() {
-                return this.store.selectedNode || {}
-            }
-        },
-        mounted() {
-            //console.log("node", this.node)
-        },
-        methods: {
-            getColor(frame) {
-                if (frame.typeId == "fact" && frame.subTypeIds.length > 0) {
-                    return subTypeColors[frame.subTypeIds[0]];
-                } else {
-                    return typeColors[frame.typeId];
-                }
-            },
-        }
-    }
+import { hexColors } from '../helpers/config.js'
+import { rolesOf } from '../helpers/frameRelations.js'
+
+export default {
+  props: {
+    node: Object,
+    selected: Boolean,
+    dimmed: Boolean,
+  },
+  data: () => ({
+    selectionColor: '#e17000',
+  }),
+  computed: {
+    frame() {
+      return this.node.frame
+    },
+    isAct() {
+      return this.frame.typeId == 'act'
+    },
+    size() {
+      return this.isAct ? 11 : 9
+    },
+    color() {
+      return hexColors[this.frame.typeId]
+    },
+    roles() {
+      return rolesOf(this.frame)
+    },
+    missingRoles() {
+      return this.roles.filter((r) => !r.frame).length
+    },
+    label() {
+      const name = this.frame.shortName || `Untitled ${this.isAct ? 'act' : 'claim-duty'}`
+      return name.length > 40 ? `${name.slice(0, 40).trim()}…` : name
+    },
+    title() {
+      return this.frame.shortName || this.label
+    },
+  },
+}
 </script>
 
-<style>
-.bold {
-  font-weight: bold;
+<style scoped>
+.node {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.node--dimmed {
+  opacity: 0.25;
+}
+
+/* white halo keeps labels readable on top of links */
+.node__label,
+.node__meta {
+  paint-order: stroke;
+  stroke: #fafafa;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  user-select: none;
+}
+
+.node__label {
+  fill: rgba(0, 0, 0, 0.87);
+}
+
+.node--selected .node__label {
+  font-weight: 700;
+}
+
+.node__meta {
+  fill: #b35900;
 }
 </style>

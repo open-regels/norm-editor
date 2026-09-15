@@ -1,54 +1,88 @@
+<!-- visualization of the interpretation: frames list, network of acts, details of the selected frame -->
 <template>
-   <div class="row">
-    <template v-for="panel in panels">
-      <!-- <template v-if="panel.expanded"> -->
-        <!-- if panel is not the only one expanded, and has a max width, apply the max width -->
-        <div :class="panel.col">
-            
-          <!-- this part scrolls -->
-          <div class="scroll" style="height: 100vh;">
-
-            <div class="row items-center q-px-xs bg-primary">
-              <q-btn round flat text-color="white" size="sm" :icon="panel.icon"></q-btn>
-              <div class="text-white">{{ panel.label }}</div>
-            </div>
-            <component :is="panel.component" />
-          </div>
-        </div>
-    </template>
+  <div class="visualization">
+    <FrameListView :selectedFrameId="selectedFrame?.id" @select="selectFrame" />
+    <VisualizationPanel
+      ref="network"
+      :selectedFrameId="selectedFrame?.id"
+      :highlightedFrameIds="highlightedFrameIds"
+      @select="selectFrame"
+    />
+    <FrameDetailsPanel :frame="selectedFrame" @select="selectFrame" @hide="hideFrame" />
   </div>
 </template>
 
 <script>
-import { markRaw } from 'vue' //to prevent components from becoming reactive
-//use component from interpretation view to list all frames
-import FrameListView from "../interpretation/FrameListView.vue";
-import VisualizationPanel from './VisualizationPanel.vue';
+import FrameListView from '../interpretation/FrameListView.vue'
+import VisualizationPanel from './VisualizationPanel.vue'
+import FrameDetailsPanel from '../../components/FrameDetailsPanel.vue'
+import { usagesOf } from '../../helpers/frameRelations.js'
+import { useRegelStore } from '../../stores/regel.js'
 
 export default {
-  name: "InterpretationView",
+  name: 'VisualizationView',
   components: {
     FrameListView,
-    VisualizationPanel
+    VisualizationPanel,
+    FrameDetailsPanel,
   },
-  //icons from https://pictogrammers.com/library/mdi/
   data: () => ({
-    panels: [
-      {
-        label: "Frames",
-        component: markRaw(FrameListView),
-        expanded: false,
-        icon: 'mdi-format-list-bulleted-square',
-        col: 'col-sm-3'
-      },
-      {
-        label: "Network",
-        component: markRaw(VisualizationPanel),
-        expanded: true,
-        icon: 'mdi-file-tree',
-        col: 'col-sm-9'
-      },
-    ]
+    store: useRegelStore(),
   }),
-};
+  computed: {
+    selectedFrame() {
+      const frame = this.store.selectedNode?.frame
+      //the frame may have been deleted since it was selected
+      return frame && this.store.frames.some((f) => f.id == frame.id) ? frame : null
+    },
+    //frames whose nodes stay visible in the network while something is selected; null: show all
+    highlightedFrameIds() {
+      const frame = this.selectedFrame
+      if (!frame) return null
+      if (frame.typeId == 'fact') {
+        return usagesOf(frame, this.store.frames).map((u) => u.frame.id)
+      }
+      const node = this.store.network?.nodes.find((n) => n.frame.id == frame.id)
+      if (!node) return [frame.id]
+      return [
+        frame.id,
+        ...node.incomingLinks.map((l) => l.source.frame.id),
+        ...node.outgoingLinks.map((l) => l.target.frame.id),
+      ]
+    },
+  },
+  methods: {
+    selectFrame(frame) {
+      if (!frame) {
+        this.store.selectedNode = null
+        return
+      }
+      //acts and claim-duties are selected by their node in the network; facts have no node
+      this.store.selectedNode = this.store.network?.nodes.find((n) => n.frame.id == frame.id) ?? { frame }
+    },
+    hideFrame(frame) {
+      this.$refs.network.hideFrame(frame)
+      this.store.selectedNode = null
+    },
+  },
+}
 </script>
+
+<style scoped>
+/* fills the page below the two header bars (48px + 48px) and the page padding */
+.visualization {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(300px, 380px);
+  gap: 12px;
+  height: calc(100vh - 96px - 32px);
+  min-height: 480px;
+}
+
+@media (max-width: 1100px) {
+  .visualization {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 360px 520px auto;
+    height: auto;
+  }
+}
+</style>

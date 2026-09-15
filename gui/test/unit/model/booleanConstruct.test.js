@@ -27,6 +27,16 @@ describe('BooleanConstruct', () => {
     expect(a.parent).toBeNull()
   })
 
+  it('isEmpty is true until a frame is added on some level', () => {
+    const root = new BooleanConstruct()
+    expect(root.isEmpty).toBe(true)
+    const child = root.addEmptyChild()
+    expect(root.isEmpty).toBe(true)
+    child.addEmptyChild().frame = makeFrame('f')
+    expect(root.isEmpty).toBe(false)
+    expect(atom(makeFrame('g')).isEmpty).toBe(false)
+  })
+
   it('reports depth via level, counting from a root of 0', () => {
     const root = new BooleanConstruct()
     const child = root.addEmptyChild()

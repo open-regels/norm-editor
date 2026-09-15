@@ -57,6 +57,11 @@ export class BooleanConstruct {
     this._frame = frame
   }
 
+  //true if this expression refers to no frame at all, on any level
+  get isEmpty() {
+    return !this._frame && this._children.every((child) => child.isEmpty)
+  }
+
   //get all frames in this expression, on all levels
   get allFrames() {
     let frames = []

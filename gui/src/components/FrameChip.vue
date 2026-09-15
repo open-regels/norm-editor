@@ -52,6 +52,9 @@ export default {
   props: {
     frame: Object,
     block: Boolean, //render as a full-width list row instead of a chip
+    //when given, the row is highlighted by this flag instead of by the frame being edited,
+    //and the editing states (disabled, pickable) are ignored. used outside the editor.
+    selected: { type: Boolean, default: null },
   },
   emits: ['frameclicked'],
   computed: {
@@ -71,14 +74,15 @@ export default {
       return this.hasName ? this.frame.shortName : `Untitled ${frameTypes[this.frame.typeId].label.toLowerCase()}`
     },
     isActive() {
-      return this.frameBeingEdited?.id == this.frame.id
+      return this.selected ?? this.frameBeingEdited?.id == this.frame.id
     },
     isOpen() {
-      return this.store.framesOpenInEditor.some((f) => f.id == this.frame.id)
+      return this.selected === null && this.store.framesOpenInEditor.some((f) => f.id == this.frame.id)
     },
     //true while the user is choosing a frame for a role, a condition or an annotation
     isPickable() {
       return (
+        this.selected === null &&
         !this.disabled &&
         (this.store.addingAnnotationToExistingFrame ||
           this.booleanConstructBeingEdited != null ||
@@ -90,6 +94,7 @@ export default {
     //prevent a frame from being part of itselfs
     disabled() {
       return (
+        this.selected === null &&
         this.frameBeingEdited != null &&
         ((['act', 'claim_duty'].includes(this.frameBeingEdited.typeId) &&
           this.frameBeingEdited.activeField != null) ||

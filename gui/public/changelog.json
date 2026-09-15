@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-15T08:33:46.902Z",
+  "generatedAt": "2026-09-15T09:02:31.243Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -10,9 +10,33 @@
   },
   "releases": [
     {
-      "version": "Unreleased",
-      "date": "2026-09-15T09:07:16+02:00",
+      "version": "2026.09.15-2",
+      "date": "2026-09-15T11:00:19+02:00",
       "changes": {
+        "style": [
+          {
+            "hash": "6e3a26aede82665785b907f3d84558f064c6a22d",
+            "shortHash": "6e3a26a",
+            "type": "style",
+            "scope": null,
+            "breaking": false,
+            "subject": "style: update to the visualisation view, congruent with other views.",
+            "description": "update to the visualisation view, congruent with other views.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-15T11:00:19+02:00"
+          },
+          {
+            "hash": "b5371239dd33a0986f79067be5469f616c495fd5",
+            "shortHash": "b537123",
+            "type": "style",
+            "scope": null,
+            "breaking": false,
+            "subject": "style: make the interpretation view more usable",
+            "description": "make the interpretation view more usable",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-15T10:33:46+02:00"
+          }
+        ],
         "refactor": [
           {
             "hash": "28b518343a9c90c460db56094a084e574e0f742f",
@@ -28,6 +52,28 @@
         ]
       },
       "commits": [
+        {
+          "hash": "6e3a26aede82665785b907f3d84558f064c6a22d",
+          "shortHash": "6e3a26a",
+          "type": "style",
+          "scope": null,
+          "breaking": false,
+          "subject": "style: update to the visualisation view, congruent with other views.",
+          "description": "update to the visualisation view, congruent with other views.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-15T11:00:19+02:00"
+        },
+        {
+          "hash": "b5371239dd33a0986f79067be5469f616c495fd5",
+          "shortHash": "b537123",
+          "type": "style",
+          "scope": null,
+          "breaking": false,
+          "subject": "style: make the interpretation view more usable",
+          "description": "make the interpretation view more usable",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-15T10:33:46+02:00"
+        },
         {
           "hash": "28b518343a9c90c460db56094a084e574e0f742f",
           "shortHash": "28b5183",
