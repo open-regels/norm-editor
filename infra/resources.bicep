@@ -14,14 +14,8 @@ param registryPassword string
 
 param registryName string
 
-@description('App environment')
-param environment string
-
 @description('pull identity')
 param acrPullIdentity object
-
-@description('DNS zone name — the domain to create (e.g. example.com). Must be a domain you own.')
-param dnsZoneName string
 
 @description('Base64-encoded PFX certificate for HTTPS termination on the Application Gateway.')
 @secure()
@@ -51,44 +45,6 @@ var appGwName = '${name}-appgw'
 // ACA revision suffix must be lowercase, start with a letter, and be unique per
 // deploy. Prefix with 'r' so a numeric timestamp/sha is always valid.
 var revSuffix = toLower('r${revisionSuffix}')
-
-// // ── Managed identity ─────────────────────────────────────────────────────────
-// resource acrPullIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-//   name: '${name}-acr-pull'
-//   location: location
-// }
-
-// // ── Container registry ───────────────────────────────────────────────────────
-// resource acr 'Microsoft.ContainerRegistry/registries@2021-08-01-preview' = {
-//   name: registryName
-//   location: location
-//   sku: { name: 'Standard' }
-//   properties: {
-//     adminUserEnabled: true
-//     anonymousPullEnabled: true
-//     dataEndpointEnabled: false
-//     encryption: { status: 'disabled' }
-//     networkRuleBypassOptions: 'AzureServices'
-//     publicNetworkAccess: 'Enabled'
-//     zoneRedundancy: 'Disabled'
-//     policies: {
-//       exportPolicy:    { status: 'enabled' }
-//       quarantinePolicy: { status: 'disabled' }
-//       retentionPolicy:  { status: 'disabled' }
-//       trustPolicy:      { status: 'disabled' }
-//     }
-//   }
-// }
-
-// resource acrPullRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-//   name: guid(acr.id, acrPullIdentity.id, 'acrpull')
-//   scope: acr
-//   properties: {
-//     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
-//     principalId: acrPullIdentity.properties.principalId
-//     principalType: 'ServicePrincipal'
-//   }
-// }
 
 // ── Key Vault ────────────────────────────────────────────────────────────────
 resource vault 'Microsoft.KeyVault/vaults@2023-02-01' = {
@@ -616,35 +572,6 @@ resource appGw 'Microsoft.Network/applicationGateways@2023-05-01' = {
   dependsOn: [web]
 }
 
-// ── DNS Zone ──────────────────────────────────────────────────────────────────
-// Creates a public DNS zone for the domain. After deployment, delegate the zone
-// by pointing your registrar's nameservers to the four NS records printed below.
-resource dnsZone 'Microsoft.Network/dnsZones@2018-05-01' = {
-  name: dnsZoneName
-  location: 'global'
-}
-
-// Apex A record → Application Gateway public IP
-resource apexRecord 'Microsoft.Network/dnsZones/A@2018-05-01' = {
-  parent: dnsZone
-  name: '@'
-  properties: {
-    TTL: 300
-    ARecords: [{ ipv4Address: appGwPip.properties.ipAddress }]
-  }
-}
-
-// www CNAME → apex domain
-resource wwwRecord 'Microsoft.Network/dnsZones/CNAME@2018-05-01' = {
-  parent: dnsZone
-  name: 'www'
-  properties: {
-    TTL: 300
-    CNAMERecord: { cname: dnsZoneName }
-  }
-}
-
-output webUrl string = 'https://${dnsZoneName}'
 output appGwIp string = appGwPip.properties.ipAddress
 output appGwFqdn string = appGwPip.properties.ipAddress
-output nameServers array = dnsZone.properties.nameServers
+

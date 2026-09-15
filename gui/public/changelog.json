@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-14T11:17:29.763Z",
+  "generatedAt": "2026-09-15T07:07:41.280Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -10,13 +10,26 @@
   },
   "releases": [
     {
-      "version": "Unreleased",
-      "date": "2026-09-14T13:03:44+02:00",
+      "version": "2026.09.15",
+      "date": "2026-09-15T09:07:16+02:00",
       "changes": {
+        "refactor": [
+          {
+            "hash": "491188e361a609f33dde909126f831525bfb7af0",
+            "shortHash": "491188e",
+            "type": "refactor",
+            "scope": null,
+            "breaking": false,
+            "subject": "refactor: infra code now uses general for dns-zone across environments.",
+            "description": "infra code now uses general for dns-zone across environments.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-15T09:07:16+02:00"
+          }
+        ],
         "style": [
           {
-            "hash": "3f78b3bd3d5e86f5fe4402207422bb73c73d50d3",
-            "shortHash": "3f78b3b",
+            "hash": "c689be7974cb60d6d4e735b45a1b9fb6b8ee7eb6",
+            "shortHash": "c689be7",
             "type": "style",
             "scope": null,
             "breaking": false,
@@ -53,8 +66,19 @@
       },
       "commits": [
         {
-          "hash": "3f78b3bd3d5e86f5fe4402207422bb73c73d50d3",
-          "shortHash": "3f78b3b",
+          "hash": "491188e361a609f33dde909126f831525bfb7af0",
+          "shortHash": "491188e",
+          "type": "refactor",
+          "scope": null,
+          "breaking": false,
+          "subject": "refactor: infra code now uses general for dns-zone across environments.",
+          "description": "infra code now uses general for dns-zone across environments.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-15T09:07:16+02:00"
+        },
+        {
+          "hash": "c689be7974cb60d6d4e735b45a1b9fb6b8ee7eb6",
+          "shortHash": "c689be7",
           "type": "style",
           "scope": null,
           "breaking": false,

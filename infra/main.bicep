@@ -13,7 +13,7 @@ param location string = 'westeurope'
 param resourceFullGroupName string = '${name}-${environment}-rg'
 
 @description('Name of resource group where the container registry lives.')
-param containerRegistryResourceGroup string = '${name}-general-rg'
+param containergeneralResourceGroup string = '${name}-general-rg'
 
 @description('Image tag to deploy — defaults to latest, pass a commit hash for versioned deploys')
 param imageTag string = 'latest'
@@ -52,21 +52,23 @@ resource resourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   tags: tags
 }
 
-resource registryResourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
-  name: containerRegistryResourceGroup
+resource generalResourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
+  name: containergeneralResourceGroup
   location: location
   tags: tags
 }
 
 module containerRegistry 'container.bicep' = {
   name: 'container'
-  scope: registryResourceGroup
+  scope: generalResourceGroup
   params: {
     location: location
     registryName: registryName
     newOrExisting: 'existing'
   }
 }
+
+
 
 module resources 'resources.bicep' = {
   name: 'resources'
@@ -80,14 +82,23 @@ module resources 'resources.bicep' = {
     triplyKeyR: triplyKeyR
     registryPassword: registryPassword
     registryName: registryName
-    dnsZoneName: dnsZoneName
     sslCertificateData: sslCertificateData
     sslCertificatePassword: sslCertificatePassword
     revisionSuffix: revisionSuffix
   }
 }
 
-output webUrl string = resources.outputs.webUrl
+module dnsZones 'dns.bicep' = {
+  name: 'dns'
+  scope: generalResourceGroup
+  params: {
+    environment: environment
+    publicIp: resources.outputs.appGwIp
+    dnsZoneName: dnsZoneName
+  }
+}
+
+output webUrl string = dnsZones.outputs.webUrl
 output appGwIp string = resources.outputs.appGwIp
 output appGwFqdn string = resources.outputs.appGwFqdn
-output nameServers array = resources.outputs.nameServers
+output nameServers array = dnsZones.outputs.nameServers
