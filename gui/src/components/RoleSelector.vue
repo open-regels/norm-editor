@@ -1,34 +1,40 @@
 <template>
   <!-- component that allows for assigning a frame to a role -->
-  <div class="field-container">
-    <div>
-      <q-btn
-        class="button"
-        round
-        :color="active ? 'primary' : 'grey-6'"
-        size="xs"
-        icon="mdi-pencil"
-        @click="toggleRoleSelection"
-      />
-      <span>{{ label }}</span>
-    </div>
+  <div class="role" :class="{ 'role--active': active }">
+    <div class="role__label">{{ label }}</div>
 
-    <div class="chips">
-      <div class="chip" v-for="frameInRole in frames">
+    <div class="role__value">
+      <div class="chip" v-for="frameInRole in frames" :key="frameInRole.id">
         <FrameChip :frame="frameInRole" @click="chipClicked(frameInRole)" />
         <q-btn
           round
           size="xs"
           flat
-          color="negative"
+          color="grey-7"
           icon="mdi-close"
           @click="removeFrameFromRole(frameInRole)"
-        />
+        >
+          <q-tooltip class="iou-tip">Remove from {{ label.toLowerCase() }}</q-tooltip>
+        </q-btn>
       </div>
-      <div v-if="active && frames.length == 0" class="button-label">
-        Select existing frame or create frame from source
+      <div v-if="active" class="role__hint">
+        Select text in the source, or click a fact in the Frames list
       </div>
+      <div v-else-if="frames.length == 0" class="role__none">Not set</div>
     </div>
+
+    <q-btn
+      class="role__button"
+      dense
+      no-caps
+      unelevated
+      size="sm"
+      :outline="!active"
+      :color="active ? 'accent' : 'primary'"
+      :icon="active ? 'mdi-close' : undefined"
+      :label="buttonLabel"
+      @click="toggleRoleSelection"
+    />
   </div>
 </template>
 
@@ -59,6 +65,11 @@ export default {
     active() {
       return this.frame.activeField === this.attribute
     },
+    buttonLabel() {
+      if (this.active) return 'Cancel'
+      if (this.multipleFramesAllowed) return 'Add'
+      return this.frames.length > 0 ? 'Change' : 'Select'
+    },
   },
   methods: {
     toggleRoleSelection() {
@@ -81,30 +92,67 @@ export default {
 </script>
 
 <style lang="css" scoped>
-.button {
-  margin-right: 5px;
-}
-
-.field-container {
-  margin: 3px 0px;
+.role {
   display: grid;
-  grid-template-columns: 100px auto;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 40px;
+  margin: 0 -8px;
+  padding: 4px 8px;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
 }
 
-.button-label {
-  display: inline-block;
-  font-style: italic;
-  margin-left: 5px;
+.role + .role {
+  margin-top: 2px;
 }
 
-.chips {
+.role--active {
+  background: #fdf0e3;
+  border-left-color: var(--iou-accent);
+}
+
+.role__label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.role__value {
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+
+.role__hint {
+  font-size: 12.8px;
+  color: var(--iou-accent-dark);
+}
+
+.role__none {
+  font-size: 13px;
+  color: var(--iou-text-light);
+}
+
+.role__button {
+  min-width: 64px;
 }
 
 .chip {
   display: flex;
   flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* let long frame names shrink with an ellipsis instead of running into the button */
+.chip > :first-child {
+  min-width: 0;
+}
+
+.chip :deep(.frame-label) {
+  max-width: 100% !important;
 }
 </style>

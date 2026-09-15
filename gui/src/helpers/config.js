@@ -60,3 +60,12 @@ const nodeSizes = {
 }
 
 export { icons, colors, hexColors, hexColorsLight, nodeSizes }
+
+//quasar color name for a frame: facts are coloured by their subtype, if they have exactly one
+export function getFrameColor(frame) {
+  return frame.typeId != 'fact' || frame.subTypeIds.length == 0
+    ? colors[frame.typeId]
+    : frame.subTypeIds.length > 1
+      ? colors.multiple
+      : colors[frame.subTypeIds[0]]
+}

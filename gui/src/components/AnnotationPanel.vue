@@ -8,36 +8,40 @@
       top: coordY - 100 + 'px',
     }"
   >
-    <q-card bordered>
-      <q-card-section>
-        <div>
-          <span v-for="snippet in snippetsForThisAnnotation" :key="snippet.id">
-            {{ snippet.text }}
-          </span>
-        </div>
+    <q-card class="annotation-card">
+      <q-card-section class="q-pb-sm">
+        <div class="iou-group-label q-mb-xs">Selected text</div>
+        <blockquote class="selected-text">
+          <span v-for="snippet in snippetsForThisAnnotation" :key="snippet.id">{{ snippet.text }}</span>
+        </blockquote>
       </q-card-section>
-      <q-card-section>
-        <div class="label">Create new frame</div>
-
-        <div>
+      <q-card-section class="q-pt-none">
+        <div class="iou-group-label q-mb-sm">Create a new frame</div>
+        <div class="row q-gutter-sm">
           <q-btn
             v-for="(frameType, frameTypeId) in frameTypes"
             :key="frameTypeId"
-            class="q-mr-sm"
+            unelevated
+            no-caps
             :label="frameType.label"
             :color="colors[frameTypeId]"
             @click="frameTypeButtonClicked(frameTypeId)"
           />
         </div>
       </q-card-section>
+      <q-separator />
       <q-card-actions>
-        <div class="label">Or</div>
-        <q-btn flat @click="addingToExistingFrame" color="primary" :disabled="frames.length == 0">
-          Add to existing frame
-        </q-btn>
-      </q-card-actions>
-      <q-card-actions>
-        <q-btn color="negative" flat @click="cancelAnnotation">Cancel</q-btn>
+        <q-btn
+          flat
+          no-caps
+          color="primary"
+          icon="mdi-link-variant-plus"
+          label="Add to existing frame"
+          :disable="frames.length == 0"
+          @click="addingToExistingFrame"
+        />
+        <q-space />
+        <q-btn flat no-caps color="grey-8" label="Cancel" @click="cancelAnnotation" />
       </q-card-actions>
     </q-card>
   </div>
@@ -118,18 +122,23 @@ export default {
 <style lang="css" scoped>
 #annotationPanel {
   position: absolute;
+  z-index: 10;
   width: 440px;
 }
 
-.message {
-  font-weight: bold;
+.annotation-card {
+  border-top: 4px solid var(--iou-accent);
+  box-shadow: var(--iou-shadow-z2), 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-.label {
-  margin-right: 10px;
-}
-
-.label.bold {
-  font-weight: bold;
+.selected-text {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--iou-border);
+  background: var(--iou-surface);
+  font-size: 13.5px;
+  line-height: 1.5;
+  max-height: 120px;
+  overflow-y: auto;
 }
 </style>

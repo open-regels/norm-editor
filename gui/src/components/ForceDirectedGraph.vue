@@ -1,6 +1,6 @@
 <template>
   <div
-    class="height-fill-available"
+    class="height-fill-available force-graph"
     ref="container"
     @mousemove="handleMouseMove($event)"
     @mouseup="handleMouseUp($event)"
@@ -107,9 +107,16 @@ export default {
   },
   emits: ['node-clicked'],
   mounted() {
+    //follow the size of the container, so the graph is centred in whatever space it gets
+    this.setSize()
+    this.resizeObserver = new ResizeObserver(() => this.setSize())
+    this.resizeObserver.observe(this.$refs.container)
     this.initZoom()
     this.initSimulation()
     this.restartSimulation()
+  },
+  beforeUnmount() {
+    this.resizeObserver?.disconnect()
   },
   computed: {
     frames() {
@@ -179,8 +186,11 @@ export default {
     },
     setSize() {
       const bbox = this.$refs.container.getBoundingClientRect()
-      this.width = bbox.width
-      this.height = bbox.height
+      //keep the default size while the container is hidden or not laid out yet
+      if (bbox.width > 0 && bbox.height > 0) {
+        this.width = bbox.width
+        this.height = bbox.height
+      }
     },
     //assumption: there are no links where source == target
     getLength(link) {
@@ -260,6 +270,10 @@ export default {
 </script>
 
 <style>
+.force-graph > svg {
+  display: block;
+}
+
 svg text {
   pointer-events: none;
 }

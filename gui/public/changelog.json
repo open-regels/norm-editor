@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-15T07:07:41.280Z",
+  "generatedAt": "2026-09-15T08:33:46.902Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -9,6 +9,38 @@
     "nginx": "0.4.0"
   },
   "releases": [
+    {
+      "version": "Unreleased",
+      "date": "2026-09-15T09:07:16+02:00",
+      "changes": {
+        "refactor": [
+          {
+            "hash": "28b518343a9c90c460db56094a084e574e0f742f",
+            "shortHash": "28b5183",
+            "type": "refactor",
+            "scope": null,
+            "breaking": false,
+            "subject": "refactor: infra code now uses general for dns-zone across environments.",
+            "description": "infra code now uses general for dns-zone across environments.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-15T09:07:16+02:00"
+          }
+        ]
+      },
+      "commits": [
+        {
+          "hash": "28b518343a9c90c460db56094a084e574e0f742f",
+          "shortHash": "28b5183",
+          "type": "refactor",
+          "scope": null,
+          "breaking": false,
+          "subject": "refactor: infra code now uses general for dns-zone across environments.",
+          "description": "infra code now uses general for dns-zone across environments.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-15T09:07:16+02:00"
+        }
+      ]
+    },
     {
       "version": "2026.09.15",
       "date": "2026-09-15T09:07:16+02:00",

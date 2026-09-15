@@ -1,95 +1,65 @@
 <template>
-  <q-card flat bordered v-if="frame">
-    <q-card-section>
-      <div class="row items-center">
-        <div class="col-2">CLAIM-DUTY</div>
-        <div class="col">
-          <template v-if="sentences?.length == 0">
-            <div class="text-italic">No source added yet</div>
-          </template>
-          <template v-else>
-            <q-btn size="sm" flat @click="scrollToSource">Scroll to source</q-btn>
-          </template>
-        </div>
-        <div class="col-1">
-          <q-btn
-            size="sm"
-            round
-            flat
-            color="primary"
-            icon="mdi-comment-text-outline"
-            @click="showComments = !showComments"
-          >
-            <q-badge v-if="frame.comments.length > 0" color="primary" floating>{{
-              frame.comments.length
-            }}</q-badge>
-            <q-tooltip class="text-subtitle2"> Comments </q-tooltip>
-          </q-btn>
-        </div>
-      </div>
+  <div v-if="frame" class="frame-form">
+    <div class="frame-form__head">
+      <span class="frame-form__type" :class="`bg-${colors.claim_duty}`">Claim-duty</span>
+      <q-space />
+      <q-btn
+        flat
+        dense
+        no-caps
+        size="sm"
+        color="primary"
+        icon="mdi-crosshairs-gps"
+        label="Show in source"
+        :disable="sentences.length == 0"
+        @click="scrollToSource"
+      >
+        <q-tooltip v-if="sentences.length == 0" class="iou-tip">
+          This claim-duty is not linked to source text yet
+        </q-tooltip>
+      </q-btn>
+      <q-btn flat round dense color="primary" icon="mdi-comment-text-outline" @click="showComments = !showComments">
+        <q-badge v-if="frame.comments.length > 0" color="accent" floating>{{ frame.comments.length }}</q-badge>
+        <q-tooltip class="iou-tip">Comments</q-tooltip>
+      </q-btn>
+    </div>
+    <div class="frame-form__section">
+      <q-input v-model="frame.shortName" label="Short name" input-style="font-weight: 600" />
+      <q-input v-model="frame.fullName" label="Full name" autogrow class="q-mt-sm" />
+    </div>
 
-      <q-input
-        v-model="frame.shortName"
-        label="Short name"
-        input-style="font-size: 12pt; font-weight:bold"
-      />
-      <q-input v-model="frame.fullName" label="Full name" autogrow />
-
-      <div class="q-pa-md">
-        <RoleSelector :frame="frame" attribute="duty" label="Duty" :multipleFramesAllowed="false" />
-        <RoleSelector
-          :frame="frame"
-          attribute="claimant"
-          label="Claimant"
-          :multipleFramesAllowed="false"
-        />
-        <RoleSelector
-          :frame="frame"
-          attribute="holder"
-          label="Duty holder"
-          :multipleFramesAllowed="false"
-        />
+    <div class="frame-form__section">
+      <div class="frame-form__section-head">
+        <span class="iou-group-label">Roles</span>
       </div>
-    </q-card-section>
-    <q-card-actions align="right">
+      <RoleSelector :frame="frame" attribute="duty" label="Duty" :multipleFramesAllowed="false" />
+      <RoleSelector :frame="frame" attribute="claimant" label="Claimant" :multipleFramesAllowed="false" />
+      <RoleSelector :frame="frame" attribute="holder" label="Duty holder" :multipleFramesAllowed="false" />
+    </div>
+
+    <div class="frame-form__foot">
       <template v-if="frameIsBeingDeleted">
-        <div class="q-mr-sm">Are you sure you want to delete this frame?</div>
-        <q-btn color="negative" @click="deleteFrame"
-          >Yes
-          <q-tooltip class="text-subtitle2"> Delete this frame </q-tooltip>
-        </q-btn>
-        <q-btn color="primary" @click="frameIsBeingDeleted = false">No</q-btn>
+        <div class="text-negative text-weight-medium">Delete this claim-duty?</div>
+        <q-space />
+        <q-btn flat no-caps color="primary" label="Keep" @click="frameIsBeingDeleted = false" />
+        <q-btn unelevated no-caps color="negative" label="Delete" @click="deleteFrame" />
       </template>
       <template v-else>
-        <q-btn color="negative" @click="frameIsBeingDeleted = true">Delete</q-btn>
-        <q-btn color="primary" @click="closeFrame"
-          >Close
-          <q-tooltip class="text-subtitle2"> Any changes have been saved </q-tooltip>
+        <div class="frame-form__id">
+          <span class="ellipsis">{{ frame.id }}</span>
+          <q-btn size="sm" round flat dense color="grey-7"
+            :icon="idIsCopiedToClipboard ? 'mdi-clipboard-check-outline' : 'mdi-content-copy'"
+            @click="copyIdToClipboard">
+            <q-tooltip class="iou-tip">{{ idIsCopiedToClipboard ? 'Copied' : 'Copy frame id' }}</q-tooltip>
+          </q-btn>
+        </div>
+        <q-btn flat no-caps color="negative" icon="mdi-delete-outline" label="Delete" @click="frameIsBeingDeleted = true" />
+        <q-btn unelevated no-caps color="primary" label="Close" @click="closeFrame">
+          <q-tooltip class="iou-tip">Changes are saved as you type</q-tooltip>
         </q-btn>
       </template>
-    </q-card-actions>
-    <div class="flex flex-row items-center">
-      <div class="frame-id">Frame id: {{ frame.id }}</div>
-      <div class="col">
-        <q-btn
-          size="sm"
-          round
-          flat
-          color="primary"
-          :icon="
-            idIsCopiedToClipboard
-              ? 'mdi-clipboard-check-outline'
-              : 'mdi-clipboard-arrow-left-outline'
-          "
-          @click="copyIdToClipboard"
-        >
-          <q-tooltip class="text-subtitle2">
-            {{ idIsCopiedToClipboard ? 'Copied' : 'Copy to clipboard' }}
-          </q-tooltip>
-        </q-btn>
-      </div>
     </div>
-  </q-card>
+  </div>
   <CommentsList :fact="frame" :showComments="showComments" @closed="showComments = false" />
 </template>
 
@@ -100,10 +70,12 @@ import BooleanConstructPanel from './BooleanConstructPanel.vue'
 import SentenceList from './SentenceList.vue'
 import { setVerticalPositionOfAnnotationLines } from '../helpers/underlining.js'
 import { useRegelStore } from '../stores/regel'
+import { colors } from '../helpers/config.js'
 
 export default {
   emits: ['closed'],
   data: () => ({
+    colors: colors,
     showSource: false,
     store: useRegelStore(),
     showComments: false,

@@ -1,52 +1,68 @@
 <template>
-  <q-card flat bordered class="iou-card q-ma-sm">
-    <div class="row items-center q-pa-sm">
-      <div class="col-1 iou-section-head">Sources</div>
-      <div class="col">
-        <q-btn
-          class="q-mx-sm"
-          v-for="doc in sourceDocuments"
-          size="md"
-          flat
-          :color="doc.id == displayedSourceDocument?.id ? 'primary' : 'grey-5'"
-          icon="mdi-book-search"
-          @click="setDisplayedSourceDocument(doc)"
-        >
-          {{ doc.title }}
-        </q-btn>
+  <section class="iou-pane">
+    <div class="iou-pane__head">
+      <q-icon name="mdi-book-open-page-variant-outline" size="20px" color="primary" />
+      <div class="column no-wrap" style="min-width: 0">
+        <div class="iou-pane__title">Source text</div>
+        <div v-if="sourceDocuments.length == 1" class="iou-pane__subtitle">
+          {{ sourceDocuments[0].title }}
+        </div>
       </div>
+      <q-space />
+      <q-btn
+        flat
+        round
+        dense
+        color="grey-7"
+        icon="mdi-chevron-double-left"
+        @click="store.sourceViewIsCollapsed = true"
+      >
+        <q-tooltip class="iou-tip">Hide source text</q-tooltip>
+      </q-btn>
+    </div>
 
-      <div class="col-1">
-        <q-avatar class="float-right" size="lg">
-          <q-icon name="mdi-information-outline" class="cursor-pointer"></q-icon>
-          <q-tooltip class="iou-tip">
-            <div style="max-width: 300px">
-              In this view, you are able to start the interpretation process by selecting text
-              snippets and assigning a frame type.
-            </div>
-          </q-tooltip>
-        </q-avatar>
+    <!-- one tab per source document -->
+    <q-tabs
+      v-if="sourceDocuments.length > 1"
+      :model-value="displayedSourceDocument?.id"
+      dense
+      no-caps
+      inline-label
+      outside-arrows
+      mobile-arrows
+      align="left"
+      active-color="primary"
+      indicator-color="accent"
+      class="source-tabs"
+    >
+      <q-tab
+        v-for="doc in sourceDocuments"
+        :key="doc.id"
+        :name="doc.id"
+        :label="doc.title"
+        @click="setDisplayedSourceDocument(doc)"
+      />
+    </q-tabs>
+
+    <div class="iou-pane__body">
+      <div v-if="selectedSentences.length > 0" class="q-px-md q-py-md">
+        <SentenceList :sentences="selectedSentences" :showNLP="true" />
+      </div>
+      <div v-else class="iou-empty">
+        <q-icon name="mdi-text-box-search-outline" size="48px" />
+        <p class="q-mt-md">
+          There are no sentences to interpret yet. Load a source and select its sentences first.
+        </p>
+        <q-btn
+          outline
+          color="primary"
+          icon="mdi-bookmark-box-multiple-outline"
+          label="Collect sources"
+          @click="$router.push({ name: 'sources' })"
+        />
       </div>
     </div>
-    <q-separator />
-
-    <q-card-section class="q-pa-none">
-      <template v-if="displayedSourceDocument && displayedSourceDocument.sentences.length > 0">
-        <!-- show selected sentences in document -->
-        <div class="fill-height scrollable q-pa-md">
-          <SentenceList
-            :sentences="displayedSourceDocument.sentences.filter((s) => s.selected)"
-            :showNLP="true"
-          />
-        </div>
-      </template>
-      <template v-else>
-        <div class="fill-height scrollable q-pa-md">
-          <p>No sentences selected. Select sentences in step 2.</p>
-        </div>
-      </template>
-    </q-card-section>
-  </q-card>
+  </section>
 </template>
 
 <script>
@@ -71,6 +87,11 @@ export default {
     displayedSourceDocument() {
       return this.store.$state.displayedSourceDocument
     },
+    selectedSentences() {
+      return this.displayedSourceDocument
+        ? this.displayedSourceDocument.sentences.filter((s) => s.selected)
+        : []
+    },
   },
   methods: {
     setDisplayedSourceDocument(document) {
@@ -87,15 +108,8 @@ export default {
 </script>
 
 <style lang="css" scoped>
-.scrollable {
-  overflow-y: auto;
-}
-
-.fill-height {
-  height: calc(100vh - 250px);
-}
-
-.snippet {
-  display: inline;
+.source-tabs {
+  border-bottom: 1px solid var(--iou-border);
+  color: var(--iou-text-light);
 }
 </style>

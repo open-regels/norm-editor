@@ -1,44 +1,69 @@
 <template>
-  <div>
-    <div class="fact-container q-ma-lg" v-for="(frameType, frameTypeId) in frameTypes">
-      <b>{{ frameType.label }}</b>
-      <div class="chips">
-        <div
-          v-for="frame in filteredFrames.filter(
-            (f) => f.typeId == frameTypeId && (f.typeId != 'fact' || f.subTypeIds.length == 0),
-          )"
-        >
-          <FrameChip :frame="frame" @frameclicked="onClick(frame)" />
-        </div>
-      </div>
-      <div v-if="'subTypes' in frameType">
-        <div v-for="(subType, subTypeId) in frameType.subTypes" class="q-ml-sm">
-          <q-avatar size="md" :icon="icons[subTypeId]" />
-          <b>{{ subType.label }}</b>
-          <div class="chips">
-            <div
-              v-for="frame in filteredFrames.filter(
-                (f) => f.typeId == frameTypeId && f.subTypeIds.includes(subTypeId),
-              )"
-            >
-              <FrameChip :frame="frame" @frameclicked="onClick(frame)" />
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="frames-list">
+    <div v-if="isFiltering && filteredFrames.length == 0" class="iou-empty">
+      No frames with “{{ searchTerm }}” in their name.
     </div>
+    <template v-else>
+      <div class="group" v-for="(frameType, frameTypeId) in frameTypes" :key="frameTypeId">
+        <div class="group__head">
+          <span class="iou-swatch" :class="`bg-${colors[frameTypeId]}`" />
+          <span class="group__label">{{ frameType.label }}</span>
+          <span class="iou-count">{{ framesOfType(frameTypeId).length }}</span>
+        </div>
+
+        <div
+          v-if="framesOfType(frameTypeId).length == 0 && !isFiltering"
+          class="group__empty"
+        >
+          None yet
+        </div>
+
+        <!-- frames of this type; for facts: only the facts without a subtype -->
+        <FrameChip
+          v-for="frame in framesWithoutSubType(frameTypeId)"
+          :key="frame.id"
+          :frame="frame"
+          block
+          @frameclicked="onClick(frame)"
+        />
+
+        <template v-if="'subTypes' in frameType">
+          <div
+            v-for="(subType, subTypeId) in frameType.subTypes"
+            :key="subTypeId"
+            class="subgroup"
+            :class="{ 'subgroup--empty': framesOfSubType(subTypeId).length == 0 }"
+            v-show="!isFiltering || framesOfSubType(subTypeId).length > 0"
+          >
+            <div class="subgroup__head">
+              <q-icon :name="icons[subTypeId]" size="16px" :color="colors[subTypeId]" />
+              <span>{{ subType.label }}</span>
+              <span class="iou-count">{{ framesOfSubType(subTypeId).length }}</span>
+            </div>
+            <FrameChip
+              v-for="frame in framesOfSubType(subTypeId)"
+              :key="frame.id"
+              :frame="frame"
+              block
+              @frameclicked="onClick(frame)"
+            />
+          </div>
+        </template>
+      </div>
+    </template>
   </div>
 </template>
 
 <script>
 import FrameChip from '../components/FrameChip.vue'
 import { frameTypes } from '../model/frame'
-import { icons } from '../helpers/config'
+import { icons, colors } from '../helpers/config'
 import { useRegelStore } from '../stores/regel.js'
 export default {
   data: () => ({
     frameTypes: frameTypes,
     icons: icons,
+    colors: colors,
     minimumLengthSearchTerm: 2,
     store: useRegelStore(),
   }),
@@ -52,8 +77,11 @@ export default {
     frames() {
       return this.store.frames
     },
-    filteredFrames() {
+    isFiltering() {
       return this.searchTerm.length >= this.minimumLengthSearchTerm
+    },
+    filteredFrames() {
+      return this.isFiltering
         ? this.frames.filter((f) =>
             f.shortName.toLowerCase().includes(this.searchTerm.toLowerCase()),
           )
@@ -76,6 +104,17 @@ export default {
     },
   },
   methods: {
+    framesOfType(frameTypeId) {
+      return this.filteredFrames.filter((f) => f.typeId == frameTypeId)
+    },
+    framesWithoutSubType(frameTypeId) {
+      return this.framesOfType(frameTypeId).filter(
+        (f) => f.typeId != 'fact' || f.subTypeIds.length == 0,
+      )
+    },
+    framesOfSubType(subTypeId) {
+      return this.framesOfType('fact').filter((f) => f.subTypeIds.includes(subTypeId))
+    },
     onClick(frame) {
       if (this.addingAnnotationToExistingFrame) {
         //add annotation to this frame
@@ -108,20 +147,50 @@ export default {
 </script>
 
 <style lang="css" scoped>
-.class-label {
-  text-transform: uppercase;
+.frames-list {
+  padding: 4px 8px 16px;
 }
 
-.fact-container {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+.group {
+  padding: 8px 0 4px;
 }
 
-.chips {
+.group + .group {
+  border-top: 1px solid var(--iou-text-lightest);
+}
+
+.group__head,
+.subgroup__head {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+.group__label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.group__empty {
+  padding: 0 8px 4px 26px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--iou-text-light);
+}
+
+.subgroup {
+  margin-left: 10px;
+}
+
+.subgroup__head {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--iou-text-light);
+}
+
+.subgroup--empty .subgroup__head {
+  opacity: 0.6;
+  font-weight: 400;
 }
 </style>

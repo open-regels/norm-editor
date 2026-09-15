@@ -1,111 +1,92 @@
 <template>
-  <q-card flat bordered class="my-card">
-    <q-card-section>
-      <div class="row items-center">
-        <div class="col-2">
-          FACT
-          {{
-            frame.subTypeId ? 'of sub-type ' + frameTypes.fact.subTypes[frame.subTypeId].label : ''
-          }}
-        </div>
-        <div class="col q-gutter-sm">
-          <q-btn
-            size="sm"
-            round
-            v-for="(subType, subTypeId) in frameTypes.fact.subTypes"
-            :color="frame.subTypeIds.includes(subTypeId) ? colors[subTypeId] : 'grey-6'"
-            :icon="icons[subTypeId]"
-            @click="setSubType(subTypeId)"
-          >
-            <q-tooltip class="text-subtitle2">
-              <div v-if="frame.subTypeIds.includes(subTypeId)">
-                Remove subtype {{ subType.label }} from fact
-              </div>
-              <div v-else>Add subtype {{ subType.label }} to fact</div>
-            </q-tooltip>
-          </q-btn>
-        </div>
-        <div class="col">
-          <template v-if="sentences?.length == 0">
-            <div class="text-italic">No source added yet</div>
-          </template>
-          <template v-else>
-            <q-btn size="sm" flat @click="scrollToSource">Scroll to source</q-btn>
-          </template>
-        </div>
-        <div class="col-1">
-          <q-btn
-            size="sm"
-            round
-            flat
-            color="primary"
-            icon="mdi-comment-text-outline"
-            @click="showComments = !showComments"
-          >
-            <q-badge v-if="frame.comments.length > 0" color="primary" floating>{{
-              frame.comments.length
-            }}</q-badge>
-            <q-tooltip class="text-subtitle2"> Comments </q-tooltip>
-          </q-btn>
-        </div>
-      </div>
-      <q-input
-        v-model="frame.shortName"
-        label="Short name"
-        input-style="font-size: 12pt; font-weight:bold"
-      />
-      <q-input v-model="frame.fullName" label="Full name" autogrow />
-    </q-card-section>
-    <q-card-section v-if="frame.isComplex">
-      <div class="label">Subdivision</div>
-      <TreeviewBooleanConstruct :boolean-construct="frame.subdivision"></TreeviewBooleanConstruct>
-    </q-card-section>
+  <div v-if="frame" class="frame-form">
+    <div class="frame-form__head">
+      <span class="frame-form__type" :class="`bg-${frameColor}`">Fact</span>
+      <q-space />
+      <q-btn
+        flat
+        dense
+        no-caps
+        size="sm"
+        color="primary"
+        icon="mdi-crosshairs-gps"
+        label="Show in source"
+        :disable="sentences.length == 0"
+        @click="scrollToSource"
+      >
+        <q-tooltip v-if="sentences.length == 0" class="iou-tip">
+          This fact is not linked to source text yet
+        </q-tooltip>
+      </q-btn>
+      <q-btn flat round dense color="primary" icon="mdi-comment-text-outline" @click="showComments = !showComments">
+        <q-badge v-if="frame.comments.length > 0" color="accent" floating>{{ frame.comments.length }}</q-badge>
+        <q-tooltip class="iou-tip">Comments</q-tooltip>
+      </q-btn>
+    </div>
+    <div class="frame-form__section">
+      <q-input v-model="frame.shortName" label="Short name" input-style="font-weight: 600" />
+      <q-input v-model="frame.fullName" label="Full name" autogrow class="q-mt-sm" />
+    </div>
 
-    <q-card-actions align="right">
-      <template v-if="frameIsBeingDeleted">
-        <div class="q-mr-sm">Are you sure you want to delete this frame?</div>
-        <q-btn color="negative" @click="deleteFrame"
-          >Yes
-          <q-tooltip class="text-subtitle2"> Delete this frame </q-tooltip>
-        </q-btn>
-        <q-btn color="primary" @click="frameIsBeingDeleted = false">No</q-btn>
-      </template>
-      <template v-else>
-        <q-btn color="negative" @click="frameIsBeingDeleted = true">Delete</q-btn>
-        <q-btn color="primary" @click="closeFrame"
-          >Close
-          <q-tooltip class="text-subtitle2"> Any changes have been saved </q-tooltip>
-        </q-btn>
-      </template>
-    </q-card-actions>
-    <div class="flex flex-row items-center">
-      <div class="frame-id">Frame id: {{ frame.id }}</div>
-      <div class="col">
-        <q-btn
-          size="sm"
-          round
-          flat
-          color="primary"
-          :icon="
-            idIsCopiedToClipboard
-              ? 'mdi-clipboard-check-outline'
-              : 'mdi-clipboard-arrow-left-outline'
-          "
-          @click="copyIdToClipboard"
-        >
-          <q-tooltip class="text-subtitle2">
-            {{ idIsCopiedToClipboard ? 'Copied' : 'Copy to clipboard' }}
-          </q-tooltip>
-        </q-btn>
+    <div class="frame-form__section">
+      <div class="frame-form__section-head">
+        <span class="iou-group-label">Subtypes</span>
+      </div>
+      <div class="frame-form__hint q-mb-sm">What kind of fact is this? Choose one or more.</div>
+      <div class="row q-gutter-xs">
+        <q-chip
+          v-for="(subType, subTypeId) in frameTypes.fact.subTypes"
+          :key="subTypeId"
+          clickable
+          dense
+          square
+          :outline="!frame.subTypeIds.includes(subTypeId)"
+          :color="frame.subTypeIds.includes(subTypeId) ? colors[subTypeId] : 'grey-7'"
+          :text-color="frame.subTypeIds.includes(subTypeId) ? 'white' : 'grey-8'"
+          :icon="frame.subTypeIds.includes(subTypeId) ? 'mdi-check' : icons[subTypeId]"
+          :label="subType.label"
+          :aria-pressed="frame.subTypeIds.includes(subTypeId)"
+          @click="setSubType(subTypeId)"
+        />
       </div>
     </div>
-  </q-card>
+
+    <div v-if="frame.isComplex" class="frame-form__section">
+      <div class="frame-form__section-head">
+        <span class="iou-group-label">Subdivision</span>
+      </div>
+      <TreeviewBooleanConstruct :boolean-construct="frame.subdivision"></TreeviewBooleanConstruct>
+    </div>
+
+    <div class="frame-form__foot">
+      <template v-if="frameIsBeingDeleted">
+        <div class="text-negative text-weight-medium">Delete this fact?</div>
+        <q-space />
+        <q-btn flat no-caps color="primary" label="Keep" @click="frameIsBeingDeleted = false" />
+        <q-btn unelevated no-caps color="negative" label="Delete" @click="deleteFrame" />
+      </template>
+      <template v-else>
+        <div class="frame-form__id">
+          <span class="ellipsis">{{ frame.id }}</span>
+          <q-btn size="sm" round flat dense color="grey-7"
+            :icon="idIsCopiedToClipboard ? 'mdi-clipboard-check-outline' : 'mdi-content-copy'"
+            @click="copyIdToClipboard">
+            <q-tooltip class="iou-tip">{{ idIsCopiedToClipboard ? 'Copied' : 'Copy frame id' }}</q-tooltip>
+          </q-btn>
+        </div>
+        <q-btn flat no-caps color="negative" icon="mdi-delete-outline" label="Delete" @click="frameIsBeingDeleted = true" />
+        <q-btn unelevated no-caps color="primary" label="Close" @click="closeFrame">
+          <q-tooltip class="iou-tip">Changes are saved as you type</q-tooltip>
+        </q-btn>
+      </template>
+    </div>
+  </div>
 
   <CommentsList :fact="frame" :showComments="showComments" @closed="showComments = false" />
 </template>
 
 <script>
-import { icons, colors } from '../helpers/config.js'
+import { icons, colors, getFrameColor } from '../helpers/config.js'
 import CommentsList from './CommentsList.vue'
 import SentenceList from './SentenceList.vue'
 import BooleanConstructPanel from './BooleanConstructPanel.vue'
@@ -137,6 +118,9 @@ export default {
     },
     frame() {
       return this.store.frameBeingEdited
+    },
+    frameColor() {
+      return getFrameColor(this.frame)
     },
     sentences() {
       return this.sourceDocuments.map((doc) => doc.getSentencesForFrame(this.frame)).flat()
@@ -186,10 +170,3 @@ export default {
   components: { TreeviewBooleanConstruct, BooleanConstructPanel, CommentsList, SentenceList },
 }
 </script>
-
-<style>
-.frame-id {
-  font-size: 9pt;
-  margin-left: 6px;
-}
-</style>
