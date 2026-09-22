@@ -314,10 +314,14 @@ app.post('/api/getSource', cors(corsOptions), async (req, res) => {
 });
 
 // Only start the HTTP server when run directly (node src/app.js), not when this
-// module is imported by tests.
-app.listen(port, () => {
-    console.log(`Backend server running at http://localhost:${port}`);
-});
+// module is imported by tests. Vitest sets VITEST in every worker; checking
+// process.argv[1] instead would also skip it under pm2-runtime, which is how the
+// container starts this file.
+if (!process.env.VITEST) {
+    app.listen(port, () => {
+        console.log(`Backend server running at http://localhost:${port}`);
+    });
+}
 
 export { app };
 
