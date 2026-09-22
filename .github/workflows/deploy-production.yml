@@ -1,0 +1,93 @@
+name: Deploy to production
+
+# Promotes a commit acceptance already runs: no build, no tests of its own. The
+# images tagged with that sha were built and tested by deploy-acceptance.yml, and
+# rolling out those same images is the point -- a rebuild would ship something
+# acceptance never ran.
+#
+# Run it from the Actions tab with the full sha acceptance is running. The deploy
+# changes images only (scripts/roll-images.sh); infrastructure changes still go
+# through ./deploy.sh, with IMAGE_TAG set to the sha production runs.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Full commit sha to promote (40 hex characters); it must be on main and built by the acceptance workflow'
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY_NAME: dcr2regelc1427
+  RESOURCE_GROUP: regels-production-rg
+  SITE_URL: https://norm-editor.open-regels.nl
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    # Give the production environment required reviewers in the repository
+    # settings, and a run waits here for approval before it touches Azure.
+    environment:
+      name: production
+      url: https://norm-editor.open-regels.nl
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # A full sha only: a short one is ambiguous, and the images are tagged with
+      # the full one. And only a commit on main, so a branch that never went
+      # through review or acceptance cannot be promoted by typing its sha.
+      - name: Check the commit
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if ! printf '%s' "$SHA" | grep -qE '^[0-9a-f]{40}$'; then
+            echo "❌ '$SHA' is not a full 40-character commit sha"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "❌ $SHA is not on main"
+            exit 1
+          fi
+          git log -1 --format='Promoting %H%n  %s%n  %an, %ci' "$SHA"
+
+      # The production identity needs AcrPull on the registry (to confirm the
+      # images exist) and Container Apps Contributor on regels-production-rg.
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Roll out to production
+        env:
+          SHA: ${{ inputs.sha }}
+          RUN: ${{ github.run_number }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: REVISION_SUFFIX="r${SHA:0:7}-$RUN-$ATTEMPT" ./scripts/roll-images.sh "$RESOURCE_GROUP" "$SHA"
+
+      - name: Smoke test through the App Gateway
+        run: |
+          for path in / /api/test; do
+            for i in $(seq 1 10); do
+              code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" "$SITE_URL$path" || true)
+              [ "$code" = "200" ] && { echo "✅ $SITE_URL$path"; continue 2; }
+              echo "Attempt $i/10: $SITE_URL$path returned HTTP ${code:-none}"
+              sleep 10
+            done
+            echo "❌ $SITE_URL$path did not return 200"
+            exit 1
+          done

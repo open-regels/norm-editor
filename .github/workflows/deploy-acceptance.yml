@@ -1,0 +1,184 @@
+name: Deploy to acceptance
+
+# Every push to main is tested, built into six images tagged with its full commit
+# sha, and rolled out to acceptance. Production never builds: deploy-production.yml
+# promotes a sha this workflow already built, so what reaches production is the
+# exact image acceptance ran, not a rebuild of the same source.
+#
+# The deploy changes images only (scripts/roll-images.sh). Infrastructure,
+# secrets and the App Gateway certificate still go through ./deploy.sh by hand;
+# pass it IMAGE_TAG=<the sha running now>, or it rolls every app back to
+# whatever `latest` points at.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# One acceptance deploy at a time, and never cancelled halfway: a rollout stopped
+# between two apps leaves the environment split across two commits. A queued run
+# is replaced by a newer one, which is what the next push wants anyway.
+concurrency:
+  group: deploy-acceptance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY_NAME: dcr2regelc1427
+  RESOURCE_GROUP: regels-acceptance-rg
+  SITE_URL: https://acc.norm-editor.open-regels.nl
+
+jobs:
+  # The same five suites .gitlab-ci.yml runs, and a failure in any one stops the
+  # deploy.
+  test-node:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, gui]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          # The version both Dockerfiles build on (node:24.13.0).
+          node-version: 24.13.0
+          cache: npm
+          cache-dependency-path: ${{ matrix.component }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.component }}
+        run: npm ci
+
+      - name: Unit tests
+        working-directory: ${{ matrix.component }}
+        run: npm test
+
+  test-python:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [unwrap_api, wrap_up_api, nlp_api/API_NLP]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          # The version .gitlab-ci.yml tests on and the requirements are compiled for.
+          python-version: 3.14.6
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.component }}
+        run: |
+          # nlp_api's tests import only labeling.py, never torch or transformers
+          # (see test_labeling.py), and its full requirements pull several GB of
+          # CUDA wheels onto the runner. So it gets pytest alone, at the pinned
+          # version. The other two install everything, as .gitlab-ci.yml does.
+          if [ "$COMPONENT" = "nlp_api/API_NLP" ]; then
+            pip install "$(grep '^pytest==' requirements-dev.txt)"
+          else
+            pip install -r requirements.txt -r requirements-dev.txt
+          fi
+        env:
+          COMPONENT: ${{ matrix.component }}
+
+      - name: Unit tests
+        working-directory: ${{ matrix.component }}
+        run: python -m pytest
+
+  deploy:
+    needs: [test-node, test-python]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Mints the OIDC token azure/login exchanges for an ARM token.
+      id-token: write
+    environment:
+      name: acceptance
+      url: https://acc.norm-editor.open-regels.nl
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # generate-changelog.mjs reads the whole history and its tags.
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.13.0
+
+      # OIDC, so no client secret or registry password is stored here. The
+      # acceptance identity needs AcrPush on the registry and Container Apps
+      # Contributor on regels-acceptance-rg; see README "Deploying from GitHub".
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Log in to the registry
+        run: az acr login --name "$REGISTRY_NAME"
+
+      - name: Generate changelog
+        run: ./scripts/generate-changelog.mjs && mv ./changelog.json gui/public
+
+      # Tagged with the full sha only, never `latest`. latest is shared by both
+      # environments and by .gitlab-ci.yml, so it cannot say which build either
+      # environment runs; the sha can, and it is what production promotes.
+      - name: Build and push images
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          registry="$REGISTRY_NAME.azurecr.io"
+          # image name -> build context, as in .gitlab-ci.yml
+          while read -r name context; do
+            image="$registry/interpretation-editor-$name:$SHA"
+            echo "::group::$name ($context)"
+            docker build --label "org.opencontainers.image.revision=$SHA" -t "$image" "$context"
+            docker push "$image"
+            echo "::endgroup::"
+          done <<'EOF'
+          backend backend
+          gui gui
+          nlp-api nlp_api/API_NLP
+          unwrap-api unwrap_api
+          wrap-up-api wrap_up_api
+          nginx nginx
+          EOF
+
+      - name: Roll out to acceptance
+        env:
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: REVISION_SUFFIX="r${SHA:0:7}-$RUN-$ATTEMPT" ./scripts/roll-images.sh "$RESOURCE_GROUP" "$SHA"
+
+      # roll-images.sh has already seen every revision come up healthy. This
+      # checks the path a user takes: App Gateway -> nginx -> gui and the API proxy.
+      - name: Smoke test through the App Gateway
+        run: |
+          for path in / /api/test; do
+            for i in $(seq 1 10); do
+              code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" "$SITE_URL$path" || true)
+              [ "$code" = "200" ] && { echo "✅ $SITE_URL$path"; continue 2; }
+              echo "Attempt $i/10: $SITE_URL$path returned HTTP ${code:-none}"
+              sleep 10
+            done
+            echo "❌ $SITE_URL$path did not return 200"
+            exit 1
+          done

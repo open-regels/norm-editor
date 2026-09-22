@@ -1,0 +1,197 @@
+name: Renew SSL certificate
+
+# Issues a Let's Encrypt certificate with scripts/issue-cert.sh and installs it
+# on the environment's Application Gateway, replacing `appGwSslCert` in place.
+# No bicep run: only the certificate changes.
+#
+# A runner starts with an empty certs/ directory, so certbot's own "more than
+# 30 days left, skip" never applies here: every run that reaches issue-cert.sh
+# gets a new certificate. The workflow therefore reads the certificate the site
+# serves right now and renews only inside the last 30 days, or when forced. That
+# keeps the weekly schedule well inside Let's Encrypt's limit of five identical
+# certificates a week.
+#
+# ./deploy.sh still sets the certificate from SSL_CERTIFICATE_DATA on every run,
+# so a manual deploy must be given a current one (run issue-cert.sh first), or
+# it puts an older certificate back.
+on:
+  schedule:
+    # Mondays 04:17 UTC. Weekly with a 30-day window gives four chances before
+    # a certificate expires.
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to renew'
+        type: choice
+        options: [both, acceptance, production]
+        default: both
+      force:
+        description: 'Renew even if the current certificate has more than 30 days left'
+        type: boolean
+        default: false
+
+concurrency:
+  group: renew-certificate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DNS_ZONE_NAME: norm-editor.open-regels.nl
+  DNS_RESOURCE_GROUP: regels-general-rg
+  APP_GATEWAY: regels-appgw
+  CERT_NAME: appGwSslCert
+  RENEW_WITHIN_DAYS: 30
+
+jobs:
+  renew:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # One OIDC token for azure/login, a second one for certbot's DNS challenge.
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        environment: ${{ fromJSON((github.event_name == 'schedule' || inputs.environment == 'both') && '["acceptance","production"]' || format('["{0}"]', inputs.environment)) }}
+    # The same environments, and so the same identities, as the deploy
+    # workflows. If production has required reviewers, a scheduled run waits
+    # for approval there too.
+    environment:
+      name: ${{ matrix.environment }}
+      url: ${{ matrix.environment == 'production' && 'https://norm-editor.open-regels.nl' || 'https://acc.norm-editor.open-regels.nl' }}
+    env:
+      ENVIRONMENT: ${{ matrix.environment }}
+    steps:
+      - name: Decide whether to renew
+        id: check
+        env:
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          if [ "$ENVIRONMENT" = "production" ]; then domain="$DNS_ZONE_NAME"; else domain="acc.$DNS_ZONE_NAME"; fi
+          echo "domain=$domain" >> "$GITHUB_OUTPUT"
+          echo "DOMAIN=$domain" >> "$GITHUB_ENV"
+
+          served=$(echo | openssl s_client -connect "$domain:443" -servername "$domain" 2>/dev/null \
+            | openssl x509 2>/dev/null || true)
+          if [ -z "$served" ]; then
+            echo "Could not read the certificate $domain serves; renewing."
+            echo "renew=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$domain serves a certificate valid until $(printf '%s\n' "$served" | openssl x509 -noout -enddate | cut -d= -f2)"
+
+          if [ "$FORCE" = "true" ]; then
+            echo "Forced; renewing."
+            echo "renew=true" >> "$GITHUB_OUTPUT"
+          elif ! printf '%s\n' "$served" | openssl x509 -noout -checkend $(( RENEW_WITHIN_DAYS * 86400 )) >/dev/null; then
+            echo "Fewer than $RENEW_WITHIN_DAYS days left; renewing."
+            echo "renew=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "More than $RENEW_WITHIN_DAYS days left; nothing to do."
+            echo "renew=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout code
+        if: steps.check.outputs.renew == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The identity needs DNS Zone Contributor on the zone (for the DNS-01
+      # challenge) and Network Contributor on regels-<environment>-rg (to update
+      # the App Gateway); see README "Renewing the certificate from GitHub".
+      - name: Log in to Azure
+        if: steps.check.outputs.renew == 'true'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Issue the certificate
+        if: steps.check.outputs.renew == 'true'
+        env:
+          EMAIL: ${{ vars.LETSENCRYPT_EMAIL }}
+          SP_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          SP_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          SP_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          if [ -z "$EMAIL" ]; then
+            echo "❌ Set the LETSENCRYPT_EMAIL repository variable (Let's Encrypt sends expiry notices there)"
+            exit 1
+          fi
+
+          # The PFX password is made here, so it can be masked before anything
+          # could print it, and handed to the upload step through a file.
+          PFX_PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$PFX_PASSWORD"
+
+          # certbot authenticates as the same identity azure/login used, with a
+          # fresh GitHub OIDC token of its own (issue-cert.sh's federated mode).
+          SP_FEDERATED_TOKEN=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" | jq -r .value)
+          echo "::add-mask::$SP_FEDERATED_TOKEN"
+
+          certs="$RUNNER_TEMP/certs"
+          PFX_PASSWORD="$PFX_PASSWORD" SP_FEDERATED_TOKEN="$SP_FEDERATED_TOKEN" \
+          RESOURCE_GROUP="$DNS_RESOURCE_GROUP" OUTPUT_DIR="$certs" PRINT_EXPORTS=0 \
+            ./scripts/issue-cert.sh
+
+          umask 077
+          printf '%s' "$PFX_PASSWORD" > "$RUNNER_TEMP/pfx-password"
+
+      - name: Check the new certificate
+        if: steps.check.outputs.renew == 'true'
+        run: |
+          pfx="$RUNNER_TEMP/certs/cert.pfx"
+          cert=$(openssl pkcs12 -in "$pfx" -nokeys -clcerts -passin "file:$RUNNER_TEMP/pfx-password" | openssl x509)
+          printf '%s\n' "$cert" | openssl x509 -noout -subject -enddate -ext subjectAltName
+          if ! printf '%s\n' "$cert" | openssl x509 -noout -checkhost "$DOMAIN" | grep -q 'does match'; then
+            echo "❌ The new certificate does not cover $DOMAIN"
+            exit 1
+          fi
+          if ! printf '%s\n' "$cert" | openssl x509 -noout -checkend $(( 60 * 86400 )) >/dev/null; then
+            echo "❌ The new certificate expires within 60 days; certbot did not issue a fresh one"
+            exit 1
+          fi
+          printf '%s\n' "$cert" | openssl x509 -noout -enddate | cut -d= -f2 > "$RUNNER_TEMP/new-enddate"
+
+      - name: Install on the Application Gateway
+        if: steps.check.outputs.renew == 'true'
+        run: |
+          # Replaces the certificate the HTTPS listener already references, so no
+          # listener or rule changes. Applying it rewrites the gateway, which
+          # takes a few minutes; the command waits for it.
+          az network application-gateway ssl-cert update \
+            --resource-group "regels-$ENVIRONMENT-rg" \
+            --gateway-name "$APP_GATEWAY" \
+            --name "$CERT_NAME" \
+            --cert-file "$RUNNER_TEMP/certs/cert.pfx" \
+            --cert-password "$(cat "$RUNNER_TEMP/pfx-password")" \
+            --output none
+          echo "✅ $CERT_NAME updated on regels-$ENVIRONMENT-rg/$APP_GATEWAY"
+
+      - name: Verify the site serves it
+        if: steps.check.outputs.renew == 'true'
+        run: |
+          expected=$(cat "$RUNNER_TEMP/new-enddate")
+          for i in $(seq 1 12); do
+            served=$(echo | openssl s_client -connect "$DOMAIN:443" -servername "$DOMAIN" 2>/dev/null \
+              | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2 || true)
+            if [ "$served" = "$expected" ]; then
+              echo "✅ $DOMAIN serves the new certificate (valid until $served)"
+              exit 0
+            fi
+            echo "Attempt $i/12: $DOMAIN serves ${served:-nothing readable}, expected $expected"
+            sleep 15
+          done
+          echo "❌ $DOMAIN is not serving the new certificate"
+          exit 1
+
+      - name: Remove the certificate from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/certs" "$RUNNER_TEMP/pfx-password" "$RUNNER_TEMP/new-enddate"
