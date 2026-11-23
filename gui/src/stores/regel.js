@@ -278,7 +278,7 @@ export const useRegelStore = defineStore('regel', {
     },
 
     async createSourceDocFromJsonLD(jsonLdObject) {
-      const sourceDoc = new SourceDocument(jsonLdObject.body)
+      const sourceDoc = new SourceDocument(jsonLdObject)
       //todo: check if sourceDoc is already in list
       this.$state.sourceDocuments.push(sourceDoc)
       //sort alphabetically on title
