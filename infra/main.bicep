@@ -76,7 +76,7 @@ module resources 'resources.bicep' = {
   params: {
     name: name
     acrPullIdentity: containerRegistry.outputs.acrPullIdentity
-    environment: environment
+    // environment: environment
     location: location
     imageTag: imageTag
     triplyKeyR: triplyKeyR
