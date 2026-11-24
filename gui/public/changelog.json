@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T13:13:59.592Z",
+  "generatedAt": "2026-11-24T09:48:34.161Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
@@ -11,8 +11,21 @@
   "releases": [
     {
       "version": "Unreleased",
-      "date": "2026-09-15T11:00:19+02:00",
+      "date": "2026-11-23T14:13:59+01:00",
       "changes": {
+        "fix": [
+          {
+            "hash": "829584ebf596a842893effada7ddaefbc70092ed",
+            "shortHash": "829584e",
+            "type": "fix",
+            "scope": null,
+            "breaking": false,
+            "subject": "fix: remove reference to body in Json.",
+            "description": "remove reference to body in Json.",
+            "author": "Peter de Ruijter",
+            "date": "2026-11-23T14:13:59+01:00"
+          }
+        ],
         "style": [
           {
             "hash": "c47096b794af11e937bbf5970b136d1507d4f2c7",
@@ -28,6 +41,17 @@
         ]
       },
       "commits": [
+        {
+          "hash": "829584ebf596a842893effada7ddaefbc70092ed",
+          "shortHash": "829584e",
+          "type": "fix",
+          "scope": null,
+          "breaking": false,
+          "subject": "fix: remove reference to body in Json.",
+          "description": "remove reference to body in Json.",
+          "author": "Peter de Ruijter",
+          "date": "2026-11-23T14:13:59+01:00"
+        },
         {
           "hash": "c47096b794af11e937bbf5970b136d1507d4f2c7",
           "shortHash": "c47096b",
