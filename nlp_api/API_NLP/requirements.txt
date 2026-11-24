@@ -35,6 +35,8 @@ fsspec==2026.6.0
     # via
     #   huggingface-hub
     #   torch
+gunicorn==27.0.1
+    # via nlp-api (pyproject.toml)
 h11==0.16.0
     # via httpcore
 hf-xet==1.5.2

@@ -10,170 +10,141 @@ variables:
   LATEST_TAG: "latest"
   ACR_REGISTRY_LOGIN_SERVER: $ACR_REGISTRY_USERNAME.azurecr.io
 
-before_script:
-  - printf '%s' "$ACR_REGISTRY_PASSWORD" | docker login "$ACR_REGISTRY_LOGIN_SERVER" -u "$ACR_REGISTRY_USERNAME" --password-stdin
-
-# Backend service
-build_backend:
+# Build template
+# Builds, tags and pushes one image. Jobs set SERVICE (image name suffix) and CONTEXT (build dir).
+.build_image:
   stage: build
   image: docker:latest
   services:
     - docker:dind
+  before_script:
+    - printf '%s' "$ACR_REGISTRY_PASSWORD" | docker login "$ACR_REGISTRY_LOGIN_SERVER" -u "$ACR_REGISTRY_USERNAME" --password-stdin
   script:
-    - cd backend
-    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$IMAGE_TAG .
-    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$LATEST_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$IMAGE_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-backend:$LATEST_TAG
-  only:
-    - main
-    - develop
-    - tags
+    - cd $CONTEXT
+    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-$SERVICE:$IMAGE_TAG .
+    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-$SERVICE:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-$SERVICE:$LATEST_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-$SERVICE:$IMAGE_TAG
+    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-$SERVICE:$LATEST_TAG
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_TAG
 
-# GUI service
+# Each build waits only for the checks that cover its own code.
+build_backend:
+  extends: .build_image
+  variables:
+    SERVICE: backend
+    CONTEXT: backend
+  needs: [test_backend, lint_node, secret_scan]
+
 build_gui:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
+  extends: .build_image
+  variables:
+    SERVICE: gui
+    CONTEXT: gui
   script:
     - ./scripts/generate-changelog.mjs && mv ./changelog.json gui/public
-    - cd gui
-    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG .
-    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$LATEST_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$IMAGE_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-gui:$LATEST_TAG
-  only:
-    - main
-    - develop
-    - tags
+    - !reference [.build_image, script]
+  needs: [test_gui, lint_node, secret_scan]
 
-# NLP API service
 build_nlp_api:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - cd nlp_api/API_NLP
-    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$IMAGE_TAG .
-    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$LATEST_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$IMAGE_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nlp-api:$LATEST_TAG
-  only:
-    - main
-    - develop
-    - tags
+  extends: .build_image
+  variables:
+    SERVICE: nlp-api
+    CONTEXT: nlp_api/API_NLP
+  needs: [test_nlp_api, lint_python, secret_scan]
 
-# Unwrap API service
-build_unwrap_api:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - cd unwrap_api
-    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$IMAGE_TAG .
-    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$LATEST_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$IMAGE_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-unwrap-api:$LATEST_TAG
-  only:
-    - main
-    - develop
-    - tags
-
-# Wrap Up API service
-build_wrap_up_api:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - cd wrap_up_api
-    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$IMAGE_TAG .
-    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$LATEST_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$IMAGE_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-wrap-up-api:$LATEST_TAG
-  only:
-    - main
-    - develop
-    - tags
+build_rdf_api:
+  extends: .build_image
+  variables:
+    SERVICE: rdf-api
+    CONTEXT: rdf_api
+  needs: [test_rdf_api, test_contracts, lint_python, secret_scan]
 
 build_nginx:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
+  extends: .build_image
+  variables:
+    SERVICE: nginx
+    CONTEXT: nginx
+  needs: []
+
+# Test templates
+.test_node:
+  stage: test
+  image: node:24
   script:
-    - cd nginx
-    - docker build -t $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$IMAGE_TAG .
-    - docker tag $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$IMAGE_TAG $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$LATEST_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$IMAGE_TAG
-    - docker push $ACR_REGISTRY_LOGIN_SERVER/interpretation-editor-nginx:$LATEST_TAG
-  only:
-    - main
-    - develop
-    - tags
+    - cd $TEST_DIR
+    - npm i
+    - npm test
+
+.test_python:
+  stage: test
+  image: python:3.14.6
+  script:
+    - cd $TEST_DIR
+    - pip install -r requirements.txt -r requirements-dev.txt
+    - pytest
 
 test_gui:
-  stage: test
-  image: node:24
-  services:
-    - docker:dind
-  before_script:
-    - echo "none"
-  script:
-    - cd gui
-    - npm i
-    - npm test
+  extends: .test_node
+  variables:
+    TEST_DIR: gui
 
 test_backend:
-  stage: test
-  image: node:24
-  services:
-    - docker:dind
-  before_script:
-    - echo "none"
-  script:
-    - cd backend
-    - npm i
-    - npm test
+  extends: .test_node
+  variables:
+    TEST_DIR: backend
 
-test_wrap_up_api:
-  stage: test
-  image: python:3.14.6
-  services:
-    - docker:dind
-  before_script:
-    - echo "none"
-  script:
-    - cd wrap_up_api
-    - pip install -r requirements.txt -r requirements-dev.txt
-    - pytest
-
-test_unwrap_api:
-  stage: test
-  image: python:3.14.6
-  services:
-    - docker:dind
-  before_script:
-    - echo "none"
-  script:
-    - cd unwrap_api
-    - pip install -r requirements.txt -r requirements-dev.txt
-    - pytest
+test_rdf_api:
+  extends: .test_python
+  variables:
+    TEST_DIR: rdf_api
 
 test_nlp_api:
+  extends: .test_python
+  variables:
+    TEST_DIR: nlp_api/API_NLP
+
+test_contracts:
   stage: test
   image: python:3.14.6
-  services:
-    - docker:dind
-  before_script:
-    - echo "none"
   script:
-    - cd nlp_api/API_NLP
-    - pip install -r requirements.txt -r requirements-dev.txt
-    - pytest
+    - pip install jsonschema==4.26.0 pytest==9.2.0 openapi-spec-validator==0.9.0 pyyaml==6.0.4
+    - pytest contracts
+
+lint_python:
+  stage: test
+  image: python:3.14.6
+  script:
+    - pip install ruff==0.17.6
+    - ruff check . && ruff format --check .
+
+lint_node:
+  stage: test
+  image: node:24
+  cache:
+    key:
+      files:
+        - backend/package-lock.json
+        - gui/package-lock.json
+    paths:
+      - .npm/
+  script:
+    - cd backend
+    - npm ci --cache $CI_PROJECT_DIR/.npm --prefer-offline
+    - npm run lint
+    - cd ../gui
+    - npm ci --cache $CI_PROJECT_DIR/.npm --prefer-offline
+    - npm run lint
+
+secret_scan:
+  stage: test
+  image:
+    name: zricethezav/gitleaks:v8.30.0
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - gitleaks detect --source . --no-banner --redact
 
 # Azure login
 # Jobs that run `az` commands extend this template. It logs in as the service principal
@@ -209,6 +180,5 @@ azure_login:
   extends: .azure_login
   script:
     - az account show --query "{subscription:name, subscriptionId:id, tenantId:tenantId, user:user.name}" --output table
-  only:
-    - main
-    - develop
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"

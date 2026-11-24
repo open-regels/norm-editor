@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.44.1.10279",
-      "templateHash": "16250151253319783094"
+      "templateHash": "129860424686021409"
     }
   },
   "parameters": {
@@ -15,10 +15,10 @@
         "description": "Name for application"
       }
     },
-    "resourceGroupSuffix": {
+    "environment": {
       "type": "string",
       "metadata": {
-        "description": "Resource group identifier"
+        "description": "App environment"
       }
     },
     "location": {
@@ -30,9 +30,16 @@
     },
     "resourceFullGroupName": {
       "type": "string",
-      "defaultValue": "[format('{0}-{1}', parameters('name'), parameters('resourceGroupSuffix'))]",
+      "defaultValue": "[format('{0}-{1}-rg', parameters('name'), parameters('environment'))]",
       "metadata": {
         "description": "Name of the resource group to create or use"
+      }
+    },
+    "containergeneralResourceGroup": {
+      "type": "string",
+      "defaultValue": "[format('{0}-general-rg', parameters('name'))]",
+      "metadata": {
+        "description": "Name of resource group where the container registry lives."
       }
     },
     "imageTag": {
@@ -100,10 +107,17 @@
       "tags": "[variables('tags')]"
     },
     {
+      "type": "Microsoft.Resources/resourceGroups",
+      "apiVersion": "2021-04-01",
+      "name": "[parameters('containergeneralResourceGroup')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('tags')]"
+    },
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "resources",
-      "resourceGroup": "[parameters('resourceFullGroupName')]",
+      "name": "container",
+      "resourceGroup": "[parameters('containergeneralResourceGroup')]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
@@ -113,29 +127,11 @@
           "location": {
             "value": "[parameters('location')]"
           },
-          "imageTag": {
-            "value": "[parameters('imageTag')]"
-          },
-          "triplyKeyR": {
-            "value": "[parameters('triplyKeyR')]"
-          },
-          "registryPassword": {
-            "value": "[parameters('registryPassword')]"
-          },
           "registryName": {
             "value": "[parameters('registryName')]"
           },
-          "dnsZoneName": {
-            "value": "[parameters('dnsZoneName')]"
-          },
-          "sslCertificateData": {
-            "value": "[parameters('sslCertificateData')]"
-          },
-          "sslCertificatePassword": {
-            "value": "[parameters('sslCertificatePassword')]"
-          },
-          "revisionSuffix": {
-            "value": "[parameters('revisionSuffix')]"
+          "newOrExisting": {
+            "value": "existing"
           }
         },
         "template": {
@@ -145,104 +141,32 @@
             "_generator": {
               "name": "bicep",
               "version": "0.44.1.10279",
-              "templateHash": "6871803010361107931"
+              "templateHash": "8028053162845534260"
             }
           },
           "parameters": {
             "location": {
-              "type": "string"
-            },
-            "imageTag": {
               "type": "string",
-              "defaultValue": "latest",
               "metadata": {
-                "description": "Image tag to deploy. Defaults to latest."
+                "description": "registry location"
               }
-            },
-            "triplyKeyR": {
-              "type": "securestring"
-            },
-            "registryPassword": {
-              "type": "securestring"
             },
             "registryName": {
-              "type": "string"
-            },
-            "dnsZoneName": {
               "type": "string",
               "metadata": {
-                "description": "DNS zone name — the domain to create (e.g. example.com). Must be a domain you own."
+                "description": "registry name across environments"
               }
             },
-            "sslCertificateData": {
-              "type": "securestring",
-              "metadata": {
-                "description": "Base64-encoded PFX certificate for HTTPS termination on the Application Gateway."
-              }
-            },
-            "sslCertificatePassword": {
-              "type": "securestring",
-              "metadata": {
-                "description": "Password for the PFX certificate."
-              }
-            },
-            "revisionSuffix": {
+            "newOrExisting": {
               "type": "string",
-              "defaultValue": "[utcNow('yyyyMMddHHmmss')]",
+              "allowedValues": [
+                "new",
+                "existing"
+              ],
               "metadata": {
-                "description": "Container App revision suffix — must change each deploy to force a new revision and a fresh image pull."
-              }
-            },
-            "vaultName": {
-              "type": "string",
-              "defaultValue": "[format('{0}v', parameters('registryName'))]",
-              "metadata": {
-                "description": "Vault name"
-              }
-            },
-            "storageAccountName": {
-              "type": "string",
-              "defaultValue": "[take(format('regelc{0}', uniqueString(resourceGroup().id)), 24)]",
-              "metadata": {
-                "description": "Storage account for Azure Files shares. Must be globally unique, 3–24 lowercase alphanumeric characters."
-              }
-            },
-            "nlpModelShareName": {
-              "type": "string",
-              "defaultValue": "nlp-models",
-              "metadata": {
-                "description": "Azure Files share holding the NLP model, mounted read-write into nlp-api."
-              }
-            },
-            "nlpModelShareQuota": {
-              "type": "int",
-              "defaultValue": 5,
-              "metadata": {
-                "description": "Quota (GiB) for the NLP model file share."
+                "description": "Determine whether to create a new storage account or use an existing one."
               }
             }
-          },
-          "variables": {
-            "acrServer": "[format('{0}.azurecr.io', parameters('registryName'))]",
-            "appGwName": "regelc-appgw",
-            "revSuffix": "[toLower(format('r{0}', parameters('revisionSuffix')))]",
-            "registries": [
-              {
-                "server": "[variables('acrServer')]",
-                "username": "[parameters('registryName')]",
-                "passwordSecretRef": "registry-password"
-              }
-            ],
-            "commonSecrets": [
-              {
-                "name": "triply-key-r",
-                "value": "[parameters('triplyKeyR')]"
-              },
-              {
-                "name": "registry-password",
-                "value": "[parameters('registryPassword')]"
-              }
-            ]
           },
           "resources": [
             {
@@ -252,6 +176,7 @@
               "location": "[parameters('location')]"
             },
             {
+              "condition": "[equals(parameters('newOrExisting'), 'new')]",
               "type": "Microsoft.ContainerRegistry/registries",
               "apiVersion": "2021-08-01-preview",
               "name": "[parameters('registryName')]",
@@ -286,6 +211,7 @@
               }
             },
             {
+              "condition": "[equals(parameters('newOrExisting'), 'existing')]",
               "type": "Microsoft.Authorization/roleAssignments",
               "apiVersion": "2022-04-01",
               "scope": "[resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName'))]",
@@ -296,10 +222,182 @@
                 "principalType": "ServicePrincipal"
               },
               "dependsOn": [
-                "[resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName'))]",
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull')]"
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull')]",
+                "[resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName'))]"
               ]
+            }
+          ],
+          "outputs": {
+            "acrPullRole": {
+              "type": "object",
+              "value": "[if(not(empty(reference(extensionResourceId(resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName')), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'), 'acrpull')), '2022-04-01', 'full'))), reference(extensionResourceId(resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName')), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'), 'acrpull')), '2022-04-01', 'full'), reference(extensionResourceId(resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName')), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'), 'acrpull')), '2022-04-01', 'full'))]"
             },
+            "acrPullIdentity": {
+              "type": "object",
+              "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'), '2023-01-31', 'full')]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[subscriptionResourceId('Microsoft.Resources/resourceGroups', parameters('containergeneralResourceGroup'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "resources",
+      "resourceGroup": "[parameters('resourceFullGroupName')]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "name": {
+            "value": "[parameters('name')]"
+          },
+          "acrPullIdentity": {
+            "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('containergeneralResourceGroup')), 'Microsoft.Resources/deployments', 'container'), '2025-04-01').outputs.acrPullIdentity.value]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "imageTag": {
+            "value": "[parameters('imageTag')]"
+          },
+          "triplyKeyR": {
+            "value": "[parameters('triplyKeyR')]"
+          },
+          "registryPassword": {
+            "value": "[parameters('registryPassword')]"
+          },
+          "registryName": {
+            "value": "[parameters('registryName')]"
+          },
+          "sslCertificateData": {
+            "value": "[parameters('sslCertificateData')]"
+          },
+          "sslCertificatePassword": {
+            "value": "[parameters('sslCertificatePassword')]"
+          },
+          "revisionSuffix": {
+            "value": "[parameters('revisionSuffix')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.44.1.10279",
+              "templateHash": "6184205682521702319"
+            }
+          },
+          "parameters": {
+            "location": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of app"
+              }
+            },
+            "imageTag": {
+              "type": "string",
+              "defaultValue": "latest",
+              "metadata": {
+                "description": "Image tag to deploy. Defaults to latest."
+              }
+            },
+            "triplyKeyR": {
+              "type": "securestring"
+            },
+            "registryPassword": {
+              "type": "securestring"
+            },
+            "registryName": {
+              "type": "string"
+            },
+            "acrPullIdentity": {
+              "type": "object",
+              "metadata": {
+                "description": "pull identity"
+              }
+            },
+            "sslCertificateData": {
+              "type": "securestring",
+              "metadata": {
+                "description": "Base64-encoded PFX certificate for HTTPS termination on the Application Gateway."
+              }
+            },
+            "sslCertificatePassword": {
+              "type": "securestring",
+              "metadata": {
+                "description": "Password for the PFX certificate."
+              }
+            },
+            "revisionSuffix": {
+              "type": "string",
+              "defaultValue": "[utcNow('yyyyMMddHHmmss')]",
+              "metadata": {
+                "description": "Container App revision suffix — must change each deploy to force a new revision and a fresh image pull."
+              }
+            },
+            "vaultName": {
+              "type": "string",
+              "defaultValue": "[take(format('vault{0}{1}', parameters('name'), uniqueString(resourceGroup().id)), 24)]",
+              "metadata": {
+                "description": "Vault name"
+              }
+            },
+            "storageAccountName": {
+              "type": "string",
+              "defaultValue": "[take(format('{0}{1}', parameters('name'), uniqueString(resourceGroup().id)), 24)]",
+              "metadata": {
+                "description": "Storage account for Azure Files shares. Must be globally unique, 3–24 lowercase alphanumeric characters."
+              }
+            },
+            "nlpModelShareName": {
+              "type": "string",
+              "defaultValue": "nlp-models",
+              "metadata": {
+                "description": "Azure Files share holding the NLP model, mounted read-write into nlp-api."
+              }
+            },
+            "nlpModelShareQuota": {
+              "type": "int",
+              "defaultValue": 5,
+              "metadata": {
+                "description": "Quota (GiB) for the NLP model file share."
+              }
+            }
+          },
+          "variables": {
+            "acrServer": "[format('{0}.azurecr.io', parameters('registryName'))]",
+            "appGwName": "[format('{0}-appgw', parameters('name'))]",
+            "revSuffix": "[toLower(format('r{0}', parameters('revisionSuffix')))]",
+            "registries": [
+              {
+                "server": "[variables('acrServer')]",
+                "username": "[parameters('registryName')]",
+                "passwordSecretRef": "registry-password"
+              }
+            ],
+            "commonSecrets": [
+              {
+                "name": "triply-key-r",
+                "value": "[parameters('triplyKeyR')]"
+              },
+              {
+                "name": "registry-password",
+                "value": "[parameters('registryPassword')]"
+              }
+            ]
+          },
+          "resources": [
             {
               "type": "Microsoft.KeyVault/vaults",
               "apiVersion": "2023-02-01",
@@ -363,7 +461,7 @@
             {
               "type": "Microsoft.OperationalInsights/workspaces",
               "apiVersion": "2022-10-01",
-              "name": "regelc-logs",
+              "name": "[format('{0}-logs', parameters('name'))]",
               "location": "[parameters('location')]",
               "properties": {
                 "sku": {
@@ -375,7 +473,7 @@
             {
               "type": "Microsoft.Network/networkSecurityGroups",
               "apiVersion": "2023-05-01",
-              "name": "regelc-nsg-appgw",
+              "name": "[format('{0}-nsg-appgw', parameters('name'))]",
               "location": "[parameters('location')]",
               "properties": {
                 "securityRules": [
@@ -437,7 +535,7 @@
             {
               "type": "Microsoft.Network/virtualNetworks",
               "apiVersion": "2023-05-01",
-              "name": "regelc-vnet",
+              "name": "[format('{0}-vnet', parameters('name'))]",
               "location": "[parameters('location')]",
               "properties": {
                 "addressSpace": {
@@ -451,7 +549,7 @@
                     "properties": {
                       "addressPrefix": "10.0.0.0/24",
                       "networkSecurityGroup": {
-                        "id": "[resourceId('Microsoft.Network/networkSecurityGroups', 'regelc-nsg-appgw')]"
+                        "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-nsg-appgw', parameters('name')))]"
                       }
                     }
                   },
@@ -472,7 +570,7 @@
                 ]
               },
               "dependsOn": [
-                "[resourceId('Microsoft.Network/networkSecurityGroups', 'regelc-nsg-appgw')]"
+                "[resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-nsg-appgw', parameters('name')))]"
               ]
             },
             {
@@ -513,30 +611,30 @@
             {
               "type": "Microsoft.App/managedEnvironments",
               "apiVersion": "2023-05-01",
-              "name": "regelc-private-env",
+              "name": "[format('{0}-private-env', parameters('name'))]",
               "location": "[parameters('location')]",
               "properties": {
                 "appLogsConfiguration": {
                   "destination": "log-analytics",
                   "logAnalyticsConfiguration": {
-                    "customerId": "[reference(resourceId('Microsoft.OperationalInsights/workspaces', 'regelc-logs'), '2022-10-01').customerId]",
-                    "sharedKey": "[listKeys(resourceId('Microsoft.OperationalInsights/workspaces', 'regelc-logs'), '2022-10-01').primarySharedKey]"
+                    "customerId": "[reference(resourceId('Microsoft.OperationalInsights/workspaces', format('{0}-logs', parameters('name'))), '2022-10-01').customerId]",
+                    "sharedKey": "[listKeys(resourceId('Microsoft.OperationalInsights/workspaces', format('{0}-logs', parameters('name'))), '2022-10-01').primarySharedKey]"
                   }
                 },
                 "vnetConfiguration": {
-                  "infrastructureSubnetId": "[format('{0}/subnets/aca-subnet', resourceId('Microsoft.Network/virtualNetworks', 'regelc-vnet'))]",
+                  "infrastructureSubnetId": "[format('{0}/subnets/aca-subnet', resourceId('Microsoft.Network/virtualNetworks', format('{0}-vnet', parameters('name'))))]",
                   "internal": true
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.OperationalInsights/workspaces', 'regelc-logs')]",
-                "[resourceId('Microsoft.Network/virtualNetworks', 'regelc-vnet')]"
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('{0}-logs', parameters('name')))]",
+                "[resourceId('Microsoft.Network/virtualNetworks', format('{0}-vnet', parameters('name')))]"
               ]
             },
             {
               "type": "Microsoft.App/managedEnvironments/storages",
               "apiVersion": "2023-05-01",
-              "name": "[format('{0}/{1}', 'regelc-private-env', 'nlp-models')]",
+              "name": "[format('{0}/{1}', format('{0}-private-env', parameters('name')), 'nlp-models')]",
               "properties": {
                 "azureFile": {
                   "accountName": "[parameters('storageAccountName')]",
@@ -546,26 +644,26 @@
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
+                "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
                 "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
               ]
             },
             {
               "type": "Microsoft.App/containerApps",
               "apiVersion": "2023-05-01",
-              "name": "unwrap-api",
+              "name": "rdf-api",
               "location": "[parameters('location')]",
               "identity": {
                 "type": "UserAssigned",
                 "userAssignedIdentities": {
-                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'))]": {}
+                  "[format('{0}', parameters('acrPullIdentity').id)]": {}
                 }
               },
               "properties": {
-                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
+                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
                 "configuration": {
                   "registries": "[variables('registries')]",
-                  "secrets": "[variables('commonSecrets')]",
+                  "secrets": "[filter(variables('commonSecrets'), lambda('s', not(equals(lambdaVariables('s').name, 'triply-key-r'))))]",
                   "ingress": {
                     "external": false,
                     "targetPort": 5001,
@@ -577,52 +675,18 @@
                   "revisionSuffix": "[variables('revSuffix')]",
                   "containers": [
                     {
-                      "name": "unwrap-api",
-                      "image": "[format('{0}/interpretation-editor-unwrap-api:{1}', variables('acrServer'), parameters('imageTag'))]",
-                      "env": [
+                      "name": "rdf-api",
+                      "image": "[format('{0}/interpretation-editor-rdf-api:{1}', variables('acrServer'), parameters('imageTag'))]",
+                      "env": "[filter(createArray(createObject('name', 'TRIPLY_ENDPOINT', 'value', 'https://api.open-regels.triply.cc/'), createObject('name', 'TRIPLY_URL', 'value', 'https://open-regels.triply.cc/'), createObject('name', 'TRIPLY_KEY_R', 'secretRef', 'triply-key-r'), createObject('name', 'TRIPLY_DATASET', 'value', 'datasets/TNO/editor/sparql'), createObject('name', 'INT_BACKEND_URL', 'value', format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))), createObject('name', 'NLP_BACKEND_URL', 'value', format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))), createObject('name', 'VERSION', 'value', parameters('imageTag')), createObject('name', 'REPOSITORY_URL', 'value', 'https://git.open-regels.nl/regels/editor'), createObject('name', 'BRANCH', 'value', 'main')), lambda('e', not(equals(lambdaVariables('e').name, 'TRIPLY_KEY_R'))))]",
+                      "probes": [
                         {
-                          "name": "TRIPLY_ENDPOINT",
-                          "value": "https://api.open-regels.triply.cc/"
-                        },
-                        {
-                          "name": "TRIPLY_URL",
-                          "value": "https://open-regels.triply.cc/"
-                        },
-                        {
-                          "name": "TRIPLY_KEY_R",
-                          "secretRef": "triply-key-r"
-                        },
-                        {
-                          "name": "TRIPLY_DATASET",
-                          "value": "datasets/TNO/editor/sparql"
-                        },
-                        {
-                          "name": "INT_BACKEND_URL",
-                          "value": "[format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "UNWRAP_BACKEND_URL",
-                          "value": "[format('http://unwrap-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "NLP_BACKEND_URL",
-                          "value": "[format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "WRAP_UP_BACKEND_URL",
-                          "value": "[format('http://wrap-up-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "VERSION",
-                          "value": "[parameters('imageTag')]"
-                        },
-                        {
-                          "name": "REPOSITORY_URL",
-                          "value": "https://git.open-regels.nl/regels/editor"
-                        },
-                        {
-                          "name": "BRANCH",
-                          "value": "main"
+                          "type": "Liveness",
+                          "httpGet": {
+                            "path": "/health",
+                            "port": 5001
+                          },
+                          "initialDelaySeconds": 10,
+                          "periodSeconds": 30
                         }
                       ],
                       "resources": {
@@ -638,100 +702,7 @@
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull')]",
-                "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]"
-              ]
-            },
-            {
-              "type": "Microsoft.App/containerApps",
-              "apiVersion": "2023-05-01",
-              "name": "wrap-up-api",
-              "location": "[parameters('location')]",
-              "identity": {
-                "type": "UserAssigned",
-                "userAssignedIdentities": {
-                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'))]": {}
-                }
-              },
-              "properties": {
-                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
-                "configuration": {
-                  "registries": "[variables('registries')]",
-                  "secrets": "[variables('commonSecrets')]",
-                  "ingress": {
-                    "external": false,
-                    "targetPort": 5002,
-                    "transport": "http",
-                    "allowInsecure": true
-                  }
-                },
-                "template": {
-                  "revisionSuffix": "[variables('revSuffix')]",
-                  "containers": [
-                    {
-                      "name": "wrap-up-api",
-                      "image": "[format('{0}/interpretation-editor-wrap-up-api:{1}', variables('acrServer'), parameters('imageTag'))]",
-                      "env": [
-                        {
-                          "name": "TRIPLY_ENDPOINT",
-                          "value": "https://api.open-regels.triply.cc/"
-                        },
-                        {
-                          "name": "TRIPLY_URL",
-                          "value": "https://open-regels.triply.cc/"
-                        },
-                        {
-                          "name": "TRIPLY_KEY_R",
-                          "secretRef": "triply-key-r"
-                        },
-                        {
-                          "name": "TRIPLY_DATASET",
-                          "value": "datasets/TNO/editor/sparql"
-                        },
-                        {
-                          "name": "INT_BACKEND_URL",
-                          "value": "[format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "UNWRAP_BACKEND_URL",
-                          "value": "[format('http://unwrap-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "NLP_BACKEND_URL",
-                          "value": "[format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "WRAP_UP_BACKEND_URL",
-                          "value": "[format('http://wrap-up-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "VERSION",
-                          "value": "[parameters('imageTag')]"
-                        },
-                        {
-                          "name": "REPOSITORY_URL",
-                          "value": "https://git.open-regels.nl/regels/editor"
-                        },
-                        {
-                          "name": "BRANCH",
-                          "value": "main"
-                        }
-                      ],
-                      "resources": {
-                        "cpu": "[json('1')]",
-                        "memory": "2Gi"
-                      }
-                    }
-                  ],
-                  "scale": {
-                    "minReplicas": 1,
-                    "maxReplicas": 3
-                  }
-                }
-              },
-              "dependsOn": [
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull')]",
-                "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]"
+                "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]"
               ]
             },
             {
@@ -742,14 +713,14 @@
               "identity": {
                 "type": "UserAssigned",
                 "userAssignedIdentities": {
-                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'))]": {}
+                  "[format('{0}', parameters('acrPullIdentity').id)]": {}
                 }
               },
               "properties": {
-                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
+                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
                 "configuration": {
                   "registries": "[variables('registries')]",
-                  "secrets": "[variables('commonSecrets')]",
+                  "secrets": "[filter(variables('commonSecrets'), lambda('s', not(equals(lambdaVariables('s').name, 'triply-key-r'))))]",
                   "ingress": {
                     "external": false,
                     "targetPort": 8081,
@@ -770,10 +741,21 @@
                     {
                       "name": "nlp-api",
                       "image": "[format('{0}/interpretation-editor-nlp-api:{1}', variables('acrServer'), parameters('imageTag'))]",
-                      "env": "[concat(createArray(createObject('name', 'TRIPLY_ENDPOINT', 'value', 'https://api.open-regels.triply.cc/'), createObject('name', 'TRIPLY_URL', 'value', 'https://open-regels.triply.cc/'), createObject('name', 'TRIPLY_KEY_R', 'secretRef', 'triply-key-r'), createObject('name', 'TRIPLY_DATASET', 'value', 'datasets/TNO/editor/sparql'), createObject('name', 'INT_BACKEND_URL', 'value', format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))), createObject('name', 'UNWRAP_BACKEND_URL', 'value', format('http://unwrap-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))), createObject('name', 'NLP_BACKEND_URL', 'value', format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))), createObject('name', 'WRAP_UP_BACKEND_URL', 'value', format('http://wrap-up-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))), createObject('name', 'VERSION', 'value', parameters('imageTag')), createObject('name', 'REPOSITORY_URL', 'value', 'https://git.open-regels.nl/regels/editor'), createObject('name', 'BRANCH', 'value', 'main')), createArray(createObject('name', 'MODEL_PATH', 'value', '/mnt/models')))]",
+                      "env": "[concat(filter(createArray(createObject('name', 'TRIPLY_ENDPOINT', 'value', 'https://api.open-regels.triply.cc/'), createObject('name', 'TRIPLY_URL', 'value', 'https://open-regels.triply.cc/'), createObject('name', 'TRIPLY_KEY_R', 'secretRef', 'triply-key-r'), createObject('name', 'TRIPLY_DATASET', 'value', 'datasets/TNO/editor/sparql'), createObject('name', 'INT_BACKEND_URL', 'value', format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))), createObject('name', 'NLP_BACKEND_URL', 'value', format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))), createObject('name', 'VERSION', 'value', parameters('imageTag')), createObject('name', 'REPOSITORY_URL', 'value', 'https://git.open-regels.nl/regels/editor'), createObject('name', 'BRANCH', 'value', 'main')), lambda('e', not(equals(lambdaVariables('e').name, 'TRIPLY_KEY_R')))), createArray(createObject('name', 'MODEL_PATH', 'value', '/mnt/models')))]",
+                      "probes": [
+                        {
+                          "type": "Liveness",
+                          "httpGet": {
+                            "path": "/health",
+                            "port": 8081
+                          },
+                          "initialDelaySeconds": 120,
+                          "periodSeconds": 30
+                        }
+                      ],
                       "resources": {
-                        "cpu": "[json('1')]",
-                        "memory": "2Gi"
+                        "cpu": "[json('4')]",
+                        "memory": "8Gi"
                       },
                       "volumeMounts": [
                         {
@@ -790,9 +772,8 @@
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull')]",
-                "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
-                "[resourceId('Microsoft.App/managedEnvironments/storages', 'regelc-private-env', 'nlp-models')]"
+                "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
+                "[resourceId('Microsoft.App/managedEnvironments/storages', format('{0}-private-env', parameters('name')), 'nlp-models')]"
               ]
             },
             {
@@ -803,11 +784,11 @@
               "identity": {
                 "type": "UserAssigned",
                 "userAssignedIdentities": {
-                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'))]": {}
+                  "[format('{0}', parameters('acrPullIdentity').id)]": {}
                 }
               },
               "properties": {
-                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
+                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
                 "configuration": {
                   "registries": "[variables('registries')]",
                   "secrets": "[variables('commonSecrets')]",
@@ -820,6 +801,13 @@
                 },
                 "template": {
                   "revisionSuffix": "[variables('revSuffix')]",
+                  "volumes": [
+                    {
+                      "name": "model-vol",
+                      "storageType": "AzureFile",
+                      "storageName": "nlp-models"
+                    }
+                  ],
                   "containers": [
                     {
                       "name": "backend",
@@ -843,19 +831,11 @@
                         },
                         {
                           "name": "INT_BACKEND_URL",
-                          "value": "[format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "UNWRAP_BACKEND_URL",
-                          "value": "[format('http://unwrap-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
+                          "value": "[format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))]"
                         },
                         {
                           "name": "NLP_BACKEND_URL",
-                          "value": "[format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "WRAP_UP_BACKEND_URL",
-                          "value": "[format('http://wrap-up-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
+                          "value": "[format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))]"
                         },
                         {
                           "name": "VERSION",
@@ -870,6 +850,89 @@
                           "value": "main"
                         }
                       ],
+                      "probes": [
+                        {
+                          "type": "Liveness",
+                          "httpGet": {
+                            "path": "/health",
+                            "port": 3000
+                          },
+                          "initialDelaySeconds": 10,
+                          "periodSeconds": 30
+                        }
+                      ],
+                      "resources": {
+                        "cpu": "[json('2')]",
+                        "memory": "4Gi"
+                      },
+                      "volumeMounts": [
+                        {
+                          "volumeName": "model-vol",
+                          "mountPath": "/mnt/models"
+                        }
+                      ]
+                    }
+                  ],
+                  "scale": {
+                    "minReplicas": 1,
+                    "maxReplicas": 3
+                  }
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
+                "[resourceId('Microsoft.App/managedEnvironments/storages', format('{0}-private-env', parameters('name')), 'nlp-models')]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/containerApps",
+              "apiVersion": "2023-05-01",
+              "name": "web",
+              "location": "[parameters('location')]",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "[format('{0}', parameters('acrPullIdentity').id)]": {}
+                }
+              },
+              "properties": {
+                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
+                "configuration": {
+                  "registries": "[variables('registries')]",
+                  "secrets": [
+                    {
+                      "name": "registry-password",
+                      "value": "[parameters('registryPassword')]"
+                    }
+                  ],
+                  "ingress": {
+                    "external": true,
+                    "targetPort": 80,
+                    "transport": "http",
+                    "allowInsecure": true
+                  }
+                },
+                "template": {
+                  "revisionSuffix": "[variables('revSuffix')]",
+                  "containers": [
+                    {
+                      "name": "nginx",
+                      "image": "[format('{0}/interpretation-editor-nginx:{1}', variables('acrServer'), parameters('imageTag'))]",
+                      "env": [
+                        {
+                          "name": "ACA_DOMAIN",
+                          "value": "[format('{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))]"
+                        }
+                      ],
+                      "resources": {
+                        "cpu": "[json('1')]",
+                        "memory": "2Gi"
+                      }
+                    },
+                    {
+                      "name": "web",
+                      "image": "[format('{0}/interpretation-editor-gui:{1}', variables('acrServer'), parameters('imageTag'))]",
+                      "env": "[filter(createArray(createObject('name', 'TRIPLY_ENDPOINT', 'value', 'https://api.open-regels.triply.cc/'), createObject('name', 'TRIPLY_URL', 'value', 'https://open-regels.triply.cc/'), createObject('name', 'TRIPLY_KEY_R', 'secretRef', 'triply-key-r'), createObject('name', 'TRIPLY_DATASET', 'value', 'datasets/TNO/editor/sparql'), createObject('name', 'INT_BACKEND_URL', 'value', format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))), createObject('name', 'NLP_BACKEND_URL', 'value', format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').defaultDomain))), createObject('name', 'VERSION', 'value', parameters('imageTag')), createObject('name', 'REPOSITORY_URL', 'value', 'https://git.open-regels.nl/regels/editor'), createObject('name', 'BRANCH', 'value', 'main')), lambda('e', not(equals(lambdaVariables('e').name, 'TRIPLY_KEY_R'))))]",
                       "resources": {
                         "cpu": "[json('1')]",
                         "memory": "2Gi"
@@ -883,155 +946,16 @@
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull')]",
-                "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]"
-              ]
-            },
-            {
-              "type": "Microsoft.App/containerApps",
-              "apiVersion": "2023-05-01",
-              "name": "web",
-              "location": "[parameters('location')]",
-              "identity": {
-                "type": "UserAssigned",
-                "userAssignedIdentities": {
-                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull'))]": {}
-                }
-              },
-              "properties": {
-                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
-                "configuration": {
-                  "registries": "[variables('registries')]",
-                  "secrets": [
-                    {
-                      "name": "triply-key-r",
-                      "value": "[parameters('triplyKeyR')]"
-                    },
-                    {
-                      "name": "registry-password",
-                      "value": "[parameters('registryPassword')]"
-                    },
-                    {
-                      "name": "app-config",
-                      "value": "[format('{{\"triply_endpoint\":\"https://api.open-regels.triply.cc/\",\"triply_url\":\"https://open-regels.triply.cc/\",\"triply_key_r\":\"{0}\",\"triply_dataset\":\"datasets/tno/editor/sparql\",\"int_backend_url\":\"http://backend.{1}\",\"ext_backend_url\":\"http://backend.{2}\",\"unwrap_backend_url\":\"http://unwrap-api.{3}\",\"nlp_backend_url\":\"http://nlp-api.{4}\",\"wrap_up_backend_url\":\"http://wrap-up-api.{5}\"}}', parameters('triplyKeyR'), format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain), format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain), format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain), format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain), format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                    }
-                  ],
-                  "ingress": {
-                    "external": true,
-                    "targetPort": 80,
-                    "transport": "http",
-                    "allowInsecure": true
-                  }
-                },
-                "template": {
-                  "revisionSuffix": "[variables('revSuffix')]",
-                  "volumes": [
-                    {
-                      "name": "config-vol",
-                      "storageType": "Secret",
-                      "secrets": [
-                        {
-                          "secretRef": "app-config",
-                          "path": "config.json"
-                        }
-                      ]
-                    }
-                  ],
-                  "containers": [
-                    {
-                      "name": "nginx",
-                      "image": "[format('{0}/interpretation-editor-nginx:{1}', variables('acrServer'), parameters('imageTag'))]",
-                      "env": [
-                        {
-                          "name": "ACA_DOMAIN",
-                          "value": "[format('{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        }
-                      ],
-                      "resources": {
-                        "cpu": "[json('0.25')]",
-                        "memory": "0.5Gi"
-                      }
-                    },
-                    {
-                      "name": "web",
-                      "image": "[format('{0}/interpretation-editor-gui:{1}', variables('acrServer'), parameters('imageTag'))]",
-                      "env": [
-                        {
-                          "name": "TRIPLY_ENDPOINT",
-                          "value": "https://api.open-regels.triply.cc/"
-                        },
-                        {
-                          "name": "TRIPLY_URL",
-                          "value": "https://open-regels.triply.cc/"
-                        },
-                        {
-                          "name": "TRIPLY_KEY_R",
-                          "secretRef": "triply-key-r"
-                        },
-                        {
-                          "name": "TRIPLY_DATASET",
-                          "value": "datasets/TNO/editor/sparql"
-                        },
-                        {
-                          "name": "INT_BACKEND_URL",
-                          "value": "[format('http://backend.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "UNWRAP_BACKEND_URL",
-                          "value": "[format('http://unwrap-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "NLP_BACKEND_URL",
-                          "value": "[format('http://nlp-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "WRAP_UP_BACKEND_URL",
-                          "value": "[format('http://wrap-up-api.{0}', format('internal.{0}', reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').defaultDomain))]"
-                        },
-                        {
-                          "name": "VERSION",
-                          "value": "[parameters('imageTag')]"
-                        },
-                        {
-                          "name": "REPOSITORY_URL",
-                          "value": "https://git.open-regels.nl/regels/editor"
-                        },
-                        {
-                          "name": "BRANCH",
-                          "value": "main"
-                        }
-                      ],
-                      "volumeMounts": [
-                        {
-                          "volumeName": "config-vol",
-                          "mountPath": "/data"
-                        }
-                      ],
-                      "resources": {
-                        "cpu": "[json('0.75')]",
-                        "memory": "1.5Gi"
-                      }
-                    }
-                  ],
-                  "scale": {
-                    "minReplicas": 1,
-                    "maxReplicas": 3
-                  }
-                }
-              },
-              "dependsOn": [
-                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'regelc-acr-pull')]",
                 "[resourceId('Microsoft.App/containerApps', 'backend')]",
-                "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
+                "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
                 "[resourceId('Microsoft.App/containerApps', 'nlp-api')]",
-                "[resourceId('Microsoft.App/containerApps', 'unwrap-api')]",
-                "[resourceId('Microsoft.App/containerApps', 'wrap-up-api')]"
+                "[resourceId('Microsoft.App/containerApps', 'rdf-api')]"
               ]
             },
             {
               "type": "Microsoft.Network/publicIPAddresses",
               "apiVersion": "2023-05-01",
-              "name": "regelc-appgw-pip",
+              "name": "[format('{0}-appgw-pip', parameters('name'))]",
               "location": "[parameters('location')]",
               "sku": {
                 "name": "Standard"
@@ -1065,7 +989,7 @@
                     "name": "gwIpConfig",
                     "properties": {
                       "subnet": {
-                        "id": "[format('{0}/subnets/appgw-subnet', resourceId('Microsoft.Network/virtualNetworks', 'regelc-vnet'))]"
+                        "id": "[format('{0}/subnets/appgw-subnet', resourceId('Microsoft.Network/virtualNetworks', format('{0}-vnet', parameters('name'))))]"
                       }
                     }
                   }
@@ -1075,7 +999,7 @@
                     "name": "frontendIp",
                     "properties": {
                       "publicIPAddress": {
-                        "id": "[resourceId('Microsoft.Network/publicIPAddresses', 'regelc-appgw-pip')]"
+                        "id": "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-appgw-pip', parameters('name')))]"
                       }
                     }
                   }
@@ -1100,7 +1024,7 @@
                     "properties": {
                       "backendAddresses": [
                         {
-                          "ipAddress": "[reference(resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env'), '2023-05-01').staticIp]"
+                          "ipAddress": "[reference(resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name'))), '2023-05-01').staticIp]"
                         }
                       ]
                     }
@@ -1212,34 +1136,87 @@
                 ]
               },
               "dependsOn": [
-                "[resourceId('Microsoft.Network/publicIPAddresses', 'regelc-appgw-pip')]",
-                "[resourceId('Microsoft.App/managedEnvironments', 'regelc-private-env')]",
-                "[resourceId('Microsoft.Network/virtualNetworks', 'regelc-vnet')]",
+                "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-appgw-pip', parameters('name')))]",
+                "[resourceId('Microsoft.App/managedEnvironments', format('{0}-private-env', parameters('name')))]",
+                "[resourceId('Microsoft.Network/virtualNetworks', format('{0}-vnet', parameters('name')))]",
                 "[resourceId('Microsoft.App/containerApps', 'web')]"
               ]
+            }
+          ],
+          "outputs": {
+            "appGwIp": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', format('{0}-appgw-pip', parameters('name'))), '2023-05-01').ipAddress]"
             },
+            "appGwFqdn": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', format('{0}-appgw-pip', parameters('name'))), '2023-05-01').ipAddress]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('containergeneralResourceGroup')), 'Microsoft.Resources/deployments', 'container')]",
+        "[subscriptionResourceId('Microsoft.Resources/resourceGroups', parameters('resourceFullGroupName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "dns",
+      "resourceGroup": "[parameters('containergeneralResourceGroup')]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "publicIp": {
+            "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('resourceFullGroupName')), 'Microsoft.Resources/deployments', 'resources'), '2025-04-01').outputs.appGwIp.value]"
+          },
+          "dnsZoneName": {
+            "value": "[parameters('dnsZoneName')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.44.1.10279",
+              "templateHash": "15226472182619647305"
+            }
+          },
+          "parameters": {
+            "dnsZoneName": {
+              "type": "string",
+              "metadata": {
+                "description": "DNS zone name — the domain to create (e.g. example.com). Must be a domain you own."
+              }
+            },
+            "environment": {
+              "type": "string",
+              "metadata": {
+                "description": "environment"
+              }
+            },
+            "publicIp": {
+              "type": "string",
+              "metadata": {
+                "description": "App gateway IP"
+              }
+            }
+          },
+          "resources": [
             {
               "type": "Microsoft.Network/dnsZones",
               "apiVersion": "2018-05-01",
               "name": "[parameters('dnsZoneName')]",
               "location": "global"
-            },
-            {
-              "type": "Microsoft.Network/dnsZones/A",
-              "apiVersion": "2018-05-01",
-              "name": "[format('{0}/{1}', parameters('dnsZoneName'), '@')]",
-              "properties": {
-                "TTL": 300,
-                "ARecords": [
-                  {
-                    "ipv4Address": "[reference(resourceId('Microsoft.Network/publicIPAddresses', 'regelc-appgw-pip'), '2023-05-01').ipAddress]"
-                  }
-                ]
-              },
-              "dependsOn": [
-                "[resourceId('Microsoft.Network/publicIPAddresses', 'regelc-appgw-pip')]",
-                "[resourceId('Microsoft.Network/dnsZones', parameters('dnsZoneName'))]"
-              ]
             },
             {
               "type": "Microsoft.Network/dnsZones/CNAME",
@@ -1254,20 +1231,50 @@
               "dependsOn": [
                 "[resourceId('Microsoft.Network/dnsZones', parameters('dnsZoneName'))]"
               ]
+            },
+            {
+              "condition": "[equals(parameters('environment'), 'production')]",
+              "type": "Microsoft.Network/dnsZones/A",
+              "apiVersion": "2018-05-01",
+              "name": "[format('{0}/{1}', parameters('dnsZoneName'), '@')]",
+              "properties": {
+                "TTL": 300,
+                "ARecords": [
+                  {
+                    "ipv4Address": "[parameters('publicIp')]"
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Network/dnsZones', parameters('dnsZoneName'))]"
+              ]
+            },
+            {
+              "condition": "[not(equals(parameters('environment'), 'production'))]",
+              "type": "Microsoft.Network/dnsZones/A",
+              "apiVersion": "2018-05-01",
+              "name": "[format('{0}/{1}', parameters('dnsZoneName'), 'acc')]",
+              "properties": {
+                "TTL": 300,
+                "ARecords": [
+                  {
+                    "ipv4Address": "[parameters('publicIp')]"
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Network/dnsZones', parameters('dnsZoneName'))]"
+              ]
             }
           ],
           "outputs": {
+            "dnsZone": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.Network/dnsZones', parameters('dnsZoneName'))]"
+            },
             "webUrl": {
               "type": "string",
-              "value": "[format('https://{0}', parameters('dnsZoneName'))]"
-            },
-            "appGwIp": {
-              "type": "string",
-              "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', 'regelc-appgw-pip'), '2023-05-01').ipAddress]"
-            },
-            "appGwFqdn": {
-              "type": "string",
-              "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', 'regelc-appgw-pip'), '2023-05-01').ipAddress]"
+              "value": "[if(equals(parameters('environment'), 'production'), format('https://{0}', parameters('dnsZoneName')), format('https://acc.{0}', parameters('dnsZoneName')))]"
             },
             "nameServers": {
               "type": "array",
@@ -1277,14 +1284,15 @@
         }
       },
       "dependsOn": [
-        "[subscriptionResourceId('Microsoft.Resources/resourceGroups', parameters('resourceFullGroupName'))]"
+        "[subscriptionResourceId('Microsoft.Resources/resourceGroups', parameters('containergeneralResourceGroup'))]",
+        "[extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('resourceFullGroupName')), 'Microsoft.Resources/deployments', 'resources')]"
       ]
     }
   ],
   "outputs": {
     "webUrl": {
       "type": "string",
-      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('resourceFullGroupName')), 'Microsoft.Resources/deployments', 'resources'), '2025-04-01').outputs.webUrl.value]"
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('containergeneralResourceGroup')), 'Microsoft.Resources/deployments', 'dns'), '2025-04-01').outputs.webUrl.value]"
     },
     "appGwIp": {
       "type": "string",
@@ -1296,7 +1304,7 @@
     },
     "nameServers": {
       "type": "array",
-      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('resourceFullGroupName')), 'Microsoft.Resources/deployments', 'resources'), '2025-04-01').outputs.nameServers.value]"
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('containergeneralResourceGroup')), 'Microsoft.Resources/deployments', 'dns'), '2025-04-01').outputs.nameServers.value]"
     }
   }
 }

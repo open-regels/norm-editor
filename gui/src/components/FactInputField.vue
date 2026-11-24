@@ -13,7 +13,7 @@
     </div>
 
     <div class="chips">
-      <div class="chip" v-for="fact in facts">
+      <div class="chip" v-for="(fact, factIdx) in facts" :key="factIdx">
         <FrameChip :frame="fact" @click="onClick(fact)" />
         <q-btn
           round
@@ -37,7 +37,7 @@ import { colors } from '../helpers/config.js'
 import { useRegelStore } from "../stores/regel.js";
 export default {
   data: () => ({
-    colors: colors
+    colors: colors,
     store: useRegelStore(),
   }),
   props: {
@@ -47,7 +47,7 @@ export default {
       type: Boolean
     },
     facts: {
-      default: [],
+      default: () => [],
       type: Array
     }
   },

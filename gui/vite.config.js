@@ -30,18 +30,6 @@
 //           secure: false,
 //           changeOrigin: true,
 //         },
-//         "/api/wrapUp": {
-//           target: env.VITE_WRAP_UP_BACKEND_URL,
-//           secure: false,
-//           changeOrigin: true,
-//           rewrite: (path) => path.replace(/^\/api\/wrapUp/, ""),
-//         },
-//         "/api/unwrap": {
-//           target: env.VITE_UNWRAP_BACKEND_URL,
-//           secure: false,
-//           changeOrigin: true,
-//           rewrite: (path) => path.replace(/^\/api\/unwrap/, ""),
-//         },
 //       }
 //       // "/api/serverless/getSources": {
 //       //   target: "/netlify/functions/getAvailableSourcesFromTriply",

@@ -1,7 +1,7 @@
 export class Frame {
   //TODO: create class Frame and let Act, Fact and ClaimDuty inherit from it
   constructor() {}
-  getSubClass(frameType) {}
+  getSubClass() {}
 }
 
 export const frameTypes = {

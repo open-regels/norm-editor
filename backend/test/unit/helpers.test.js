@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import N3 from 'n3'
-import { removeExistingGraphs, load_graph } from '../../src/app.js'
+import { removeExistingGraphs } from '../../src/routes/tasks.js'
+import { loadGraph } from '../../src/triply.js'
 
 const { DataFactory } = N3
 const { namedNode, quad } = DataFactory
@@ -46,14 +47,14 @@ describe('removeExistingGraphs', () => {
   })
 })
 
-describe('load_graph', () => {
+describe('loadGraph', () => {
   it('fetches a graph by iri and resolves it to a store', async () => {
     const fakeStore = new N3.Store()
     const toStore = vi.fn().mockResolvedValue(fakeStore)
     const getGraph = vi.fn().mockResolvedValue({ toStore })
     const dataset = { getGraph }
 
-    const result = await load_graph(dataset, 'http://ex.org/graph')
+    const result = await loadGraph(dataset, 'http://ex.org/graph')
 
     expect(getGraph).toHaveBeenCalledWith('http://ex.org/graph')
     expect(toStore).toHaveBeenCalledOnce()

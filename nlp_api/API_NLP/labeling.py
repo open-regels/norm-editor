@@ -31,7 +31,7 @@ def postprocess_labeled_tokens(tokens, prediction_ids, label_list=LABEL_LIST):
         list of (token, label) tuples.
     """
     labeled_sequence = []
-    for token, prediction in zip(tokens, prediction_ids):
+    for token, prediction in zip(tokens, prediction_ids, strict=False):
         label = label_list[prediction]
 
         if label == "O":

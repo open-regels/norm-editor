@@ -13,15 +13,14 @@ import {
   getTasksFromTriply,
   getTaskFromTriply,
   saveTask,
+  getSourceList,
+  getSourceFromTriply,
 } from '../services/ApiServices.js'
-import { getSourceList, getSourceFromTriply } from '../services/ApiServices.js'
 import { alertWidget } from '../helpers/alertWidget.js'
-import { QSpinnerGears } from 'quasar'
 import { Task } from '../model/task.js'
 // Create a new store instance.
 
 import { defineStore } from 'pinia'
-import { source } from 'superagent'
 
 export const useRegelStore = defineStore('regel', {
   state() {
@@ -198,7 +197,16 @@ export const useRegelStore = defineStore('regel', {
         console.log("Available sources in triple store already loaded.")
         return
       }
-      this.$state.availableSourcesInTripleStore = await getSourceList()
+      try {
+        this.$state.availableSourcesInTripleStore = await getSourceList()
+      } catch (error) {
+        console.error('Error retrieving the available sources from Triply: ', error)
+        alertWidget(
+          'error',
+          'An error occurred while trying to retrieve the available sources from Triply. ' +
+            error.message,
+        )
+      }
     },
     //reads source
     async addSource(sourceDescription) {
@@ -209,62 +217,44 @@ export const useRegelStore = defineStore('regel', {
     },
     async addSourceFromTriply(sourceDescription) {
       // showing notification dialog
-      const notification = alertWidget('loading', 'retrieving source...')
-      // getting interpretation
-
-      const jsonLdObject = await getSourceFromTriply(sourceDescription)
-      await this.createSourceDocFromJsonLD(jsonLdObject)
-      // updating the notification
-      if (jsonLdObject) {
-        alertWidget({
-          message: 'The source has been retrieved successfully!',
-          color: 'teal',
-          icon: 'mdi-check-circle-outline',
-          position: 'top',
-          spinner: false,
-          timeout: 0,
-          actions: [
-            {
-              label: 'Dismiss',
-              color: 'white',
-            },
-          ],
-        })
+      alertWidget('loading', 'retrieving source...')
+      try {
+        const jsonLdObject = await getSourceFromTriply(sourceDescription)
+        await this.createSourceDocFromJsonLD(jsonLdObject)
+        alertWidget('success', 'The source has been retrieved successfully!')
+      } catch (error) {
+        console.error('Error retrieving source from Triply: ', error)
+        alertWidget(
+          'error',
+          'An error occurred while trying to retrieve the source from Triply. ' + error.message,
+        )
       }
     },
     // load interpretation/task from Triply
     async addTaskFromTriply(taskIri) {
       // show loading indication
-      const notification = alertWidget('loading', 'Retrieving task...')
-      const interpretation = await getTaskFromTriply(taskIri).then((response) => {
-        return convertRDFToJSON(response.body, false)
-      }).then((jsonString) => {
-        return this.loadInterpretation(jsonString)
-      }).catch((error) => {
+      alertWidget('loading', 'Retrieving task...')
+      try {
+        const taskInRdf = await getTaskFromTriply(taskIri)
+        const taskInJson = await convertRDFToJSON(taskInRdf)
+        this.loadInterpretation(taskInJson)
+        alertWidget('success', 'The task has been loaded successfully!')
+      } catch (error) {
         console.error('Error retrieving task from Triply: ', error)
-        alertWidget('error', 'An error occurred while retrieving the task from Triply. ' + error)
-      })
-
-      if (typeof (interpretation) === 'object') {
-        //update notification widget
-        alertWidget({
-          message: 'The task has been loaded successfully!',
-          color: 'teal',
-          icon: 'mdi-check-circle-outline',
-          position: 'top',
-          spinner: false,
-          timeout: 0,
-          actions: [
-            {
-              label: 'Dismiss',
-              color: 'white',
-            },
-          ],
-        })
+        alertWidget('error', 'An error occurred while retrieving the task from Triply. ' + error.message)
       }
     },
     async readAvailableTasksInTripleStore() {
-      this.$state.availableTasksInTripleStore = await getTasksFromTriply()
+      try {
+        this.$state.availableTasksInTripleStore = await getTasksFromTriply()
+      } catch (error) {
+        console.error('Error retrieving the available tasks from Triply: ', error)
+        alertWidget(
+          'error',
+          'An error occurred while trying to retrieve the available tasks from Triply. ' +
+            error.message,
+        )
+      }
     },
     async setAvailableTasksInTripleStore(tasks) {
       this.$patch({
@@ -306,7 +296,7 @@ export const useRegelStore = defineStore('regel', {
     },
     async saveInterpretationAsTrig() {
       //set loading indication
-      const notification = alertWidget('loading', 'saving...')
+      alertWidget('loading', 'saving...')
 
       //combine frames that are saved with frames open in editor
       //keep unique list of frames
@@ -318,20 +308,23 @@ export const useRegelStore = defineStore('regel', {
       const jsonString = JSON.stringify(
         convertInterpretationToJson(this.$state.task, allFrames, this.$state.sourceDocuments),
       )
-      const response = await convertToRDF(jsonString, false)
-      // dismiss notification
-      alertWidget()
-      response
-        ? alertWidget(
-          'success',
-          'The task has been converted to RDF successfully! You can now save it locally.',
-        )
-        : alertWidget('error', 'An error occurred while saving the task to rdf!')
+      let response
+      try {
+        response = await convertToRDF(jsonString)
+      } catch (error) {
+        console.error('Error converting the task to rdf: ', error)
+        alertWidget('error', 'An error occurred while saving the task to rdf! ' + error.message)
+        return
+      }
+      alertWidget(
+        'success',
+        'The task has been converted to RDF successfully! You can now save it locally.',
+      )
       const blob = new Blob([response], {
         type: 'application/trig;charset=utf-8',
       })
       const dateString = new Date().toISOString().substring(0, 10)
-      saveAs(blob, `${dateString}_interpretation.trig`)
+      fileSaver.saveAs(blob, `${dateString}_interpretation.trig`)
     },
     loadInterpretation(jsonText) {
       const interpretation = parseJsonToInterpretation(jsonText)
@@ -346,23 +339,22 @@ export const useRegelStore = defineStore('regel', {
     },
     async loadInterpretationFromRDF(rdfText) {
       //set loading indication
-      const notification = alertWidget('loading', 'loading task...')
-
-
-      const jsonString = await convertRDFToJSON(rdfText, false)
-
-
-
-      this.loadInterpretation(this.$state, jsonString)
-      //dismiss notification
-      alertWidget()
-      jsonString
-        ? alertWidget('success', 'The task has been loaded successfully!')
-        : alertWidget('error', 'An error occurred while loading the interpretation to rdf!')
+      alertWidget('loading', 'loading task...')
+      try {
+        const jsonObject = await convertRDFToJSON(rdfText)
+        this.loadInterpretation(jsonObject)
+        alertWidget('success', 'The task has been loaded successfully!')
+      } catch (error) {
+        console.error('Error loading the interpretation from rdf: ', error)
+        alertWidget(
+          'error',
+          'An error occurred while loading the interpretation to rdf! ' + error.message,
+        )
+      }
     },
-    async saveInterpretationTriply(context) {
+    async saveInterpretationTriply() {
       // show loading indication
-      const notification = alertWidget('loading', 'processing...')
+      alertWidget('loading', 'processing...')
 
       // first convert the interpretation to triples
       //combine frames that are saved with frames open in editor
@@ -386,18 +378,17 @@ export const useRegelStore = defineStore('regel', {
       const jsonString = JSON.stringify(intInJson)
 
       //
-      const taskInRDF = await convertToRDF(jsonString, false)
-
-      //execute remote function ...
-      const resp = await saveTask(taskInRDF)
-      if (resp.status === 200) {
-        //update notification widget
-        alertWidget()
-        // retrieve the updated list of tasks
-        // context.dispatch('readAvailableTasksInTripleStore')
-      } else {
-        //dismiss notification
-        alertWidget()
+      try {
+        const taskInRDF = await convertToRDF(jsonString)
+        //execute remote function ...
+        await saveTask(taskInRDF)
+        alertWidget('success', 'The task has been saved successfully!')
+      } catch (error) {
+        console.error('Error saving the task at Triply: ', error)
+        alertWidget(
+          'error',
+          'An error occurred while trying to save the task at TriplyDB. ' + error.message,
+        )
       }
     },
   },

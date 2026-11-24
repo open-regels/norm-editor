@@ -73,14 +73,17 @@ export default {
   },
   methods: {
     toggleRoleSelection() {
+      // eslint-disable-next-line vue/no-mutating-props -- mutates a prop; app-wide pattern, TODO: replace with emit/store update
       this.frame.activeField = this.frame.activeField == this.attribute ? null : this.attribute
       this.store.booleanConstructBeingEdited = null
     },
     removeFrameFromRole(frameInRole) {
       if (this.multipleFramesAllowed) {
         const index = this.frame[this.attribute].findIndex((f) => f.id == frameInRole.id)
+        // eslint-disable-next-line vue/no-mutating-props -- mutates a prop; app-wide pattern, TODO: replace with emit/store update
         this.frame[this.attribute].splice(index, 1)
       } else {
+        // eslint-disable-next-line vue/no-mutating-props -- mutates a prop; app-wide pattern, TODO: replace with emit/store update
         this.frame[this.attribute] = null
       }
     },

@@ -13,7 +13,7 @@ set -euo pipefail
 #   scripts/update-revision.sh [--build] [--dry-run] <target> [target ...]
 #
 # Targets — component names (as in versions.json) or Container App names:
-#   backend | nlp-api | unwrap-api | wrap-up-api    app of the same name
+#   backend | nlp-api | rdf-api                     app of the same name
 #   gui | nginx | web                               the "web" app (runs both)
 #   all                                             every app
 #
@@ -33,7 +33,7 @@ APP_NAME="${APP_NAME:-regels-acceptance}"
 RESOURCE_GROUP="${RESOURCE_GROUP:-${APP_NAME}-rg}"
 SUFFIX="r$(printf '%s' "${REVISION_SUFFIX:-$(date -u +%Y%m%d%H%M%S)}" | tr '[:upper:]' '[:lower:]')"
 
-ALL_APPS=(backend nlp-api unwrap-api wrap-up-api web)
+ALL_APPS=(backend nlp-api rdf-api web)
 
 usage() {
   sed -n '/^# Usage:/,/^$/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
@@ -44,7 +44,7 @@ usage() {
 app_for() {
   case "$1" in
     gui|nginx|web) echo "web" ;;
-    backend|nlp-api|unwrap-api|wrap-up-api) echo "$1" ;;
+    backend|nlp-api|rdf-api) echo "$1" ;;
     *) return 1 ;;
   esac
 }
@@ -53,7 +53,7 @@ app_for() {
 images_for() {
   case "$1" in
     web) echo "gui nginx" ;;
-    all) echo "backend gui nlp-api unwrap-api wrap-up-api nginx" ;;
+    all) echo "backend gui nlp-api rdf-api nginx" ;;
     *) echo "$1" ;;
   esac
 }

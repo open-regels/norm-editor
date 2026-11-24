@@ -4,13 +4,13 @@
   <!-- filter -->
 
   <div class="inline-block">Show frames of type:</div>
-  <div class="inline-block q-ml-md" v-for="frameType in Object.values(filter)">
+  <div class="inline-block q-ml-md" v-for="(frameType, frameTypeIdx) in Object.values(filter)" :key="frameTypeIdx">
     <label class="text-weight-bold"
       ><input type="checkbox" v-model="frameType.selected" @change="updateFilter" />
       {{ frameType.label }}
     </label>
     <template v-if="'subTypes' in frameType">
-      <div class="inline-block q-ml-sm" v-for="subType in frameType.subTypes">
+      <div class="inline-block q-ml-sm" v-for="(subType, subTypeIdx) in frameType.subTypes" :key="subTypeIdx">
         <label
           ><input
             type="checkbox"

@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { inject } from 'light-my-request'
+import net from 'net'
+import N3 from 'n3'
+import util from 'util'
 
 // Controllable state for the superagent mock, shared with the hoisted factory below.
 const mockState = vi.hoisted(() => ({ result: { body: {} }, error: null }))
@@ -22,18 +25,36 @@ vi.mock('superagent', () => {
 // so importing the app never touches the real SDK.
 vi.mock('@triply/triplydb', () => ({ default: { get: vi.fn() } }))
 
+// Spy on the socket-level listen so we can tell whether importing the app opens a port.
+const listenSpy = vi.spyOn(net.Server.prototype, 'listen').mockImplementation(function () {
+  return this
+})
+
 const { app } = await import('../../src/app.js')
+const { default: TriplyApp } = await import('@triply/triplydb')
+const { resetTriplyForTests } = await import('../../src/triply.js')
 
 // light-my-request injects a fake request straight into the Express app (which is
 // itself a (req, res) handler), so no TCP server is started.
 const inject_app = (opts) => inject(app, opts)
 
-// NOTE: these POST routes don't read req.body, and the app double-parses bodies
-// (global bodyParser.json + a route-level one). A real server tolerates the
-// double read, but light-my-request's request stream can only be consumed once,
-// so we send no payload rather than trip "stream is not readable".
+// Builds a fake Triply client: get() -> account -> dataset, with overridable dataset methods.
+const mockTriplyClient = (datasetOverrides = {}) => {
+  const dataset = {
+    getGraph: vi.fn(),
+    getGraphs: vi.fn(() => ({ toArray: async () => [] })),
+    importFromStore: vi.fn().mockResolvedValue(undefined),
+    ...datasetOverrides,
+  }
+  const account = { getDataset: vi.fn().mockResolvedValue(dataset) }
+  const client = { getAccount: vi.fn().mockResolvedValue(account) }
+  TriplyApp.get.mockReturnValue(client)
+  return { client, account, dataset }
+}
 
 beforeEach(() => {
+  resetTriplyForTests()
+  TriplyApp.get.mockReset()
   mockState.result = { body: {} }
   mockState.error = null
 })
@@ -43,6 +64,15 @@ describe('GET /', () => {
     const res = await inject_app({ method: 'GET', url: '/' })
     expect(res.statusCode).toBe(200)
     expect(res.json()).toEqual({ message: 'Welcome to the Interpretation Editor API!' })
+  })
+})
+
+describe('GET /health', () => {
+  it('reports ok without touching Triply', async () => {
+    const res = await inject_app({ method: 'GET', url: '/health' })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ status: 'ok' })
+    expect(TriplyApp.get).not.toHaveBeenCalled()
   })
 })
 
@@ -98,5 +128,116 @@ describe('POST /api/getTasksFromTriply', () => {
 
     expect(res.statusCode).toBe(500)
     expect(res.json().message).toContain('Error retrieving tasks!')
+  })
+})
+
+describe('CORS', () => {
+  it('allows the default configured origin', async () => {
+    const res = await inject_app({ method: 'GET', url: '/', headers: { origin: 'http://localhost:8080' } })
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:8080')
+  })
+
+  it('does not allow an unknown origin', async () => {
+    const res = await inject_app({ method: 'GET', url: '/', headers: { origin: 'https://evil.example' } })
+    expect(res.headers['access-control-allow-origin']).toBeUndefined()
+  })
+})
+
+describe('Triply-backed routes', () => {
+  it('getTask returns 502 JSON when Triply rejects', async () => {
+    const { client } = mockTriplyClient()
+    client.getAccount.mockRejectedValue(new Error('down'))
+
+    const res = await inject_app({ method: 'POST', url: '/api/getTask', payload: { iri: 'x' } })
+
+    expect(res.statusCode).toBe(502)
+    expect(res.json()).toEqual({ message: expect.stringContaining('down') })
+  })
+
+  it('saveTaskAtTriply returns 502 JSON when Triply rejects', async () => {
+    const { client } = mockTriplyClient()
+    client.getAccount.mockRejectedValue(new Error('down'))
+
+    const res = await inject_app({
+      method: 'POST',
+      url: '/api/saveTaskAtTriply',
+      payload: { task: '' },
+    })
+
+    expect(res.statusCode).toBe(502)
+    expect(res.json()).toEqual({ message: expect.stringContaining('down') })
+  })
+
+  it('getTask body is an object, not a JSON string', async () => {
+    const store = new N3.Store()
+    mockTriplyClient({ getGraph: vi.fn().mockResolvedValue({ toStore: async () => store }) })
+    const { namedNode, quad } = N3.DataFactory
+    store.addQuad(quad(namedNode('http://ex/s'), namedNode('http://ex/p'), namedNode('http://ex/o'), namedNode('http://ex/task')))
+
+    const res = await inject_app({
+      method: 'POST',
+      url: '/api/getTask',
+      payload: { iri: 'http://ex/task' },
+    })
+
+    expect(res.statusCode).toBe(200)
+    expect(typeof res.json()).toBe('object')
+    expect(res.json()).toHaveProperty('task')
+  })
+
+  it('importing app does not listen', () => {
+    expect(listenSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('saveTaskAtTriply error handling', () => {
+  const validTrig = '<http://ex/g> { <http://ex/s> <http://ex/p> <http://ex/o> . }'
+
+  it('returns 400 JSON for a malformed TriG body', async () => {
+    mockTriplyClient()
+    const res = await inject_app({
+      method: 'POST',
+      url: '/api/saveTaskAtTriply',
+      payload: { task: 'this is { not valid trig' },
+    })
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({ message: expect.any(String) })
+  })
+
+  it('returns the statusCode of an importFromStore rejection', async () => {
+    const err = Object.assign(new Error('forbidden'), { statusCode: 403 })
+    mockTriplyClient({ importFromStore: vi.fn().mockRejectedValue(err) })
+    const res = await inject_app({ method: 'POST', url: '/api/saveTaskAtTriply', payload: { task: validTrig } })
+    expect(res.statusCode).toBe(403)
+    expect(res.json()).toEqual({ message: expect.stringContaining('forbidden') })
+  })
+
+  it('returns 502 when importFromStore rejects without a statusCode', async () => {
+    mockTriplyClient({ importFromStore: vi.fn().mockRejectedValue(new Error('boom')) })
+    const res = await inject_app({ method: 'POST', url: '/api/saveTaskAtTriply', payload: { task: validTrig } })
+    expect(res.statusCode).toBe(502)
+    expect(res.json()).toEqual({ message: expect.stringContaining('boom') })
+  })
+})
+
+describe('error middleware', () => {
+  it('does not log the error object, so context.token never reaches the logs', async () => {
+    const err = Object.assign(new Error('Illegal character in token'), {
+      context: { token: 'secret-test-token' },
+    })
+    const { client } = mockTriplyClient()
+    client.getAccount.mockRejectedValue(err)
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const res = await inject_app({ method: 'POST', url: '/api/saveTaskAtTriply', payload: { task: '' } })
+      expect(res.statusCode).toBeGreaterThanOrEqual(400)
+      expect(spy).toHaveBeenCalled()
+      // Serialise every argument the way console would (inspect prints context)
+      const logged = spy.mock.calls.flat().map((a) => util.inspect(a, { depth: null })).join('\n')
+      expect(logged).not.toContain('secret-test-token')
+      expect(logged).toContain('Illegal character in token')
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

@@ -36,7 +36,8 @@
         <g :transform="`translate(${width / 2},${height / 2})`">
           <g id="links">
             <line
-              v-for="link in linksInSimulation"
+              v-for="(link, linkIdx) in linksInSimulation"
+              :key="linkIdx"
               :x1="link.source.x"
               :y1="link.source.y"
               :x2="getArrowEndpointX(link)"
@@ -47,7 +48,8 @@
           </g>
           <g id="nodes">
             <circle
-              v-for="node in nodesInSimulation"
+              v-for="(node, nodeIdx) in nodesInSimulation"
+              :key="nodeIdx"
               :cx="node.x"
               :cy="node.y"
               :r="node.radius"
@@ -59,7 +61,7 @@
           </g>
 
           <g id="edge-labels">
-            <g v-for="link in linksInSimulation" :transform="getTransformForLinkLabel(link)">
+            <g v-for="(link, linkIdx) in linksInSimulation" :key="linkIdx" :transform="getTransformForLinkLabel(link)">
               <text dy="-2" text-anchor="middle" :fill="link.color" font-size="7">
                 {{ link.label }}
               </text>
@@ -67,7 +69,8 @@
           </g>
           <g id="node-labels">
             <text
-              v-for="node in nodesInSimulation"
+              v-for="(node, nodeIdx) in nodesInSimulation"
+              :key="nodeIdx"
               :x="node.x"
               :y="node.y"
               dy="2"
@@ -214,7 +217,7 @@ export default {
         ((link.target.radius + 2) * (link.target.y - link.source.y)) / this.getLength(link)
       )
     },
-    printNode(node) {},
+    printNode() {},
     getTransformForLinkLabel(link) {
       let rightPoint
       let leftPoint
@@ -245,12 +248,8 @@ export default {
         this.restartSimulation()
       }
     },
-    handleMouseUp(e) {
+    handleMouseUp() {
       //e.stopPropagation();
-      const dragHasHappened =
-        this.mouseDownPos &&
-        Math.abs(e.clientX - this.mouseDownPos[0]) + Math.abs(e.clientY - this.mouseDownPos[1]) > 5
-
       // if (!this.dragHasHappened) {
       //
       //     //     //toggle node selection
@@ -265,7 +264,7 @@ export default {
     },
   },
   watch: {
-    nodesAndLinks: function (newNetwork, oldNetwork) {
+    nodesAndLinks: function () {
       this.restartSimulation()
     },
   },

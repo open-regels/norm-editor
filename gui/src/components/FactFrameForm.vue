@@ -88,8 +88,6 @@
 <script>
 import { icons, colors, getFrameColor } from '../helpers/config.js'
 import CommentsList from './CommentsList.vue'
-import SentenceList from './SentenceList.vue'
-import BooleanConstructPanel from './BooleanConstructPanel.vue'
 import { BooleanConstruct } from '../model/booleanConstruct.js'
 import { frameTypes } from '../model/frame'
 import { setVerticalPositionOfAnnotationLines } from '../helpers/underlining.js'
@@ -167,6 +165,6 @@ export default {
       this.idIsCopiedToClipboard = true
     },
   },
-  components: { TreeviewBooleanConstruct, BooleanConstructPanel, CommentsList, SentenceList },
+  components: { TreeviewBooleanConstruct, CommentsList },
 }
 </script>

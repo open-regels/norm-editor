@@ -1,9 +1,0 @@
-my_token.txt
-__pycache__/
-
-# Virtual environments
-venv/
-.venv/
-
-# Test caches
-.pytest_cache/

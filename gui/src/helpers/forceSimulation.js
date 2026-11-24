@@ -31,7 +31,7 @@ export function initSimulation() {
         .force(
             "collide",
             forceCollide()
-                .radius((n) => 20)
+                .radius(() => 20)
                 .iterations(3)
         )
         .on("tick", () => ticked()) //anonymous, otherwise 'this' refers to simulation

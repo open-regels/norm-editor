@@ -2,7 +2,6 @@
   "gui": "0.6.0",
   "backend": "0.4.1",
   "nlp-api": "0.5.0",
-  "unwrap-api": "0.4.0",
-  "wrap-up-api": "0.4.0",
+  "rdf-api": "1.0.0",
   "nginx": "0.4.0"
 }

@@ -1,13 +1,15 @@
-FROM node:24.13.0 AS build
-RUN uname -m > /arch
-ARG TARGETOS
-ARG TARGETARCH
+FROM node:24.13.0
+
+RUN npm i -g pm2
 
 WORKDIR /app
-COPY ./ ./
-RUN npm i -g pm2
-RUN npm ci
-EXPOSE 3000
-ENV DEBUG=express:*
+COPY ./package.json ./package-lock.json ./
+RUN npm ci --omit=dev
 
-CMD ["pm2-runtime", "src/app.js", "--no-auto-exit"]
+COPY ./src ./src
+RUN chown -R node:node /app
+
+USER node
+EXPOSE 3000
+
+CMD ["pm2-runtime", "src/server.js", "--no-auto-exit"]

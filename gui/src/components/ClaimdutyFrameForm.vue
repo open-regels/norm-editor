@@ -66,8 +66,6 @@
 <script>
 import RoleSelector from './RoleSelector.vue'
 import CommentsList from './CommentsList.vue'
-import BooleanConstructPanel from './BooleanConstructPanel.vue'
-import SentenceList from './SentenceList.vue'
 import { setVerticalPositionOfAnnotationLines } from '../helpers/underlining.js'
 import { useRegelStore } from '../stores/regel'
 import { colors } from '../helpers/config.js'

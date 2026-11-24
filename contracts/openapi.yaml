@@ -1,0 +1,306 @@
+openapi: 3.1.0
+info:
+  title: Norm Editor API
+  version: 0.1.0
+  description: |
+    Everything the browser reaches under `/api/` behind nginx. nginx routes
+    `/api/predict` to nlp-api (:8081), `/api/process_graph` and
+    `/api/process_and_save` to rdf-api (:5001) and every other `/api/` path to
+    the backend (:3000). Backend routes report errors as `{message}`; nlp-api
+    and rdf-api report them as `{error}`.
+
+    The editor JSON model is defined by `editor-task.schema.json`.
+servers:
+  - url: /
+paths:
+  /api/getSources:
+    get:
+      summary: List the sources known to Triply
+      operationId: getSources
+      tags: [backend]
+      responses:
+        '200':
+          description: SPARQL JSON results with bindings `iri`, `title`, `date`, `editor`.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, sources]
+                properties:
+                  message: { type: string, examples: ['Sources retrieved!'] }
+                  sources: { $ref: '#/components/schemas/SparqlResults' }
+        '500': { $ref: '#/components/responses/BackendError' }
+  /api/getSource:
+    post:
+      summary: Fetch one source graph as Turtle
+      operationId: getSource
+      tags: [backend]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [iri]
+              properties:
+                iri:
+                  type: object
+                  required: [iri]
+                  properties:
+                    iri: { type: string, description: Graph IRI of the source. }
+      responses:
+        '200':
+          description: The source graph serialised as Turtle.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, source]
+                properties:
+                  message: { type: string }
+                  source: { type: string, description: Turtle. }
+        '500': { $ref: '#/components/responses/BackendError' }
+  /api/getTasksFromTriply:
+    post:
+      summary: List the tasks stored in Triply
+      description: |
+        This only reads data but is sent as POST. A later rename to
+        `GET /api/tasks` is planned; clients should expect the path and method
+        to change.
+      operationId: getTasksFromTriply
+      tags: [backend]
+      responses:
+        '200':
+          description: SPARQL JSON results with bindings `iri`, `title`, optional `date` and `editor`.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, tasks]
+                properties:
+                  message: { type: string, examples: ['Tasks retrieved!'] }
+                  tasks: { $ref: '#/components/schemas/SparqlResults' }
+        '500': { $ref: '#/components/responses/BackendError' }
+  /api/getTask:
+    post:
+      summary: Fetch a task with the graphs it involves
+      operationId: getTask
+      tags: [backend]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [iri]
+              properties:
+                iri: { type: string, description: Task graph IRI. }
+      responses:
+        '200':
+          description: The task graph plus the interpretation and source graphs it involves, as TriG. Convert it with `/api/process_graph`.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, task]
+                properties:
+                  message: { type: string, examples: ['Task retrieved!'] }
+                  task: { type: string, description: TriG. }
+        '400':
+          description: The request body is not valid JSON.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageError' }
+        '401': { $ref: '#/components/responses/BackendError' }
+        '404': { $ref: '#/components/responses/BackendError' }
+        '502':
+          description: Triply failed without a status of its own. Errors that carry a status (e.g. 401, 404) are forwarded with that status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageError' }
+  /api/saveTaskAtTriply:
+    post:
+      summary: Upload the graphs of a task that Triply does not hold yet
+      operationId: saveTaskAtTriply
+      tags: [backend]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task]
+              properties:
+                task: { type: string, description: 'TriG, as produced by `/api/process_and_save`.' }
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string, examples: ['Task saved!'] }
+        '400':
+          description: The TriG could not be parsed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageError' }
+        '500':
+          description: Nothing new to upload (every graph already exists).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageError' }
+        '502': { $ref: '#/components/responses/BackendError' }
+  /api/process_graph:
+    post:
+      summary: Convert RDF (Turtle or TriG) to the editor JSON model
+      operationId: processGraph
+      tags: [rdf-api]
+      requestBody:
+        required: true
+        content:
+          text/turtle:
+            schema: { type: string }
+          text/trig:
+            schema: { type: string }
+      responses:
+        '200':
+          description: The task in editor JSON.
+          content:
+            application/json:
+              schema: { $ref: './editor-task.schema.json#/$defs/Task' }
+        '400':
+          description: Wrong Content-Type, or the RDF could not be parsed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceError' }
+        '500':
+          description: The RDF parsed but could not be converted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceError' }
+  /api/process_and_save:
+    post:
+      summary: Convert the editor JSON model to TriG
+      operationId: processAndSave
+      tags: [rdf-api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './editor-task.schema.json#/$defs/Task' }
+      responses:
+        '200':
+          description: The task as TriG.
+          content:
+            application/trig:
+              schema: { type: string }
+        '400':
+          description: The body is not a JSON object.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceError' }
+        '500':
+          description: The task could not be converted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceError' }
+  /api/predict:
+    post:
+      summary: Label the entities in a text with an NLP model
+      operationId: predict
+      tags: [nlp-api]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string }
+                model:
+                  type: string
+                  description: Model key. Unknown or missing keys fall back to `bertje_2022_e4`.
+                  examples: [bertje_2022_e4, legal-bert-dutch-english]
+      responses:
+        '200':
+          description: Predicted entities.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [text, model, predicted_entities]
+                properties:
+                  text: { type: string }
+                  model: { type: string, description: The model key actually used. }
+                  predicted_entities:
+                    type: array
+                    items:
+                      type: array
+                      prefixItems:
+                        - { type: string, description: Token. }
+                        - { type: string, description: 'Label: Action, Actor, Object, Recipient or None.' }
+                      minItems: 2
+                      maxItems: 2
+        '400': { $ref: '#/components/responses/ServiceError' }
+        '500': { $ref: '#/components/responses/ServiceError' }
+  /health:
+    get:
+      summary: Liveness probe (per service, not routed through nginx)
+      description: |
+        Served by each of backend (:3000), nlp-api (:8081) and rdf-api (:5001)
+        at its own root. nginx does not expose it; Azure Container Apps uses
+        it as the liveness probe. It touches neither Triply nor a model.
+      operationId: health
+      tags: [health]
+      responses:
+        '200':
+          description: The service is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { const: ok }
+components:
+  schemas:
+    MessageError:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    ServiceError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    SparqlResults:
+      type: object
+      description: SPARQL 1.1 Query Results JSON.
+      required: [head, results]
+      properties:
+        head:
+          type: object
+          properties:
+            vars: { type: array, items: { type: string } }
+        results:
+          type: object
+          properties:
+            bindings:
+              type: array
+              items: { type: object, additionalProperties: true }
+  responses:
+    BackendError:
+      description: Error, reported as `{message}`.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MessageError' }
+    ServiceError:
+      description: Error, reported as `{error}`.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ServiceError' }
