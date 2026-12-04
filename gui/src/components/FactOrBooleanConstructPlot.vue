@@ -2,7 +2,7 @@
     <div class="overflow-auto">
         <svg :width="width" :height="height">
             <g :transform="`translate(${margin.left},${margin.top})`">
-                <template v-for="node in visibleNodes.filter((node) => !node.collapsed && node.outgoingLinks.length > 0)">
+                <template v-for="(node, nodeIdx) in visibleNodes.filter((node) => !node.collapsed && node.outgoingLinks.length > 0)" :key="nodeIdx">
                     <template v-if="node.outgoingLinks.length == 1">
                         <path
                             :d="`M${node.outgoingLinks[0].source.position[0]},
@@ -25,7 +25,7 @@
                             :stroke="dotsAndLinesColor"
                             stroke-width="3"
                         />
-                        <line v-for="link,i in node.outgoingLinks"
+                        <line v-for="(link, i) in node.outgoingLinks" :key="i"
                             :x1="node.position[0] + 0.5 * nodeSpacing.hor"
                             :x2="link.target.position[0]"
                             :y1="link.target.position[1]"
@@ -35,7 +35,7 @@
                         />
                     </template>
                 </template>
-                <template v-for="node in visibleNodes">
+                <template v-for="(node, nodeIdx) in visibleNodes" :key="nodeIdx">
                     <g
                         :transform="`translate(${node.position[0]},${node.position[1]})`"
                         :class="node.outgoingLinks.length > 0

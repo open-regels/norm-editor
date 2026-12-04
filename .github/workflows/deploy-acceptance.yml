@@ -1,6 +1,6 @@
 name: Deploy to acceptance
 
-# Every push to main is tested, built into six images tagged with its full commit
+# Every push to main is tested, built into five images tagged with its full commit
 # sha, and rolled out to acceptance. Production never builds: deploy-production.yml
 # promotes a sha this workflow already built, so what reaches production is the
 # exact image acceptance ran, not a rebuild of the same source.
@@ -31,7 +31,7 @@ env:
   SITE_URL: https://acc.norm-editor.open-regels.nl
 
 jobs:
-  # The same five suites .gitlab-ci.yml runs, and a failure in any one stops the
+  # The suites .gitlab-ci.yml runs (except contracts), and a failure in any one stops the
   # deploy.
   test-node:
     runs-on: ubuntu-24.04
@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component: [unwrap_api, wrap_up_api, nlp_api/API_NLP]
+        component: [rdf_api, nlp_api/API_NLP]
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,10 +82,10 @@ jobs:
       - name: Install dependencies
         working-directory: ${{ matrix.component }}
         run: |
-          # nlp_api's tests import only labeling.py, never torch or transformers
-          # (see test_labeling.py), and its full requirements pull several GB of
-          # CUDA wheels onto the runner. So it gets pytest alone, at the pinned
-          # version. The other two install everything, as .gitlab-ci.yml does.
+          # nlp_api's full requirements pull several GB of CUDA wheels onto the
+          # runner, so it gets pytest alone, at the pinned version, and runs only
+          # test_labeling.py (test_app.py imports torch; .gitlab-ci.yml runs it).
+          # rdf_api installs everything, as .gitlab-ci.yml does.
           if [ "$COMPONENT" = "nlp_api/API_NLP" ]; then
             pip install "$(grep '^pytest==' requirements-dev.txt)"
           else
@@ -96,7 +96,14 @@ jobs:
 
       - name: Unit tests
         working-directory: ${{ matrix.component }}
-        run: python -m pytest
+        run: |
+          if [ "$COMPONENT" = "nlp_api/API_NLP" ]; then
+            python -m pytest test_labeling.py
+          else
+            python -m pytest
+          fi
+        env:
+          COMPONENT: ${{ matrix.component }}
 
   deploy:
     needs: [test-node, test-python]
@@ -156,8 +163,7 @@ jobs:
           backend backend
           gui gui
           nlp-api nlp_api/API_NLP
-          unwrap-api unwrap_api
-          wrap-up-api wrap_up_api
+          rdf-api rdf_api
           nginx nginx
           EOF
 

@@ -1,0 +1,9 @@
+node_modules
+.pytest_cache
+**/__pycache__
+models
+Tests (manual)
+tests/manual
+**/*.ipynb
+test
+.env

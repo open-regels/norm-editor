@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/multi-word-component-names -- file-name component used as <Network>; renaming is out of scope for lint cleanup -->
 <template>
   <NetworkMenu />
   <ForceDirectedGraph :nodesAndLinks="visibleNetwork" @node-clicked="toggleCollapse" />

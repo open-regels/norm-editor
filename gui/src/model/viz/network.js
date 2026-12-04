@@ -145,8 +145,5 @@ function presetNodePositions(nodes) {
     bottomNodes.forEach(n => n.fy = 500)
 }
 
-function isConnected(frameFrom, frameTo) {
-
-}
 
 

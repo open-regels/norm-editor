@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/no-mutating-props -- template mutates a prop; app-wide pattern, TODO: replace with emit/store update -->
 <template>
   <div
     class="panel flex flex-row"
@@ -185,6 +186,7 @@ export default {
       }
     },
     toggleNegation() {
+      // eslint-disable-next-line vue/no-mutating-props -- mutates a prop; app-wide pattern, TODO: replace with emit/store update
       this.booleanConstruct.isNegated = !this.booleanConstruct.isNegated
     },
     removeFrame() {

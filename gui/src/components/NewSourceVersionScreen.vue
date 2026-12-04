@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/no-mutating-props, vue/no-textarea-mustache -- template mutates a prop; app-wide pattern, TODO: replace with emit/store update; the textarea mustache only seeds initial text and switching to :value would change edit behaviour, TODO -->
 <template>
     <q-card flat bordered class="my-card q-ma-sm q-pa-sm full-width full-height column no-wrap">
         <div class="row">
@@ -31,21 +32,21 @@
             </div>
         </div>
         <div class="scrollable" v-if="mappingFromOldToNew">
-            <div v-for="oldSentence in oldSource.sentences" class="row">
+            <div v-for="(oldSentence, oldSentenceIdx) in oldSource.sentences" :key="oldSentenceIdx" class="row">
                 <div class="col" :style="getHeaderStylingNoIndent(oldSentence)">
-                    <span v-for="snippet in oldSentence.snippets">
+                    <span v-for="(snippet, snippetIdx) in oldSentence.snippets" :key="snippetIdx">
                         {{ snippet.text }}
                     </span>
                 </div>
                 
                 <div class="col-1 q-pa-xs">
-                    <q-btn size="xs" round v-for="operation in operations"
+                    <q-btn size="xs" round v-for="operation in operations" :key="operation.id"
             :color="mappingFromOldToNew[oldSentence.id].operation == operation.id ? operation.color : 'grey-5'" :icon="operation.icon"
             @click="mappingFromOldToNew[oldSentence.id].operation = operation.id" />
                 </div>
                 <div class="col" :style="getHeaderStylingNoIndent(oldSentence)">
                     <template v-if="mappingFromOldToNew[oldSentence.id].operation == 'COPIED'">
-                        <span v-for="snippet in mappingFromOldToNew[oldSentence.id].newSentence.snippets">
+                        <span v-for="(snippet, snippetIdx) in mappingFromOldToNew[oldSentence.id].newSentence.snippets" :key="snippetIdx">
                             {{ snippet.text }}
                         </span>
                     </template>

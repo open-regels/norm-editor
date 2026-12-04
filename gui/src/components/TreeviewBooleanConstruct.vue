@@ -97,7 +97,7 @@ export default {
       val.value === 'not' ? (node.isNegated = true) : (node.isNegated = false)
     },
     // filters the lists of operators in the select panel
-    filterFn(val, update, abort) {
+    filterFn(val, update) {
       update(() => {
         const needle = val.toLowerCase()
         this.options = this.booleanOptions.filter((v) => v.value.toLowerCase().indexOf(needle) > -1)

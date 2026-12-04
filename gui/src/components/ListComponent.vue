@@ -2,7 +2,8 @@
   <div class="document">
     <div
       class="q-mb-md row no-wrap items-baseline"
-      v-for="sentence in sourceDocument.sentences.filter((s) => s.visible)"
+      v-for="(sentence, sentenceIdx) in sourceDocument.sentences.filter((s) => s.visible)"
+      :key="sentenceIdx"
     >
       <div><q-checkbox v-model="sentence.selected" size="xs"></q-checkbox></div>
       <div>
@@ -18,7 +19,7 @@
       </div>
 
       <div :style="getStyleForSentenceFormat(sentence)">
-        <span v-for="snippet in sentence.snippets">
+        <span v-for="(snippet, snippetIdx) in sentence.snippets" :key="snippetIdx">
           {{ snippet.text }}
         </span>
       </div>

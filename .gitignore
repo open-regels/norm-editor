@@ -13,8 +13,16 @@
 *.sw?
 *.bin
 .env
-secret-deploy.sh
 node_modules
 
 # Let's Encrypt certs and cached service principal credentials
 certs/
+
+# Secrets and private keys
+secret-*.sh
+*.pfx
+*.pem
+gui/public/development.json
+
+# Python virtual environments
+.venv/

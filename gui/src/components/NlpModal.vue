@@ -1,5 +1,4 @@
 <script>
-import SentenceList from "./SentenceList.vue";
 import AnnotatedRecommendations from "./AnnotatedRecommendations.vue";
 import {buildAnnotations} from "../helpers/utilities.js";
 import {Annotation} from "../model/annotation.js";
@@ -9,7 +8,7 @@ import { useRegelStore } from "../stores/regel.js";
 
 export default {
   name: "NlpModal",
-  components: {SentenceList, AnnotatedRecommendations},
+  components: {AnnotatedRecommendations},
   data(){
     return {
       store: useRegelStore(),
@@ -73,7 +72,7 @@ export default {
     integrateRecommendations(){
 
       this.nlpResults.forEach(
-          ({recommendedAnnotations, sentence},index)=>{
+          ({recommendedAnnotations, sentence})=>{
 
             // if there multiple snippets and there are no accepted annotations in one, skip it
             if (recommendedAnnotations.filter(a => a.status === 'accepted').length === 0) return;

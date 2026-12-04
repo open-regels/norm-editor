@@ -1,5 +1,4 @@
 import { v4 as uuid4 } from 'uuid'
-import { Annotation } from './annotation.js'
 
 class Claimduty {
   constructor() {
@@ -189,15 +188,6 @@ class Claimduty {
     this._holder = frameData.holderId ? allFrames.find((f) => f.id == frameData.holderId) : null
     //annotations and comments are set in parseJsonToInterpretation in importExport.js
   }
-}
-
-//construct label [action] [object] [claimant] [recipient]
-function constructClaimdutyLabel(claimduty) {
-  const dutyShortName = claimduty.duty ? claimduty.duty.shortName : '.'
-  const claimantShortName = claimduty.claimant ? claimduty.claimant.shortName : '.'
-  const holderShortName = claimduty.holder ? claimduty.holder.shortName : '.'
-
-  return `${dutyShortName} ${claimantShortName} ${holderShortName}`
 }
 
 export { Claimduty }

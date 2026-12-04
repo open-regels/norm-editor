@@ -175,6 +175,7 @@ const TYPE_ORDER = [
 const REPO_URL = 'https://git.open-regels.nl/regels/editor'
 
 export default {
+  // eslint-disable-next-line vue/multi-word-component-names -- TODO: rename component
   name: 'Changelog',
   props: {
     // where to fetch the generated changelog from (served from gui/public)

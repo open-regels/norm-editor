@@ -14,7 +14,7 @@
  *   node scripts/bump-version.mjs --all <major|minor|patch>
  *   node scripts/bump-version.mjs sync          # rewrite VERSION/package.json from versions.json
  *
- * Components: gui, backend, nlp-api, unwrap-api, wrap-up-api, nginx
+ * Components: gui, backend, nlp-api, rdf-api, nginx
  *
  * Examples:
  *   node scripts/bump-version.mjs gui patch          # 0.0.1 -> 0.0.2
@@ -35,8 +35,7 @@ const COMPONENT_DIRS = {
   gui: 'gui',
   backend: 'backend',
   'nlp-api': 'nlp_api',
-  'unwrap-api': 'unwrap_api',
-  'wrap-up-api': 'wrap_up_api',
+  'rdf-api': 'rdf_api',
   nginx: 'nginx',
 }
 

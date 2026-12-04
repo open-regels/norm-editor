@@ -21,17 +21,26 @@ class TestLabelRemapping:
         tokens = ["a", "b", "c", "d"]
         ids = [1, 2, 3, 4]  # V, ACTOR, OBJ, REC
         result = postprocess_labeled_tokens(tokens, ids)
-        assert [label for _, label in result] == ["Action", "Actor", "Object", "Recipient"]
+        assert [label for _, label in result] == [
+            "Action",
+            "Actor",
+            "Object",
+            "Recipient",
+        ]
 
 
 class TestSubwordMerging:
     def test_merges_hash_continuation_into_previous_token(self):
         # "ver" + "##bod" -> "verbod", inheriting the previous token's label
-        assert postprocess_labeled_tokens(["ver", "##bod"], [1, 1]) == [("verbod", "Action")]
+        assert postprocess_labeled_tokens(["ver", "##bod"], [1, 1]) == [
+            ("verbod", "Action")
+        ]
 
     def test_continuation_inherits_previous_label_even_if_its_own_differs(self):
         # second token would be O/None on its own, but it inherits "Actor"
-        assert postprocess_labeled_tokens(["loop", "##t"], [2, 0]) == [("loopt", "Actor")]
+        assert postprocess_labeled_tokens(["loop", "##t"], [2, 0]) == [
+            ("loopt", "Actor")
+        ]
 
     def test_leading_continuation_with_no_previous_token_just_strips_the_prefix(self):
         # no previous token to merge into: keep its own (mapped) label

@@ -5,9 +5,7 @@ x-common-variables: &common-variables
     - TRIPLY_KEY_R=${TRIPLY_KEY_R}
     - TRIPLY_DATASET=datasets/TNO/editor/sparql
     - INT_BACKEND_URL=http://backend:3000
-    - UNWRAP_BACKEND_URL=http://unwrap-api:5001
     - NLP_BACKEND_URL=http://nlp-api:8081
-    - WRAP_UP_BACKEND_URL=http://wrap-up-api:5002
     - APP_VERSION=1
     - MODEL_PATH=/mnt/models
 
@@ -23,8 +21,7 @@ services:
       - web
       - backend
       - nlp-api
-      - unwrap-api
-      - wrap-up-api
+      - rdf-api
 
   web:
     build: ./gui
@@ -32,8 +29,7 @@ services:
     depends_on:
       - backend
       - nlp-api
-      - unwrap-api
-      - wrap-up-api
+      - rdf-api
 
   backend:
     build: ./backend/
@@ -44,8 +40,7 @@ services:
       - ./nlp_api/API_NLP/models:/mnt/models
     depends_on:
       - nlp-api
-      - unwrap-api
-      - wrap-up-api
+      - rdf-api
 
   nlp-api:
     tty: true
@@ -57,17 +52,11 @@ services:
       - "8081:8081"
     <<: *common-variables
     depends_on:
-      - unwrap-api
-      - wrap-up-api
+      - rdf-api
 
-  wrap-up-api:
-    build: ./wrap_up_api
-    ports:
-      - "5002:5002"
-    <<: *common-variables
-
-  unwrap-api:
-    build: ./unwrap_api
+  rdf-api:
+    build: ./rdf_api
     ports:
       - "5001:5001"
-    <<: *common-variables
+    environment:
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}

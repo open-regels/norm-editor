@@ -221,6 +221,7 @@ export default {
         object: 'type-object',
         recipient: 'type-recipient',
       };
+      // eslint-disable-next-line no-constant-binary-expression -- TODO: template string is always truthy, so the 'type-default' fallback is dead code
       return `${map[type]} ${status}` || 'type-default';
     },
     statusIconSvg(status) {

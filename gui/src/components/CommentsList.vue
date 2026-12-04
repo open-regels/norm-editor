@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/no-mutating-props -- template mutates a prop; app-wide pattern, TODO: replace with emit/store update -->
 <template>
     <q-dialog
     :modelValue="showComments"
@@ -96,6 +97,7 @@ export default {
         },
         deleteComment() {
             const index = this.fact.comments.findIndex(c => c.id == this.commentBeingDeleted.id)
+            // eslint-disable-next-line vue/no-mutating-props -- mutates a prop; app-wide pattern, TODO: replace with emit/store update
             this.fact.comments.splice(index, 1)
             this.commentBeingDeleted = null
         },

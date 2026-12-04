@@ -274,58 +274,32 @@ var commonEnv = [
   { name: 'TRIPLY_KEY_R',        secretRef: 'triply-key-r' }
   { name: 'TRIPLY_DATASET',      value: 'datasets/TNO/editor/sparql' }
   { name: 'INT_BACKEND_URL',     value: 'http://backend.${domain}' }
-  { name: 'UNWRAP_BACKEND_URL',  value: 'http://unwrap-api.${domain}' }
   { name: 'NLP_BACKEND_URL',     value: 'http://nlp-api.${domain}' }
-  { name: 'WRAP_UP_BACKEND_URL', value: 'http://wrap-up-api.${domain}' }
   { name: 'VERSION',              value: imageTag }
   { name: 'REPOSITORY_URL',        value: 'https://git.open-regels.nl/regels/editor'}
   { name: 'BRANCH',              value: 'main' }
 ]
 
-var configJson = '{"triply_endpoint":"https://api.open-regels.triply.cc/","triply_url":"https://open-regels.triply.cc/","triply_key_r":"${triplyKeyR}","triply_dataset":"datasets/tno/editor/sparql","int_backend_url":"http://backend.${domain}","ext_backend_url":"http://backend.${domain}","unwrap_backend_url":"http://unwrap-api.${domain}","nlp_backend_url":"http://nlp-api.${domain}","wrap_up_backend_url":"http://wrap-up-api.${domain}"}'
-
 // ── Internal services ─────────────────────────────────────────────────────────
-resource unwrapApi 'Microsoft.App/containerApps@2023-05-01' = {
-  name: 'unwrap-api'
+resource rdfApi 'Microsoft.App/containerApps@2023-05-01' = {
+  name: 'rdf-api'
   location: location
   identity: { type: 'UserAssigned', userAssignedIdentities: { '${acrPullIdentity.id}': {} } }
   properties: {
     environmentId: env.id
     configuration: {
       registries: registries
-      secrets: commonSecrets
+      // rdf-api does not talk to Triply, so it gets neither the key nor its secret
+      secrets: filter(commonSecrets, s => s.name != 'triply-key-r')
       ingress: { external: false, targetPort: 5001, transport: 'http', allowInsecure: true }
     }
     template: {
       revisionSuffix: revSuffix
       containers: [{
-        name: 'unwrap-api'
-        image: '${acrServer}/interpretation-editor-unwrap-api:${imageTag}'
-        env: commonEnv
-        resources: { cpu: json('1'), memory: '2Gi' }
-      }]
-      scale: { minReplicas: 1, maxReplicas: 3 }
-    }
-  }
-}
-
-resource wrapUpApi 'Microsoft.App/containerApps@2023-05-01' = {
-  name: 'wrap-up-api'
-  location: location
-  identity: { type: 'UserAssigned', userAssignedIdentities: { '${acrPullIdentity.id}': {} } }
-  properties: {
-    environmentId: env.id
-    configuration: {
-      registries: registries
-      secrets: commonSecrets
-      ingress: { external: false, targetPort: 5002, transport: 'http', allowInsecure: true }
-    }
-    template: {
-      revisionSuffix: revSuffix
-      containers: [{
-        name: 'wrap-up-api'
-        image: '${acrServer}/interpretation-editor-wrap-up-api:${imageTag}'
-        env: commonEnv
+        name: 'rdf-api'
+        image: '${acrServer}/interpretation-editor-rdf-api:${imageTag}'
+        env: filter(commonEnv, e => e.name != 'TRIPLY_KEY_R')
+        probes: [{ type: 'Liveness', httpGet: { path: '/health', port: 5001 }, initialDelaySeconds: 10, periodSeconds: 30 }]
         resources: { cpu: json('1'), memory: '2Gi' }
       }]
       scale: { minReplicas: 1, maxReplicas: 3 }
@@ -341,7 +315,8 @@ resource nlpApi 'Microsoft.App/containerApps@2023-05-01' = {
     environmentId: env.id
     configuration: {
       registries: registries
-      secrets: commonSecrets
+      // nlp-api does not talk to Triply, so it gets neither the key nor its secret
+      secrets: filter(commonSecrets, s => s.name != 'triply-key-r')
       ingress: { external: false, targetPort: 8081, transport: 'http', allowInsecure: true }
     }
     template: {
@@ -355,7 +330,8 @@ resource nlpApi 'Microsoft.App/containerApps@2023-05-01' = {
         name: 'nlp-api'
         image: '${acrServer}/interpretation-editor-nlp-api:${imageTag}'
         // MODEL_PATH points app.py (AutoModel.from_pretrained) at the mounted share
-        env: concat(commonEnv, [{ name: 'MODEL_PATH', value: '/mnt/models' }])
+        env: concat(filter(commonEnv, e => e.name != 'TRIPLY_KEY_R'), [{ name: 'MODEL_PATH', value: '/mnt/models' }])
+        probes: [{ type: 'Liveness', httpGet: { path: '/health', port: 8081 }, initialDelaySeconds: 10, periodSeconds: 30 }]
         resources: { cpu: json('4'), memory: '8Gi' }
         volumeMounts: [{ volumeName: 'model-vol', mountPath: '/mnt/models' }]
       }]
@@ -386,6 +362,7 @@ resource backend 'Microsoft.App/containerApps@2023-05-01' = {
         name: 'backend'
         image: '${acrServer}/interpretation-editor-backend:${imageTag}'
         env: commonEnv
+        probes: [{ type: 'Liveness', httpGet: { path: '/health', port: 3000 }, initialDelaySeconds: 10, periodSeconds: 30 }]
         resources: { cpu: json('2'), memory: '4Gi' }
         volumeMounts: [{ volumeName: 'model-vol', mountPath: '/mnt/models' }]
       }]
@@ -403,21 +380,15 @@ resource web 'Microsoft.App/containerApps@2023-05-01' = {
     environmentId: env.id
     configuration: {
       registries: registries
+      // the web containers do not talk to Triply, so no Triply secret here
       secrets: [
-        { name: 'triply-key-r',      value: triplyKeyR }
         { name: 'registry-password', value: registryPassword }
-        { name: 'app-config',        value: configJson }
       ]
       // external:true = reachable from outside the ACA env (within VNet), App Gateway routes here
       ingress: { external: true, targetPort: 80, transport: 'http', allowInsecure: true }
     }
     template: {
       revisionSuffix: revSuffix
-      volumes: [{
-        name: 'config-vol'
-        storageType: 'Secret'
-        secrets: [{ secretRef: 'app-config', path: 'config.json' }]
-      }]
       containers: [
         {
           // nginx/aca.conf is baked into this image; ACA_DOMAIN is substituted at startup
@@ -429,15 +400,14 @@ resource web 'Microsoft.App/containerApps@2023-05-01' = {
         {
           name: 'web'
           image: '${acrServer}/interpretation-editor-gui:${imageTag}'
-          env: commonEnv
-          volumeMounts: [{ volumeName: 'config-vol', mountPath: '/data' }]
+          env: filter(commonEnv, e => e.name != 'TRIPLY_KEY_R')
           resources: { cpu: json('1'), memory: '2Gi' }
         }
       ]
       scale: { minReplicas: 1, maxReplicas: 3 }
     }
   }
-  dependsOn: [backend, nlpApi, unwrapApi, wrapUpApi]
+  dependsOn: [backend, nlpApi, rdfApi]
 }
 
 // ── Application Gateway ───────────────────────────────────────────────────────

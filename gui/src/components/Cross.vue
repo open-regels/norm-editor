@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/multi-word-component-names -- file-name component used as <Cross>; renaming is out of scope for lint cleanup -->
 <template>
     <g>
         <circle :r="backgroundRadius" :fill="backgroundColor" />

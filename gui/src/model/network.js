@@ -220,16 +220,6 @@ export class Network {
     return node
   }
 
-  addLink(sourceNode, targetNode, linkType, label) {
-    //TODO: do we need to check if link is already there?
-    this._links.push({
-      source: sourceNode,
-      target: targetNode,
-      type: linkType, //TODO: needed?
-      label: label,
-    })
-  }
-
   //compare each act node with all other act nodes to see if there is a dependency.
   //this is the case when one act creates a frame that is part of the precondition
   //of the other act
@@ -300,9 +290,9 @@ export class Network {
   }
 
   printInConsole() {
-    this._nodes.forEach((n) => {})
+    this._nodes.forEach(() => {})
 
-    this._links.forEach((l) => {})
+    this._links.forEach(() => {})
   }
 
   //return node with given id (which equals the id of the corresponding frame)

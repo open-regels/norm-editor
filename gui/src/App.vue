@@ -3,20 +3,17 @@
 </template>
 
 <script>
-import { useRegelStore } from './stores/regel.js';
-import { getTasksFromTriply, getSourceList } from './services/ApiServices.js'
-
+import { useRegelStore } from './stores/regel.js'
 
 export default {
   name: 'App',
   async mounted() {
-    var store = useRegelStore()
-    var availableTasks = await getTasksFromTriply()
-    var availableSources = await getSourceList()
-    store.$patch({
-      availableTasksInTripleStore: availableTasks,
-      availableSourcesInTripleStore: availableSources
-    })
-  }
+    const store = useRegelStore()
+    // each reader shows its own error notification and leaves the state untouched on failure
+    await Promise.all([
+      store.readAvailableTasksInTripleStore(),
+      store.readAvailableSourcesInTripleStore(),
+    ])
+  },
 }
 </script>

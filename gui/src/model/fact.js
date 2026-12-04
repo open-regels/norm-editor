@@ -1,5 +1,4 @@
 import { v4 as uuid4 } from 'uuid'
-import { Annotation } from './annotation'
 import { BooleanConstruct } from './booleanConstruct.js'
 
 export class Fact {
@@ -79,11 +78,7 @@ export class Fact {
   }
 
   //based on sentenceId and documentId from each snippet, retrieve the sentence object from the source
-  getSentences(sourceDocs) {
-    const snippets = this._annotations.map((a) => a.snippets).flat()
-    //group snippets according to document
-    const snippetsPerDoc = Object.groupBy(snippets, (s) => s.documentId)
-
+  getSentences() {
     return []
   }
   toFlatObject() {

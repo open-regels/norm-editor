@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rdf-api"
+version = "1.0.0"
+description = "RDF API: converts editor JSON to Flint RDF and Flint RDF back to editor JSON."
+requires-python = ">=3.14"
+dependencies = [
+    "flask>=3.1.3,<3.2",
+    "flask-cors",
+    "gunicorn",
+    "PyLD",
+    "python-dateutil",
+    "pytz",
+    "rdflib",
+    "rfc3987",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.2",
+    "parameterized==0.9.0",
+    "jsonschema==4.26.0",
+]
+
+[tool.setuptools]
+packages = ["rdf_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["manual"]
+# rdflib 7's own TriG parser and serializer still call its deprecated
+# ConjunctiveGraph API; our code uses the supported Dataset API.
+filterwarnings = [
+    "ignore::DeprecationWarning:rdflib.plugins.parsers.trig",
+    "ignore::DeprecationWarning:rdflib.plugins.serializers.trig",
+]

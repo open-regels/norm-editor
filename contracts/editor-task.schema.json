@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.tno.nl/normengineering/editor-task.schema.json",
+  "title": "Norm Editor task",
+  "description": "The JSON exchanged between the editor (gui), the backend and rdf_api (RDF to JSON and JSON to RDF). Either a Task object, or a bare array of frames (the older form still accepted by rdf_api's JSON to RDF conversion).",
+  "anyOf": [
+    { "$ref": "#/$defs/Task" },
+    { "type": "array", "items": { "$ref": "#/$defs/Frame" } }
+  ],
+  "$defs": {
+    "Task": {
+      "type": "object",
+      "anyOf": [{ "required": ["frames"] }, { "required": ["sourceDocs"] }],
+      "properties": {
+        "type": { "const": "Task" },
+        "id": { "type": "string", "description": "Task IRI." },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "interpretation": { "type": "string", "description": "IRI of the interpretation (frame set)." },
+        "hasEditor": { "type": "string", "description": "Label of the editor/user." },
+        "frames": { "type": "array", "items": { "$ref": "#/$defs/Frame" } },
+        "sourceDocs": { "type": "array", "items": { "$ref": "#/$defs/SourceDoc" } }
+      },
+      "additionalProperties": true
+    },
+    "Frame": {
+      "type": "object",
+      "required": ["id", "typeId"],
+      "oneOf": [
+        { "$ref": "#/$defs/FactFrame" },
+        { "$ref": "#/$defs/ActFrame" },
+        { "$ref": "#/$defs/ClaimDutyFrame" }
+      ]
+    },
+    "FrameCommon": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "comments": { "type": "array", "items": { "$ref": "#/$defs/Comment" } },
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/Annotation" } }
+      }
+    },
+    "FactFrame": {
+      "allOf": [{ "$ref": "#/$defs/FrameCommon" }],
+      "type": "object",
+      "required": ["id", "typeId"],
+      "properties": {
+        "typeId": { "const": "fact" },
+        "fact": { "type": "string", "description": "Full text of the fact." },
+        "subTypeId": {
+          "type": ["string", "null"],
+          "deprecated": true,
+          "description": "Deprecated single subtype; superseded by subTypeIds."
+        },
+        "subTypeIds": { "type": "array", "items": { "type": "string" } },
+        "isComplex": { "type": "boolean" },
+        "subdivision": { "$ref": "#/$defs/Structure" }
+      },
+      "additionalProperties": true
+    },
+    "ActFrame": {
+      "allOf": [{ "$ref": "#/$defs/FrameCommon" }],
+      "type": "object",
+      "required": ["id", "typeId"],
+      "properties": {
+        "typeId": { "const": "act" },
+        "act": { "type": "string", "description": "Full text of the act." },
+        "actionId": { "type": ["string", "null"], "description": "Id of a fact frame." },
+        "actorId": { "type": ["string", "null"], "description": "Id of a fact frame." },
+        "objectId": { "type": ["string", "null"], "description": "Id of a fact frame." },
+        "recipientId": { "type": ["string", "null"], "description": "Id of a fact frame." },
+        "precondition": { "$ref": "#/$defs/Structure" },
+        "creates": { "type": "array", "items": { "$ref": "#/$defs/FrameRef" }, "description": "Fact frames, as ids or objects with an id." },
+        "terminates": { "type": "array", "items": { "$ref": "#/$defs/FrameRef" }, "description": "Fact frames, as ids or objects with an id." }
+      },
+      "additionalProperties": true
+    },
+    "ClaimDutyFrame": {
+      "allOf": [{ "$ref": "#/$defs/FrameCommon" }],
+      "type": "object",
+      "required": ["id", "typeId"],
+      "properties": {
+        "typeId": { "const": "claim_duty" },
+        "claimduty": { "type": "string", "description": "Full text of the claim-duty." },
+        "dutyId": { "type": ["string", "null"], "description": "Id of a fact frame." },
+        "claimantId": { "type": ["string", "null"], "description": "Id of a fact frame." },
+        "holderId": { "type": ["string", "null"], "description": "Id of a fact frame." },
+        "actorId": {
+          "type": ["string", "null"],
+          "deprecated": true,
+          "description": "Deprecated: old editor files used actorId for the claimant. Use claimantId."
+        }
+      },
+      "additionalProperties": true
+    },
+    "FrameRef": {
+      "description": "Reference to a frame: its id, or (older files) an embedded frame object carrying an id.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" } } }
+      ]
+    },
+    "Structure": {
+      "type": "object",
+      "description": "A boolean construct: either a leaf referencing a frame, or a node joining children with an operator.",
+      "properties": {
+        "frame": { "type": "string", "description": "Id of the referenced frame (leaf)." },
+        "isNegated": { "type": "boolean" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Structure" } },
+        "operatorToJoinChildren": {
+          "type": ["string", "null"],
+          "description": "For example and, or, not, if, plus, minus, equals, lessThan."
+        }
+      },
+      "additionalProperties": true
+    },
+    "Comment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "content": { "type": ["string", "null"] },
+            "author": { "type": ["string", "null"] },
+            "createdAt": { "type": ["string", "null"] },
+            "lastEditedAt": { "type": ["string", "null"] }
+          },
+          "additionalProperties": true
+        },
+        { "type": "string", "description": "Legacy plain-text comment." }
+      ]
+    },
+    "Annotation": {
+      "type": "object",
+      "properties": {
+        "snippets": { "type": "array", "items": { "$ref": "#/$defs/Snippet" } },
+        "positionOnScreen": { "type": "array", "items": { "type": "number" } }
+      },
+      "additionalProperties": true
+    },
+    "Snippet": {
+      "type": "object",
+      "properties": {
+        "documentId": { "type": ["string", "null"] },
+        "sentenceId": { "type": ["string", "null"] },
+        "characterRange": { "type": "array", "items": { "type": "integer" } },
+        "text": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "SourceDoc": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Document IRI." },
+        "jsonLd": { "type": "object", "description": "Opaque JSON-LD source (Choppr output)." },
+        "collapsedSentencesIds": { "type": "array", "items": { "type": "string" } },
+        "selectedSentencesIds": { "type": "array", "items": { "type": "string" } },
+        "checkedSentenceIds": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    }
+  }
+}

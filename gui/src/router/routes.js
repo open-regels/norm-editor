@@ -16,7 +16,7 @@ const routes = [
         path: 'visualization',
         name: 'visualization',
         component: () => import('pages/VisualizationPage.vue'),
-        beforeEnter: (to, from) => {
+        beforeEnter: () => {
           // reject the navigation
           var store = useRegelStore();
           console.log(store.$state.selectedNode)

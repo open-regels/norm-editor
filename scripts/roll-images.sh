@@ -34,18 +34,18 @@ API_VERSION="2024-03-01"
 
 # Backends first and web last, the same order infra/resources.bicep's dependsOn
 # gives a full deploy: the page should not go live ahead of the APIs it calls.
-APPS=(backend nlp-api unwrap-api wrap-up-api web)
+APPS=(backend nlp-api rdf-api web)
 
 # Container name (inside its app) -> image repository. The web app's `web`
 # container runs the gui image.
 repo_for() {
   case "$1" in
     web) echo "interpretation-editor-gui" ;;
-    nginx|backend|nlp-api|unwrap-api|wrap-up-api) echo "interpretation-editor-$1" ;;
+    nginx|backend|nlp-api|rdf-api) echo "interpretation-editor-$1" ;;
     *) return 1 ;;
   esac
 }
-ALL_REPOS=(backend gui nlp-api unwrap-api wrap-up-api nginx)
+ALL_REPOS=(backend gui nlp-api rdf-api nginx)
 
 usage() {
   sed -n '/^# Usage:/,/^$/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"

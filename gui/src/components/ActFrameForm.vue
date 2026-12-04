@@ -106,16 +106,9 @@
 
 <script>
 import RoleSelector from './RoleSelector.vue'
-import SentenceList from './SentenceList.vue'
 import CommentsList from './CommentsList.vue'
-import BooleanConstructPanel from './BooleanConstructPanel.vue'
 import { setVerticalPositionOfAnnotationLines } from '../helpers/underlining.js'
 import { fetchNlpPrediction } from '../services/ApiServices.js'
-import {
-  getSelectedRangeAsSnippets,
-  splitAndReturnSelectedSnippets,
-} from '../helpers/annotating.js'
-import { Annotation } from '../model/annotation'
 import TreeviewBooleanConstruct from './TreeviewBooleanConstruct.vue'
 import { useRegelStore } from '../stores/regel'
 import { alertWidget } from '../helpers/alertWidget.js'
@@ -211,7 +204,7 @@ export default {
       sentence.loading = true
       var response = await fetchNlpPrediction(sentence.text, this.selectedModel).then(function (response) {
         return response
-      }).catch(function (response) {
+      }).catch(function () {
         return { "text": sentence, "error": "Model not found." }
       }).finally(function () { sentence.loading = false })
       // sentence.loading = false
@@ -256,9 +249,7 @@ export default {
   components: {
     TreeviewBooleanConstruct,
     RoleSelector,
-    SentenceList,
     CommentsList,
-    BooleanConstructPanel,
   },
 }
 </script>

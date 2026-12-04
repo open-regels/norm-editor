@@ -13,9 +13,9 @@ Browser
    │
    ▼
 nginx  (:80)
-   ├── /api/process_graph    → unwrap-api:5001
+   ├── /api/process_graph    → rdf-api:5001
    ├── /api/predict          → nlp-api:8081
-   ├── /api/process_and_save → wrap-up-api:5002
+   ├── /api/process_and_save → rdf-api:5001
    ├── /api/*                → backend:3000
    └── /*                    → web:8080 (Quasar SSR)
 ```
@@ -38,14 +38,14 @@ VNet (10.0.0.0/16)
           ▼
        web Container App
           ├── nginx  (:80)   ← entry point, resolves upstreams via ACA DNS at request time
-          │     ├── /api/process_graph    → unwrap-api.{domain}
+          │     ├── /api/process_graph    → rdf-api.{domain}
           │     ├── /api/predict          → nlp-api.{domain}
-          │     ├── /api/process_and_save → wrap-up-api.{domain}
+          │     ├── /api/process_and_save → rdf-api.{domain}
           │     ├── /api/*                → backend.{domain}
           │     └── /*                    → localhost:8080
           └── web   (:8080)  ← Quasar SSR (internal only)
 
-       backend, nlp-api, unwrap-api, wrap-up-api  ← internal only, not internet-accessible
+       backend, nlp-api, rdf-api  ← internal only, not internet-accessible
           └── nlp-api + backend mount the "nlp-models" Azure Files share at /mnt/models
 ```
 
@@ -55,8 +55,7 @@ VNet (10.0.0.0/16)
 | `web` | Quasar SSR frontend | 8080 (internal) |
 | `backend` | Main API | 3000 |
 | `nlp-api` | NLP processing | 8081 |
-| `unwrap-api` | Graph unwrapping | 5001 |
-| `wrap-up-api` | Graph wrapping | 5002 |
+| `rdf-api` | Editor JSON ↔ FLINT RDF conversion (`/process_graph`, `/process_and_save`, `/health`) | 5001 |
 
 All API routing is handled by nginx. The Quasar SSR server is never exposed directly.
 
@@ -77,6 +76,11 @@ Create a `.env` file in the project root:
 TRIPLY_KEY_R=your-triply-api-key
 ```
 
+Optional variables read from the container environment:
+- `ALLOWED_ORIGINS`: comma-separated CORS origins (default `http://localhost:8080`; empty means the default). `backend`, `nlp-api` and `rdf-api` all read it; `docker-compose.yml` only sets it for `rdf-api`.
+- `FLASK_DEBUG`: set to `1` to run Flask in debug mode (`rdf-api`; not set by `docker-compose.yml`).
+- `TRIPLY_ACCOUNT` (default `TNO`) and `TRIPLY_DATASET_NAME` (default `editor`): the Triply account and dataset `backend/src/triply.js` reads and writes through the SDK. `TRIPLY_DATASET` (the SPARQL path, e.g. `datasets/TNO/editor/sparql`) must point at the same dataset.
+
 ### Run the full stack
 
 ```bash
@@ -88,8 +92,7 @@ The application is available at `http://localhost`.
 Individual service ports are also exposed for debugging:
 - Backend: `http://localhost:3000`
 - NLP API: `http://localhost:8081`
-- Unwrap API: `http://localhost:5001`
-- Wrap-up API: `http://localhost:5002`
+- RDF API: `http://localhost:5001`
 
 ### Run the GUI only (hot reload)
 
@@ -145,7 +148,7 @@ Inside them:
 | Public IP | environment | Static IP attached to the Application Gateway |
 | Container Apps Environment | environment | Internal-only; services not reachable from the internet directly |
 | Container App: `web` | environment | nginx sidecar + Quasar SSR; the only app with external ACA ingress |
-| Container Apps: `backend`, `nlp-api`, `unwrap-api`, `wrap-up-api` | environment | Internal only |
+| Container Apps: `backend`, `nlp-api`, `rdf-api` | environment | Internal only |
 | Storage Account + `nlp-models` file share | environment | Azure Files share holding the NLP models, mounted into `nlp-api` and `backend` — see [NLP models](#nlp-models) |
 | Key Vault | environment | Stores registry credentials |
 | Log Analytics Workspace | environment | Centralised logs for all Container Apps |
@@ -300,6 +303,21 @@ DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
 TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
 ```
 
+### Migrating to rdf-api (one-time)
+
+`rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and neither `scripts/roll-images.sh` (what the GitHub workflows run) nor `scripts/update-revision.sh` can create the new `rdf-api` app. Migrate each environment once:
+
+1. Roll out with a full `./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks.
+   On acceptance, the first push of this change to `main` builds and pushes all five images, then `roll-images.sh` rolls `backend` and `nlp-api` and stops at `rdf-api`, which does not exist yet. That run fails by design; finish it straight away with `IMAGE_TAG=<that full sha> ./deploy.sh`, which creates `rdf-api` and rolls `web`. Until then the old GUI talks to the new backend. For production, run `IMAGE_TAG=<sha> ./deploy.sh` against `regels-production-rg` instead of `deploy-production.yml` the first time.
+2. Verify loading and saving a task on acceptance.
+3. Delete the old apps. The old `wrap-up-api` image still contains a route that printed the Triply token:
+   ```bash
+   az containerapp delete -n unwrap-api -g regels-acceptance-rg
+   az containerapp delete -n wrap-up-api -g regels-acceptance-rg
+   ```
+   (resource group `{APP_NAME}-{ENVIRONMENT}-rg`; use the one of the environment you migrate.)
+4. Once verified, delete the ACR repositories `interpretation-editor-unwrap-api` and `interpretation-editor-wrap-up-api` from the registry in `{APP_NAME}-general-rg`.
+
 ### Deploy a specific version
 
 Images are tagged with the git commit hash. The deploy script defaults to the current commit:
@@ -354,8 +372,8 @@ Two workflows on the GitHub mirror (`open-regels/norm-editor`) deploy releases w
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `deploy-acceptance.yml` | push to `main`, or run by hand | Runs the five test suites, builds all six images tagged with the full commit sha, pushes them, rolls `regels-acceptance-rg` to that sha |
-| `deploy-production.yml` | run by hand with a `sha` | Checks the sha is on `main` and all six images exist, rolls `regels-production-rg` to it. Nothing is rebuilt: production runs the exact images acceptance ran |
+| `deploy-acceptance.yml` | push to `main`, or run by hand | Runs the four test suites (contracts runs in GitLab only), builds all five images tagged with the full commit sha, pushes them, rolls `regels-acceptance-rg` to that sha |
+| `deploy-production.yml` | run by hand with a `sha` | Checks the sha is on `main` and all five images exist, rolls `regels-production-rg` to it. Nothing is rebuilt: production runs the exact images acceptance ran |
 
 Both roll images with `scripts/roll-images.sh`, which PATCHes each Container App's template to the new tag and waits for every new revision to come up healthy (backends first, `web` last). It changes images only. Secrets, ingress, the App Gateway and its certificate stay as `./deploy.sh` last left them, so a release needs no PFX, Triply key or registry password. Infrastructure changes still go through `./deploy.sh`. Pass it `IMAGE_TAG=<sha now running>`, because the default for `secret-deploy*.sh` is `latest`, and the workflows never push `latest`.
 
@@ -516,8 +534,7 @@ Each deployable component has its own [SemVer](https://semver.org/) version. The
   "gui": "0.0.1",
   "backend": "1.0.0",
   "nlp-api": "0.1.0",
-  "unwrap-api": "0.1.0",
-  "wrap-up-api": "0.1.0",
+  "rdf-api": "1.0.0",
   "nginx": "0.1.0"
 }
 ```
@@ -533,7 +550,7 @@ node scripts/bump-version.mjs --all patch          # bump every component
 node scripts/bump-version.mjs sync                 # rewrite VERSION/package.json from versions.json
 ```
 
-Components: `gui`, `backend`, `nlp-api`, `unwrap-api`, `wrap-up-api`, `nginx`.
+Components: `gui`, `backend`, `nlp-api`, `rdf-api`, `nginx`.
 
 ### Changelog (JSON)
 
@@ -662,8 +679,7 @@ Notes:
 │   ├── bump-version.mjs       # SemVer bump per component; syncs versions.json + VERSION files
 │   ├── generate-changelog.mjs # Builds changelog.json from git history for display
 │   └── update-revision.sh     # Rolls a new ACA revision per app, without a full deploy
-├── unwrap_api/                # Graph unwrapping service
-├── wrap_up_api/               # Graph wrapping service
+├── rdf_api/                   # Editor JSON ↔ FLINT RDF conversion service (rdf-api)
 ├── versions.json              # Source of truth for per-component SemVer versions
 ├── changelog.json             # Generated JSON changelog (regenerate before releases)
 ├── docker-compose.yml

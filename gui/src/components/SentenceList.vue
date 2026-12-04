@@ -2,7 +2,8 @@
   <div class="document">
     <div
       class="q-mb-md row no-wrap items-baseline"
-      v-for="sentence in sentences.filter((s) => s.visible)"
+      v-for="(sentence, sentenceIdx) in sentences.filter((s) => s.visible)"
+      :key="sentenceIdx"
     >
       <div>
         <q-btn
@@ -23,7 +24,8 @@
       >
         <span
           :style="getStyleForUnderlining(snippet, frameBeingEdited)"
-          v-for="snippet in sentence.snippets"
+          v-for="(snippet, snippetIdx) in sentence.snippets"
+          :key="snippetIdx"
           :data-snippet-id="snippet.id"
           :data-sentence-id="sentence.id"
         >

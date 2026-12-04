@@ -1,19 +1,66 @@
 {
-  "generatedAt": "2026-11-24T09:48:34.161Z",
+  "generatedAt": "2026-12-04T12:29:15.860Z",
   "versions": {
     "gui": "0.6.0",
     "backend": "0.4.1",
     "nlp-api": "0.5.0",
-    "unwrap-api": "0.4.0",
-    "wrap-up-api": "0.4.0",
+    "rdf-api": "1.0.0",
     "nginx": "0.4.0"
   },
   "releases": [
     {
-      "version": "Unreleased",
-      "date": "2026-11-23T14:13:59+01:00",
+      "version": "2026.12.04",
+      "date": "2026-12-04T11:03:24+01:00",
       "changes": {
+        "other": [
+          {
+            "hash": "d0ae4a8d0815238a3d6ca6804cc1782a8b35746e",
+            "shortHash": "d0ae4a8",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Merge branch 'worktree-code-quality-shared-libs' into main",
+            "description": "Merge branch 'worktree-code-quality-shared-libs' into main",
+            "author": "Peter de Ruijter",
+            "date": "2026-12-04T11:03:24+01:00"
+          },
+          {
+            "hash": "8f6cca4304f0a332c8740d01f5cc36bf27166c30",
+            "shortHash": "8f6cca4",
+            "type": "other",
+            "scope": null,
+            "breaking": false,
+            "subject": "Merge pull request #1 from open-regels/feat/github-workflow",
+            "description": "Merge pull request #1 from open-regels/feat/github-workflow",
+            "author": "Peter",
+            "date": "2026-09-22T13:02:20+02:00"
+          }
+        ],
+        "chore": [
+          {
+            "hash": "62fc78ad132289900333751225aaa49925bbf88d",
+            "shortHash": "62fc78a",
+            "type": "chore",
+            "scope": null,
+            "breaking": false,
+            "subject": "chore: remove azure login",
+            "description": "remove azure login",
+            "author": "Peter de Ruijter",
+            "date": "2026-11-24T10:48:34+01:00"
+          }
+        ],
         "fix": [
+          {
+            "hash": "11911cecd3b208f1c7500e7c8fa217d160e76a6f",
+            "shortHash": "11911ce",
+            "type": "fix",
+            "scope": null,
+            "breaking": false,
+            "subject": "fix: remove reference to body in Json.",
+            "description": "remove reference to body in Json.",
+            "author": "Peter de Ruijter",
+            "date": "2026-11-23T14:13:59+01:00"
+          },
           {
             "hash": "829584ebf596a842893effada7ddaefbc70092ed",
             "shortHash": "829584e",
@@ -24,6 +71,30 @@
             "description": "remove reference to body in Json.",
             "author": "Peter de Ruijter",
             "date": "2026-11-23T14:13:59+01:00"
+          }
+        ],
+        "feat": [
+          {
+            "hash": "9271d32443508ae66e0df3406a45068a84e09100",
+            "shortHash": "9271d32",
+            "type": "feat",
+            "scope": null,
+            "breaking": false,
+            "subject": "feat: less duplication",
+            "description": "less duplication",
+            "author": "Peter de Ruijter",
+            "date": "2026-11-24T15:00:18+01:00"
+          },
+          {
+            "hash": "b57c7ef5068b530d93a3d4a86a9f95d2ff2d6807",
+            "shortHash": "b57c7ef",
+            "type": "feat",
+            "scope": null,
+            "breaking": false,
+            "subject": "feat: add github workflow for production and acceptance.",
+            "description": "add github workflow for production and acceptance.",
+            "author": "Peter de Ruijter",
+            "date": "2026-09-22T11:12:09+02:00"
           }
         ],
         "style": [
@@ -42,6 +113,50 @@
       },
       "commits": [
         {
+          "hash": "d0ae4a8d0815238a3d6ca6804cc1782a8b35746e",
+          "shortHash": "d0ae4a8",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Merge branch 'worktree-code-quality-shared-libs' into main",
+          "description": "Merge branch 'worktree-code-quality-shared-libs' into main",
+          "author": "Peter de Ruijter",
+          "date": "2026-12-04T11:03:24+01:00"
+        },
+        {
+          "hash": "62fc78ad132289900333751225aaa49925bbf88d",
+          "shortHash": "62fc78a",
+          "type": "chore",
+          "scope": null,
+          "breaking": false,
+          "subject": "chore: remove azure login",
+          "description": "remove azure login",
+          "author": "Peter de Ruijter",
+          "date": "2026-11-24T10:48:34+01:00"
+        },
+        {
+          "hash": "11911cecd3b208f1c7500e7c8fa217d160e76a6f",
+          "shortHash": "11911ce",
+          "type": "fix",
+          "scope": null,
+          "breaking": false,
+          "subject": "fix: remove reference to body in Json.",
+          "description": "remove reference to body in Json.",
+          "author": "Peter de Ruijter",
+          "date": "2026-11-23T14:13:59+01:00"
+        },
+        {
+          "hash": "9271d32443508ae66e0df3406a45068a84e09100",
+          "shortHash": "9271d32",
+          "type": "feat",
+          "scope": null,
+          "breaking": false,
+          "subject": "feat: less duplication",
+          "description": "less duplication",
+          "author": "Peter de Ruijter",
+          "date": "2026-11-24T15:00:18+01:00"
+        },
+        {
           "hash": "829584ebf596a842893effada7ddaefbc70092ed",
           "shortHash": "829584e",
           "type": "fix",
@@ -51,6 +166,28 @@
           "description": "remove reference to body in Json.",
           "author": "Peter de Ruijter",
           "date": "2026-11-23T14:13:59+01:00"
+        },
+        {
+          "hash": "8f6cca4304f0a332c8740d01f5cc36bf27166c30",
+          "shortHash": "8f6cca4",
+          "type": "other",
+          "scope": null,
+          "breaking": false,
+          "subject": "Merge pull request #1 from open-regels/feat/github-workflow",
+          "description": "Merge pull request #1 from open-regels/feat/github-workflow",
+          "author": "Peter",
+          "date": "2026-09-22T13:02:20+02:00"
+        },
+        {
+          "hash": "b57c7ef5068b530d93a3d4a86a9f95d2ff2d6807",
+          "shortHash": "b57c7ef",
+          "type": "feat",
+          "scope": null,
+          "breaking": false,
+          "subject": "feat: add github workflow for production and acceptance.",
+          "description": "add github workflow for production and acceptance.",
+          "author": "Peter de Ruijter",
+          "date": "2026-09-22T11:12:09+02:00"
         },
         {
           "hash": "c47096b794af11e937bbf5970b136d1507d4f2c7",
