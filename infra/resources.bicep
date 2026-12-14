@@ -331,7 +331,7 @@ resource nlpApi 'Microsoft.App/containerApps@2023-05-01' = {
         image: '${acrServer}/interpretation-editor-nlp-api:${imageTag}'
         // MODEL_PATH points app.py (AutoModel.from_pretrained) at the mounted share
         env: concat(filter(commonEnv, e => e.name != 'TRIPLY_KEY_R'), [{ name: 'MODEL_PATH', value: '/mnt/models' }])
-        probes: [{ type: 'Liveness', httpGet: { path: '/health', port: 8081 }, initialDelaySeconds: 120, periodSeconds: 30 }]
+        probes: [{ type: 'Liveness', httpGet: { path: '/health', port: 8081 }, initialDelaySeconds: 10, periodSeconds: 30 }]
         resources: { cpu: json('4'), memory: '8Gi' }
         volumeMounts: [{ volumeName: 'model-vol', mountPath: '/mnt/models' }]
       }]

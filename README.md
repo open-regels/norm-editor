@@ -253,6 +253,23 @@ DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
 
 On first run the script creates a dedicated Azure service principal with `DNS Zone Contributor` rights and caches its credentials in `certs/.certbot-sp.env`. The obtained certificate and Let's Encrypt account data are stored under `certs/letsencrypt/` so subsequent runs can renew without re-issuing.
 
+To use an existing service principal instead, for example in a CI pipeline, set `SP_CLIENT_ID` and `SP_TENANT_ID` plus one credential. The service principal needs `DNS Zone Contributor` (or `Contributor`) on the DNS zone.
+
+| Credential | Variable |
+|---|---|
+| Client secret | `SP_CLIENT_SECRET` |
+| Certificate (PEM file with certificate and private key) | `SP_CERTIFICATE_PATH` |
+| Federated OIDC token, e.g. a GitLab CI ID token | `SP_FEDERATED_TOKEN` or `SP_FEDERATED_TOKEN_FILE` |
+
+`SP_SUBSCRIPTION_ID` defaults to the subscription of the current `az` login; set it as well and `az` is not needed at all. In GitLab CI, a job that extends `.azure_login` already has everything for the federated token:
+
+```bash
+SP_CLIENT_ID=$AZURE_CLIENT_ID SP_TENANT_ID=$AZURE_TENANT_ID \
+SP_SUBSCRIPTION_ID=$AZURE_SUBSCRIPTION_ID SP_FEDERATED_TOKEN=$AZURE_ID_TOKEN \
+DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
+  ./scripts/issue-cert.sh
+```
+
 After the script completes, `SSL_CERTIFICATE_DATA` and `SSL_CERTIFICATE_PASSWORD` are exported into your shell.
 
 #### Step 4 — Deploy
@@ -288,9 +305,10 @@ TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
 
 ### Migrating to rdf-api (one-time)
 
-`rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and `scripts/update-revision.sh` cannot create the new `rdf-api` app. Migrate each environment once:
+`rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and neither `scripts/roll-images.sh` (what the GitHub workflows run) nor `scripts/update-revision.sh` can create the new `rdf-api` app. Migrate each environment once:
 
-1. Roll out with a full `./deploy.sh`, not `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks.
+1. Roll out with a full `./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks.
+   On acceptance, the first push of this change to `main` builds and pushes all five images, then `roll-images.sh` rolls `backend` and `nlp-api` and stops at `rdf-api`, which does not exist yet. That run fails by design; finish it straight away with `IMAGE_TAG=<that full sha> ./deploy.sh`, which creates `rdf-api` and rolls `web`. Until then the old GUI talks to the new backend. For production, run `IMAGE_TAG=<sha> ./deploy.sh` against `regels-production-rg` instead of `deploy-production.yml` the first time.
 2. Verify loading and saving a task on acceptance.
 3. Delete the old apps. The old `wrap-up-api` image still contains a route that printed the Triply token:
    ```bash
@@ -345,6 +363,77 @@ It resolves the resource group as `${APP_NAME}-rg`, where its own `APP_NAME` def
 ```bash
 APP_NAME=regels-production scripts/update-revision.sh all
 ```
+
+---
+
+### Deploying from GitHub
+
+Two workflows on the GitHub mirror (`open-regels/norm-editor`) deploy releases without anyone's `az login`:
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `deploy-acceptance.yml` | push to `main`, or run by hand | Runs the four test suites (contracts runs in GitLab only), builds all five images tagged with the full commit sha, pushes them, rolls `regels-acceptance-rg` to that sha |
+| `deploy-production.yml` | run by hand with a `sha` | Checks the sha is on `main` and all five images exist, rolls `regels-production-rg` to it. Nothing is rebuilt: production runs the exact images acceptance ran |
+
+Both roll images with `scripts/roll-images.sh`, which PATCHes each Container App's template to the new tag and waits for every new revision to come up healthy (backends first, `web` last). It changes images only. Secrets, ingress, the App Gateway and its certificate stay as `./deploy.sh` last left them, so a release needs no PFX, Triply key or registry password. Infrastructure changes still go through `./deploy.sh`. Pass it `IMAGE_TAG=<sha now running>`, because the default for `secret-deploy*.sh` is `latest`, and the workflows never push `latest`.
+
+To promote to production, open *Actions → Deploy to production → Run workflow* and paste the full sha that acceptance runs (the `VERSION` of the acceptance apps, or the commit of the last green acceptance run).
+
+The script also runs locally; `--dry-run` reads the apps and prints what it would change:
+
+```bash
+SUBSCRIPTION=<subscription id> scripts/roll-images.sh --dry-run regels-acceptance-rg <sha>
+```
+
+#### One-time setup
+
+Each environment gets its own user-assigned managed identity, trusted through a federated credential for that GitHub environment. There is no client secret to store or rotate.
+
+```bash
+SUB=<subscription id>        # the subscription holding regels-*-rg
+ACR_ID=$(az acr show -n dcr2regelc1427 --subscription $SUB --query id -o tsv)
+
+for env in acceptance production; do
+  az identity create -g regels-general-rg -n "gh-norm-editor-$env" --subscription $SUB
+  az identity federated-credential create -g regels-general-rg --identity-name "gh-norm-editor-$env" \
+    --subscription $SUB --name github-$env \
+    --issuer https://token.actions.githubusercontent.com \
+    --subject "repo:open-regels/norm-editor:environment:$env" \
+    --audiences api://AzureADTokenExchange
+  principal=$(az identity show -g regels-general-rg -n "gh-norm-editor-$env" --subscription $SUB --query principalId -o tsv)
+  az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal \
+    --role "Container Apps Contributor" --scope "/subscriptions/$SUB/resourceGroups/regels-$env-rg"
+done
+
+# acceptance builds and pushes; production only needs to read the images
+az role assignment create --assignee-object-id $(az identity show -g regels-general-rg -n gh-norm-editor-acceptance --subscription $SUB --query principalId -o tsv) \
+  --assignee-principal-type ServicePrincipal --role AcrPush --scope $ACR_ID
+az role assignment create --assignee-object-id $(az identity show -g regels-general-rg -n gh-norm-editor-production --subscription $SUB --query principalId -o tsv) \
+  --assignee-principal-type ServicePrincipal --role AcrPull --scope $ACR_ID
+```
+
+Then, on GitHub under *Settings → Environments*, create `acceptance` and `production`. Give each an `AZURE_CLIENT_ID` variable with its identity's `clientId`. Add repository variables `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. Add required reviewers to `production` so a promotion waits for approval.
+
+#### Renewing the certificate from GitHub
+
+`renew-certificate.yml` runs every Monday and can be started by hand for one or both environments. It reads the certificate the site serves now. With fewer than 30 days left, or when started with *force*, it runs `scripts/issue-cert.sh` (federated mode, as the environment's identity) and replaces `appGwSslCert` on `regels-appgw` in that environment. It finishes by checking that the site serves the new certificate. The PFX and its password never reach the log (`PRINT_EXPORTS=0`) and are deleted from the runner afterwards.
+
+The runner keeps no certbot state between runs, so every renewal is a fresh issuance. The 30-day check is what keeps a weekly schedule inside Let's Encrypt's limit of five identical certificates a week, so use *force* sparingly.
+
+It needs two roles beyond the deploy ones, and a repository variable `LETSENCRYPT_EMAIL` for expiry notices:
+
+```bash
+ZONE_ID=$(az network dns zone show -g regels-general-rg -n norm-editor.open-regels.nl --subscription $SUB --query id -o tsv)
+for env in acceptance production; do
+  principal=$(az identity show -g regels-general-rg -n "gh-norm-editor-$env" --subscription $SUB --query principalId -o tsv)
+  az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal \
+    --role "DNS Zone Contributor" --scope $ZONE_ID
+  az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal \
+    --role "Network Contributor" --scope "/subscriptions/$SUB/resourceGroups/regels-$env-rg"
+done
+```
+
+`./deploy.sh` still sets the certificate from `SSL_CERTIFICATE_DATA`, so a manual deploy after a renewal needs a current certificate from `issue-cert.sh`. Otherwise it puts the older one back.
 
 ---
 

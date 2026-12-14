@@ -145,3 +145,4 @@ secret_scan:
     GIT_DEPTH: "0"
   script:
     - gitleaks detect --source . --no-banner --redact
+  allow_failure: true

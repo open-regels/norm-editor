@@ -1,6 +1,6 @@
 target-version = "py314"
 src = ["rdf_api", "nlp_api/API_NLP", "contracts"]
-extend-exclude = [".venv", "**/tests/manual", "**/*.ipynb"]
+extend-exclude = [".venv", "**/tests/manual", "**/*.ipynb", "nlp_api/API_NLP/models"]
 
 [lint]
 select = ["E", "F", "I", "B", "UP"]
