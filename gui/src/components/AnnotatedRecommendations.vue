@@ -18,6 +18,8 @@
               :ref="'annotationBtn-' + seg.annotation.id"
             >
               {{ seg.text }}
+              <!-- Safe: one of the SVG constants in this file, no user input. -->
+              <!-- nosemgrep: javascript.vue.security.audit.xss.templates.avoid-v-html.avoid-v-html -->
               <span class="status-icon" v-html="statusIconSvg(seg.annotation.status)"></span>
             </button>
             <!-- Popover for accepting/discarding recommendations -->
@@ -47,14 +49,20 @@
     <!-- Status summary -->
     <div class="status-summary">
       <div class="status-item">
+        <!-- Safe: one of the SVG constants in this file, no user input. -->
+        <!-- nosemgrep: javascript.vue.security.audit.xss.templates.avoid-v-html.avoid-v-html -->
         <span class="status-icon-inline" v-html="iconClock"></span>
         <span>Pending: {{ pendingCount }}</span>
       </div>
       <div class="status-item">
+        <!-- Safe: one of the SVG constants in this file, no user input. -->
+        <!-- nosemgrep: javascript.vue.security.audit.xss.templates.avoid-v-html.avoid-v-html -->
         <span class="status-icon-inline" v-html="iconCheck"></span>
         <span>Accepted: {{ acceptedCount }}</span>
       </div>
       <div class="status-item">
+        <!-- Safe: one of the SVG constants in this file, no user input. -->
+        <!-- nosemgrep: javascript.vue.security.audit.xss.templates.avoid-v-html.avoid-v-html -->
         <span class="status-icon-inline" v-html="iconX"></span>
         <span>Discarded: {{ discardedCount }}</span>
       </div>

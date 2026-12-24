@@ -381,8 +381,12 @@ feature ──pull request──> acc ──push──> build images, roll out t
 | `ci.yml` | push to `acc` | Runs `test` again, then builds all five images tagged with the full commit sha, starts each before pushing it, and rolls `regels-acceptance-rg` to that sha. Ends by comparing one prediction of the real model with `nlp_api/API_NLP/prediction-baseline.json` |
 | `deploy-production.yml` | push to `main` | Works out which `acc` commit the merge promoted, checks that its `ci.yml` run on `acc` succeeded and that all five images exist, and rolls `regels-production-rg` to that sha. Nothing is rebuilt: production runs the exact images acceptance ran |
 | `deploy-production.yml` | run by hand with a `sha`, from `main` | Rollback: checks the sha is on the history of `main` and all five images exist, and rolls `regels-production-rg` to it |
+| `zizmor.yml` | every pull request; push to `acc` or `main` | Check `audit`: the workflows, the pinned versions and the lock files |
+| `semgrep.yml` | every pull request; push to `acc` or `main` | Check `scan`: Semgrep Code and Supply Chain |
 
-The two scripts behind these checks also run locally:
+[SECURITY-PIPELINE.md](SECURITY-PIPELINE.md) says what is pinned, who updates it and what the checks cover. Renovate opens the update pull requests, into `acc`.
+
+Two scripts behind the `ci.yml` checks also run locally:
 
 ```bash
 docker build -t norm-editor-backend:test backend
@@ -722,6 +726,10 @@ Notes:
 │   ├── all-green.mjs          # Turns the required checks red unless every job they need succeeded
 │   ├── smoke-image.sh         # Starts one image and checks that it answers
 │   ├── check-prediction.mjs   # Compares a prediction of a running site with the recorded one
+│   ├── check-supply-chain.mjs # Compares the action pins with SECURITY-PIPELINE.md and GitHub
+│   ├── check-versions.mjs     # Fails when a version written in two files differs
+│   ├── check-hashes.mjs       # Fails when a requirements file has a package without a hash
+│   ├── audit-signatures.sh    # Verifies the npm registry signatures of the installed packages
 │   └── update-revision.sh     # Rolls a new ACA revision per app, without a full deploy
 ├── rdf_api/                   # Editor JSON ↔ FLINT RDF conversion service (rdf-api)
 ├── versions.json              # Source of truth for per-component SemVer versions

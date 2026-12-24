@@ -1,0 +1,9 @@
+# Design documents and implementation plans, with quoted code. Nothing runs them.
+docs/
+
+# Interpretations of legislation made with the editor: data, not code.
+interpretations/
+
+# Example files for checking a conversion by hand. No automated test and no image
+# uses them.
+rdf_api/tests/manual/
