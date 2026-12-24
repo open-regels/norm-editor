@@ -4,7 +4,8 @@ set -euo pipefail
 # roll-images.sh — point every Container App in one environment at the images
 # built for one commit, and wait until each new revision is healthy.
 #
-# This is the deploy the GitHub workflows run (.github/workflows/deploy-*.yml).
+# This is the deploy the GitHub workflows run (.github/workflows/ci.yml and
+# deploy-production.yml).
 # It changes images and nothing else: secrets, ingress, the App Gateway and its
 # certificate stay as ./deploy.sh last left them. That is why a routine release
 # needs no SSL certificate, Triply key or registry password, and why a change to

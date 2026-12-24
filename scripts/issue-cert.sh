@@ -104,6 +104,8 @@ EOF
     echo "Credentials saved to $CREDS_FILE"
   else
     echo "Loading cached service principal from $CREDS_FILE"
+    # written by this script on an earlier run, so there is no file to follow
+    # shellcheck source=/dev/null
     source "$CREDS_FILE"
   fi
 else

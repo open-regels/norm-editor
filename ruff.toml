@@ -1,6 +1,7 @@
 target-version = "py314"
 src = ["rdf_api", "nlp_api/API_NLP", "contracts"]
-extend-exclude = [".venv", "**/tests/manual", "**/*.ipynb", "nlp_api/API_NLP/models"]
+# docs: ruff also formats code blocks in Markdown, and plans quote partial code.
+extend-exclude = ["docs", ".venv", "**/tests/manual", "**/*.ipynb", "nlp_api/API_NLP/models"]
 
 [lint]
 select = ["E", "F", "I", "B", "UP"]

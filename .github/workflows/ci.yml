@@ -1,0 +1,426 @@
+name: CI
+
+# Every pull request is tested (check `test`) and its five images are built and
+# started (check `build`). Every push to acc is tested again, built into five
+# images tagged with its full commit sha, and rolled out to acceptance.
+# Production never builds: deploy-production.yml rolls out images this workflow
+# pushed, so what reaches production is the exact image acceptance ran, not a
+# rebuild of the same source.
+#
+# The deploy changes images only (scripts/roll-images.sh). Infrastructure,
+# secrets and the App Gateway certificate still go through ./deploy.sh by hand;
+# pass it IMAGE_TAG=<the sha running now>, or it rolls every app back to
+# whatever `latest` points at.
+on:
+  pull_request:
+    branches: [acc, main]
+  push:
+    branches: [acc]
+
+# A new push to a pull request makes the running check pointless, so it is
+# cancelled. Runs on acc deploy, so they queue instead; a queued run is replaced
+# by a newer one, which is what the next push wants anyway.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # -e and pipefail: a command that fails inside a pipe fails the step
+    shell: bash
+
+env:
+  # The version both Dockerfiles build on (node:24.13.0).
+  NODE_VERSION: 24.13.0
+  # The version .gitlab-ci.yml tests on and the requirements are compiled for.
+  PYTHON_VERSION: 3.14.6
+
+jobs:
+  node:
+    name: node (${{ matrix.component }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, gui]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.component }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.component }}
+        run: npm ci
+
+      - name: Lint
+        working-directory: ${{ matrix.component }}
+        run: npm run lint
+
+      - name: Unit tests
+        working-directory: ${{ matrix.component }}
+        run: npm test
+
+  python:
+    name: python (${{ matrix.component }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [rdf_api, nlp_api/API_NLP]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.component }}
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          # nlp_api's full requirements pull several GB of CUDA wheels onto the
+          # runner, so it gets pytest alone, at the pinned version, and runs only
+          # test_labeling.py. Its other tests import torch; the image job runs them
+          # inside the built image, which has it.
+          if [ "$COMPONENT" = "nlp_api/API_NLP" ]; then
+            pip install "$(grep '^pytest==' requirements-dev.txt)"
+          else
+            pip install -r requirements.txt -r requirements-dev.txt
+          fi
+
+      - name: Unit tests
+        working-directory: ${{ matrix.component }}
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          if [ "$COMPONENT" = "nlp_api/API_NLP" ]; then
+            python -m pytest test_labeling.py
+          else
+            python -m pytest
+          fi
+
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # The same versions as test_contracts in .gitlab-ci.yml.
+      - name: Install dependencies
+        run: pip install jsonschema==4.26.0 pytest==9.2.0 openapi-spec-validator==0.9.0 pyyaml==6.0.4
+
+      - name: Contract tests
+        run: pytest contracts
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install ruff
+        run: pip install ruff==0.17.6
+
+      - name: Python lint
+        run: ruff check .
+
+      - name: Python format
+        run: ruff format --check .
+
+      # shellcheck comes with the runner image.
+      - name: Shell scripts and git hooks
+        run: |
+          shellcheck --version
+          git ls-files -z '*.sh' '.githooks/*' | xargs -0 shellcheck
+
+      - name: Script tests
+        run: node --test scripts/*.test.mjs
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # A secret in an old commit is as public as one in the newest.
+          fetch-depth: 0
+
+      - name: Scan the full history for secrets
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" \
+            zricethezav/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 \
+            detect --source /repo --no-banner --no-color --redact 2>&1 | tee "$RUNNER_TEMP/gitleaks.log"
+          # gitleaks also exits 0 when it could not read the repository.
+          if grep -q ' ERR ' "$RUNNER_TEMP/gitleaks.log" ||
+             ! grep -qE '[^0-9][1-9][0-9]* commits scanned' "$RUNNER_TEMP/gitleaks.log"; then
+            echo "❌ gitleaks did not scan the history"
+            exit 1
+          fi
+
+  # Required check. always(), because a skipped required check counts as passed:
+  # the job has to run and turn red when one of the others did not succeed.
+  test:
+    needs: [node, python, contracts, lint, secrets]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/all-green.mjs
+
+  # Pull requests only: on acc the deploy job builds and starts the same images.
+  image:
+    name: image (${{ matrix.component }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: backend
+            context: backend
+          - component: gui
+            context: gui
+          - component: rdf-api
+            context: rdf_api
+          - component: nlp-api
+            context: nlp_api/API_NLP
+          - component: nginx
+            context: nginx
+    env:
+      COMPONENT: ${{ matrix.component }}
+      CONTEXT: ${{ matrix.context }}
+      IMAGE: interpretation-editor-${{ matrix.component }}:ci
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # gui needs the whole history and its tags for the changelog. Written
+          # this way round because 0 counts as false: `gui && 0 || 1` is always 1.
+          fetch-depth: ${{ matrix.component != 'gui' && 1 || 0 }}
+
+      - name: Setup Node.js
+        if: matrix.component == 'gui'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Generate changelog
+        if: matrix.component == 'gui'
+        run: node scripts/generate-changelog.mjs --out gui/public/changelog.json
+
+      # The nlp-api image is several GB; df shows how close it comes to the limit.
+      - name: Build
+        run: |
+          df -h /
+          docker build -t "$IMAGE" "$CONTEXT"
+          df -h /
+
+      - name: Start and probe
+        run: ./scripts/smoke-image.sh "$COMPONENT" "$IMAGE"
+
+      - name: Setup Python
+        if: matrix.component == 'nlp-api'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # The tests that import torch, against the exact libraries of the image. The
+      # tests and pytest are mounted, so the published image does not change.
+      - name: Tests inside the image
+        if: matrix.component == 'nlp-api'
+        run: |
+          # Only what the image lacks: PYTHONPATH comes first, so any other package
+          # here would hide the image's own copy.
+          grep -E '^(pytest|pluggy|iniconfig)==' "$CONTEXT/requirements-dev.txt" > "$RUNNER_TEMP/pytest.txt"
+          pip install --no-deps --target "$RUNNER_TEMP/pytest" -r "$RUNNER_TEMP/pytest.txt"
+          docker run --rm \
+            -v "$RUNNER_TEMP/pytest:/pytest:ro" \
+            -v "$GITHUB_WORKSPACE/$CONTEXT/test_app.py:/app/test_app.py:ro" \
+            -v "$GITHUB_WORKSPACE/$CONTEXT/test_model_path.py:/app/test_model_path.py:ro" \
+            -e PYTHONPATH=/pytest \
+            "$IMAGE" python -m pytest -p no:cacheprovider test_app.py test_model_path.py
+
+  # Required check, like `test`, for the images. A push to acc skips it, and gives
+  # it another name there: the head of a promotion pull request is an acc commit,
+  # and a skipped `build` on that commit would count as passed before the pull
+  # request's own images are built.
+  build:
+    name: ${{ github.event_name == 'pull_request' && 'build' || 'build (pull requests only)' }}
+    needs: image
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Every image succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/all-green.mjs
+
+  deploy:
+    needs: test
+    # No always() here: a red `test` skips the deploy.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/acc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    # One acceptance deploy at a time, and never cancelled halfway: a rollout
+    # stopped between two apps leaves the environment split across two commits.
+    concurrency:
+      group: deploy-acceptance
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # Mints the OIDC token azure/login exchanges for an ARM token.
+      id-token: write
+    environment:
+      name: acceptance
+      url: https://acc.norm-editor.open-regels.nl
+    env:
+      REGISTRY_NAME: dcr2regelc1427
+      RESOURCE_GROUP: regels-acceptance-rg
+      SITE_URL: https://acc.norm-editor.open-regels.nl
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # generate-changelog.mjs reads the whole history and its tags.
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # OIDC, so no client secret or registry password is stored here. The
+      # acceptance identity needs AcrPush on the registry and Container Apps
+      # Contributor on regels-acceptance-rg; see README "Deploying from GitHub".
+      - name: Log in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Log in to the registry
+        run: az acr login --name "$REGISTRY_NAME"
+
+      - name: Generate changelog
+        run: node scripts/generate-changelog.mjs --out gui/public/changelog.json
+
+      # Tagged with the full sha only, never `latest`. latest is shared by both
+      # environments and by .gitlab-ci.yml, so it cannot say which build either
+      # environment runs; the sha can, and it is what production promotes. An image
+      # that does not start is not pushed.
+      - name: Build, start and push images
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          registry="$REGISTRY_NAME.azurecr.io"
+          # image name -> build context, as in .gitlab-ci.yml
+          while read -r name context; do
+            image="$registry/interpretation-editor-$name:$SHA"
+            echo "::group::$name ($context)"
+            docker build --label "org.opencontainers.image.revision=$SHA" -t "$image" "$context"
+            ./scripts/smoke-image.sh "$name" "$image"
+            docker push "$image"
+            echo "::endgroup::"
+          done <<'EOT'
+          backend backend
+          gui gui
+          nlp-api nlp_api/API_NLP
+          rdf-api rdf_api
+          nginx nginx
+          EOT
+
+      - name: Roll out to acceptance
+        env:
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: REVISION_SUFFIX="r${SHA:0:7}-$RUN-$ATTEMPT" ./scripts/roll-images.sh "$RESOURCE_GROUP" "$SHA"
+
+      # roll-images.sh has already seen every revision come up healthy. This
+      # checks the path a user takes: App Gateway -> nginx -> gui and the API proxy.
+      - name: Smoke test through the App Gateway
+        run: |
+          for path in / /api/test; do
+            for i in $(seq 1 10); do
+              code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" "$SITE_URL$path" || true)
+              [ "$code" = "200" ] && { echo "✅ $SITE_URL$path"; continue 2; }
+              echo "Attempt $i/10: $SITE_URL$path returned HTTP ${code:-none}"
+              sleep 10
+            done
+            echo "❌ $SITE_URL$path did not return 200"
+            exit 1
+          done
+
+      # The real model, which no test can load: a library update that changes its
+      # answers makes this run red, and a red run is not promoted.
+      - name: Compare a prediction with the recorded one
+        run: node scripts/check-prediction.mjs "$SITE_URL"

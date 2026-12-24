@@ -305,10 +305,9 @@ TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
 
 ### Migrating to rdf-api (one-time)
 
-`rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and neither `scripts/roll-images.sh` (what the GitHub workflows run) nor `scripts/update-revision.sh` can create the new `rdf-api` app. Migrate each environment once:
+`rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and neither `scripts/roll-images.sh` (what the GitHub workflows run) nor `scripts/update-revision.sh` can create the new `rdf-api` app. Acceptance and production both have `rdf-api`; steps 2 to 4 remain there until the old apps are gone. An environment without it migrates once:
 
-1. Roll out with a full `./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks.
-   On acceptance, the first push of this change to `main` builds and pushes all five images, then `roll-images.sh` rolls `backend` and `nlp-api` and stops at `rdf-api`, which does not exist yet. That run fails by design; finish it straight away with `IMAGE_TAG=<that full sha> ./deploy.sh`, which creates `rdf-api` and rolls `web`. Until then the old GUI talks to the new backend. For production, run `IMAGE_TAG=<sha> ./deploy.sh` against `regels-production-rg` instead of `deploy-production.yml` the first time.
+1. Roll out with a full `IMAGE_TAG=<full sha> ./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks. Always give the tag: the default, `latest`, is never pushed by the GitHub workflows.
 2. Verify loading and saving a task on acceptance.
 3. Delete the old apps. The old `wrap-up-api` image still contains a route that printed the Triply token:
    ```bash
@@ -349,11 +348,11 @@ REVISION_SUFFIX="$GITHUB_SHA" ./deploy.sh
 
 The suffix is lowercased and prefixed with `r` to satisfy ACA's naming rules. It must be unique per deploy — re-deploying with the exact same `REVISION_SUFFIX` will fail because that revision already exists; leave it unset to use the timestamp default.
 
-To roll a new revision for **individual containers** without a full `./deploy.sh` bicep run, use `scripts/update-revision.sh`. It takes component names (`gui` and `nginx` resolve to the `web` app, which runs both) or `all`, optionally builds and pushes the images first, and supports `--dry-run`:
+To roll a new revision for **individual containers** without a full `./deploy.sh` bicep run, use `scripts/update-revision.sh`. It takes component names (`gui` and `nginx` resolve to the `web` app, which runs both) or `all`, and supports `--dry-run`. It does not build or push images:
 
 ```bash
 scripts/update-revision.sh backend              # new revision for the backend app
-scripts/update-revision.sh --build gui          # rebuild+push the gui image, then roll the web app
+scripts/update-revision.sh gui                  # roll the web app (gui + nginx)
 scripts/update-revision.sh all                  # roll every app
 scripts/update-revision.sh --dry-run nlp-api    # show the az commands without running them
 ```
@@ -368,18 +367,50 @@ APP_NAME=regels-production scripts/update-revision.sh all
 
 ### Deploying from GitHub
 
-Two workflows on the GitHub mirror (`open-regels/norm-editor`) deploy releases without anyone's `az login`:
+Work reaches the environments of `open-regels/norm-editor` through two branches. `acc` is the default branch and holds what acceptance runs; `main` holds what is released to production. Both change through pull requests only:
+
+```
+feature ──pull request──> acc ──push──> build images, roll out to acceptance
+                           │
+                           └──promotion pull request──> main ──push──> roll out those images to production
+```
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `deploy-acceptance.yml` | push to `main`, or run by hand | Runs the four test suites (contracts runs in GitLab only), builds all five images tagged with the full commit sha, pushes them, rolls `regels-acceptance-rg` to that sha |
-| `deploy-production.yml` | run by hand with a `sha` | Checks the sha is on `main` and all five images exist, rolls `regels-production-rg` to it. Nothing is rebuilt: production runs the exact images acceptance ran |
+| `ci.yml` | pull request to `acc` or `main` | Check `test`: linters, unit tests, contract tests, shellcheck and a secret scan of the full history. Check `build`: builds all five images and starts each one; the `nlp-api` image also runs its tests against a small made-up model |
+| `ci.yml` | push to `acc` | Runs `test` again, then builds all five images tagged with the full commit sha, starts each before pushing it, and rolls `regels-acceptance-rg` to that sha. Ends by comparing one prediction of the real model with `nlp_api/API_NLP/prediction-baseline.json` |
+| `deploy-production.yml` | push to `main` | Works out which `acc` commit the merge promoted, checks that its `ci.yml` run on `acc` succeeded and that all five images exist, and rolls `regels-production-rg` to that sha. Nothing is rebuilt: production runs the exact images acceptance ran |
+| `deploy-production.yml` | run by hand with a `sha`, from `main` | Rollback: checks the sha is on the history of `main` and all five images exist, and rolls `regels-production-rg` to it |
 
-Both roll images with `scripts/roll-images.sh`, which PATCHes each Container App's template to the new tag and waits for every new revision to come up healthy (backends first, `web` last). It changes images only. Secrets, ingress, the App Gateway and its certificate stay as `./deploy.sh` last left them, so a release needs no PFX, Triply key or registry password. Infrastructure changes still go through `./deploy.sh`. Pass it `IMAGE_TAG=<sha now running>`, because the default for `secret-deploy*.sh` is `latest`, and the workflows never push `latest`.
+The two scripts behind these checks also run locally:
 
-To promote to production, open *Actions → Deploy to production → Run workflow* and paste the full sha that acceptance runs (the `VERSION` of the acceptance apps, or the commit of the last green acceptance run).
+```bash
+docker build -t norm-editor-backend:test backend
+scripts/smoke-image.sh backend norm-editor-backend:test                       # start an image and probe it
+node scripts/check-prediction.mjs https://acc.norm-editor.open-regels.nl      # compare a prediction
+```
 
-The script also runs locally; `--dry-run` reads the apps and prints what it would change:
+When a change to the predictions is intended, record the new answer in `prediction-baseline.json`; until then the acceptance run stays red.
+
+Both deploys roll images with `scripts/roll-images.sh`, which PATCHes each Container App's template to the new tag and waits for every new revision to come up healthy (backends first, `web` last). It changes images only. Secrets, ingress, the App Gateway and its certificate stay as `./deploy.sh` last left them, so a release needs no PFX, Triply key or registry password. Infrastructure changes still go through `./deploy.sh`. Pass it `IMAGE_TAG=<sha now running>`, because the default for `secret-deploy*.sh` is `latest`, and the workflows never push `latest`.
+
+**Promoting to production.** Open a pull request from `acc` to `main` and merge it with *Create a merge commit*. The merge is the approval: `deploy-production.yml` starts by itself and rolls out the `acc` commit that was merged, also when `acc` has moved on since. `scripts/promotion-sha.mjs` makes these checks first, and the run stops with the reason when one fails:
+
+| The run says | What to do |
+|---|---|
+| `acceptance is still running` | Wait for the `ci.yml` run of that commit to turn green, then re-run the failed production run |
+| `did not succeed` or `there is no ci.yml run` | Re-run the `ci.yml` run of that commit, then the production run. That puts acceptance back on that commit, so if `acc` has moved on, promote the newer commit instead |
+| `is not a merge commit` | The pull request was squashed or rebased, or somebody committed on `main`. Production stays as it is; bring the change to `acc` and promote with a merge commit |
+| `is not on acc` or `differs from` | `main` received something other than `acc`. Bring that change to `acc` first, then promote again |
+| `main has moved on since this run` | Something newer was merged to `main`. Look at the newest production run instead |
+
+Only the newest production run can be re-run: an older one is refused, because it would take production back to its own commit. To go back on purpose, use the rollback.
+
+When two promotions follow each other quickly, the first is refused if `main` has already moved on by the time it checks. If the second is refused as well, production stays where it is until the second run is re-run successfully or a sha is rolled out by hand.
+
+**Rolling back.** Open *Actions → Deploy to production → Run workflow*, choose `main` as the branch (the form proposes `acc`), and paste the full sha that production ran before. That is the `acc` commit named by the step *Work out the commit* of the earlier run, not the merge commit on `main`, which has no images. This run does not look at the acceptance run; it only needs the images to be in the registry.
+
+`roll-images.sh` also runs locally; `--dry-run` reads the apps and prints what it would change:
 
 ```bash
 SUBSCRIPTION=<subscription id> scripts/roll-images.sh --dry-run regels-acceptance-rg <sha>
@@ -387,32 +418,41 @@ SUBSCRIPTION=<subscription id> scripts/roll-images.sh --dry-run regels-acceptanc
 
 #### One-time setup
 
-Each environment gets its own user-assigned managed identity, trusted through a federated credential for that GitHub environment. There is no client secret to store or rotate.
+Each environment has its own user-assigned managed identity in its own resource group, trusted through a federated credential for that GitHub environment. There is no client secret to store or rotate.
+
+| | acceptance | production |
+|---|---|---|
+| Identity | `norm-editor-acc` in `regels-acceptance-rg` | `norm-editor-prod` in `regels-production-rg` |
+| Credential | `github-acceptance` | `github-production` |
+| Role on the registry `dcr2regelc1427` | `AcrPush` (builds and pushes) | `AcrPull` (only reads the images) |
+| Role on its own resource group | `Container Apps Contributor` | `Container Apps Contributor` |
+
+The subject of the credential contains the numeric ids of the GitHub organisation and repository; it has to match exactly, or `azure/login` is refused.
 
 ```bash
 SUB=<subscription id>        # the subscription holding regels-*-rg
 ACR_ID=$(az acr show -n dcr2regelc1427 --subscription $SUB --query id -o tsv)
 
-for env in acceptance production; do
-  az identity create -g regels-general-rg -n "gh-norm-editor-$env" --subscription $SUB
-  az identity federated-credential create -g regels-general-rg --identity-name "gh-norm-editor-$env" \
+setup() {  # <environment> <identity> <role on the registry>
+  local env=$1 identity=$2 acr_role=$3 rg="regels-$1-rg" principal
+  az identity create -g $rg -n $identity --subscription $SUB
+  az identity federated-credential create -g $rg --identity-name $identity \
     --subscription $SUB --name github-$env \
     --issuer https://token.actions.githubusercontent.com \
-    --subject "repo:open-regels/norm-editor:environment:$env" \
+    --subject "repo:open-regels@329479288/norm-editor@1381027008:environment:$env" \
     --audiences api://AzureADTokenExchange
-  principal=$(az identity show -g regels-general-rg -n "gh-norm-editor-$env" --subscription $SUB --query principalId -o tsv)
+  principal=$(az identity show -g $rg -n $identity --subscription $SUB --query principalId -o tsv)
   az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal \
-    --role "Container Apps Contributor" --scope "/subscriptions/$SUB/resourceGroups/regels-$env-rg"
-done
+    --role "Container Apps Contributor" --scope "/subscriptions/$SUB/resourceGroups/$rg"
+  az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal \
+    --role $acr_role --scope $ACR_ID
+}
 
-# acceptance builds and pushes; production only needs to read the images
-az role assignment create --assignee-object-id $(az identity show -g regels-general-rg -n gh-norm-editor-acceptance --subscription $SUB --query principalId -o tsv) \
-  --assignee-principal-type ServicePrincipal --role AcrPush --scope $ACR_ID
-az role assignment create --assignee-object-id $(az identity show -g regels-general-rg -n gh-norm-editor-production --subscription $SUB --query principalId -o tsv) \
-  --assignee-principal-type ServicePrincipal --role AcrPull --scope $ACR_ID
+setup acceptance norm-editor-acc AcrPush
+setup production norm-editor-prod AcrPull
 ```
 
-Then, on GitHub under *Settings → Environments*, create `acceptance` and `production`. Give each an `AZURE_CLIENT_ID` variable with its identity's `clientId`. Add repository variables `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. Add required reviewers to `production` so a promotion waits for approval.
+Then, on GitHub under *Settings → Environments*, create `acceptance` and `production`. Give each an `AZURE_CLIENT_ID` variable with its identity's `clientId`. Add repository variables `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. Under *Deployment branches*, let `acceptance` accept `acc` only, and `production` accept `main` and `acc`: the certificate renewal below uses both environments, and its schedule runs from the default branch. For the same reason `production` has no required reviewers, because a scheduled run would wait for one; the promotion pull request is the approval.
 
 #### Renewing the certificate from GitHub
 
@@ -424,12 +464,13 @@ It needs two roles beyond the deploy ones, and a repository variable `LETSENCRYP
 
 ```bash
 ZONE_ID=$(az network dns zone show -g regels-general-rg -n norm-editor.open-regels.nl --subscription $SUB --query id -o tsv)
-for env in acceptance production; do
-  principal=$(az identity show -g regels-general-rg -n "gh-norm-editor-$env" --subscription $SUB --query principalId -o tsv)
+for pair in acceptance:norm-editor-acc production:norm-editor-prod; do
+  rg="regels-${pair%%:*}-rg"
+  principal=$(az identity show -g $rg -n "${pair#*:}" --subscription $SUB --query principalId -o tsv)
   az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal \
     --role "DNS Zone Contributor" --scope $ZONE_ID
   az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal \
-    --role "Network Contributor" --scope "/subscriptions/$SUB/resourceGroups/regels-$env-rg"
+    --role "Network Contributor" --scope "/subscriptions/$SUB/resourceGroups/$rg"
 done
 ```
 
@@ -554,7 +595,11 @@ Components: `gui`, `backend`, `nlp-api`, `rdf-api`, `nginx`.
 
 ### Changelog (JSON)
 
-`scripts/generate-changelog.mjs` builds a JSON changelog from git history for display in the app. Releases are grouped by git tag (newest first); commits after the latest tag — or all commits if there are no tags — go under `"Unreleased"`. Commit subjects are parsed as [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: description`) so the UI can group changes by type.
+`scripts/generate-changelog.mjs` builds a JSON changelog from git history for display in the app. Releases are grouped by git tag (newest first); commits after the latest tag — or all commits if there are no tags — are named after the `RELEASE` file, or go under `"Unreleased"`. Commit subjects are parsed as [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: description`) so the UI can group changes by type.
+
+`RELEASE` at the repository root is optional and holds one line, `YYYY.MM.patch`. It names the release being built, because the images are built before the release tag exists. Once a tag of that name exists, later commits are `"Unreleased"` again. Any other content makes the generator fail.
+
+`gui/public/changelog.json` is generated, not committed (it is in `.gitignore`). The workflows generate it before they build the GUI image. For a local image build, or to see the changelog page in development, make it yourself first:
 
 ```bash
 node scripts/generate-changelog.mjs                                  # writes ./changelog.json
@@ -562,7 +607,7 @@ node scripts/generate-changelog.mjs --out gui/public/changelog.json  # served by
 node scripts/generate-changelog.mjs --stdout                         # print instead of writing
 ```
 
-Regenerate `gui/public/changelog.json` and commit it as part of cutting a release (the GUI can then `fetch('/changelog.json')` to display it). Run it outside the Docker build, since it needs the `.git` history.
+Run it outside the Docker build, since it needs the `.git` history and tags.
 
 Output shape:
 
@@ -593,16 +638,12 @@ Commit subjects follow [Conventional Commits](https://www.conventionalcommits.or
 
 `type` must be one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert` — the set the changelog UI renders with its own icon. Anything else parses, but falls under **Other changes**.
 
-Dependency-free hooks in `.githooks/` enforce this and keep the shipped changelog fresh:
+Dependency-free hooks in `.githooks/` enforce this:
 
 | Hook | Runs | Does |
 |---|---|---|
-| `pre-commit` | on every commit | regenerates `gui/public/changelog.json` and stages it into the commit |
-| `pre-merge-commit` | on every merge commit | same — git runs this hook instead of `pre-commit` for merges |
 | `commit-msg` | on every commit | rejects a non-conforming subject immediately |
 | `pre-push` | on every push | re-checks all outgoing commit subjects — a net for commits made without the hook installed |
-
-The changelog a commit ships covers history up to its parent — a commit can't list its own hash, since that hash only exists after the commit is created. The release-time regeneration (step 3 below) closes the gap for tagged releases.
 
 They live in the repo, but `core.hooksPath` is local config, so enable them **once per clone**:
 
@@ -678,10 +719,13 @@ Notes:
 │   ├── issue-cert.sh          # Obtains/renews a Let's Encrypt cert and exports SSL_* env vars
 │   ├── bump-version.mjs       # SemVer bump per component; syncs versions.json + VERSION files
 │   ├── generate-changelog.mjs # Builds changelog.json from git history for display
+│   ├── all-green.mjs          # Turns the required checks red unless every job they need succeeded
+│   ├── smoke-image.sh         # Starts one image and checks that it answers
+│   ├── check-prediction.mjs   # Compares a prediction of a running site with the recorded one
 │   └── update-revision.sh     # Rolls a new ACA revision per app, without a full deploy
 ├── rdf_api/                   # Editor JSON ↔ FLINT RDF conversion service (rdf-api)
 ├── versions.json              # Source of truth for per-component SemVer versions
-├── changelog.json             # Generated JSON changelog (regenerate before releases)
+├── changelog.json             # Generated JSON changelog (default output, not committed)
 ├── docker-compose.yml
 └── deploy.sh
 ```
