@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { gzipSync } from 'node:zlib'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { constants, createGzip, gzipSync } from 'node:zlib'
 import N3 from 'n3'
 import { startFakeTriplyDb, TOKEN } from '../helpers/fakeTriplyDb.js'
 
-const mockState = vi.hoisted(() => ({ calls: [], result: { body: {} } }))
+const mockState = vi.hoisted(() => ({ calls: [], result: { body: {} }, real: false }))
 
-vi.mock('superagent', () => {
+vi.mock('superagent', async (importOriginal) => {
+  const { default: real } = await importOriginal()
   const makeRequest = (url) => {
     const call = { url, headers: {}, sent: null }
     mockState.calls.push(call)
@@ -13,11 +15,12 @@ vi.mock('superagent', () => {
       set: (k, v) => ((call.headers[k] = v), chain),
       buffer: () => chain,
       send: (body) => ((call.sent = body), chain),
+      timeout: () => chain,
       accept: () => Promise.resolve(mockState.result),
     }
     return chain
   }
-  return { default: { post: makeRequest } }
+  return { default: { post: (url) => (mockState.real ? real.post(url) : makeRequest(url)) } }
 })
 
 vi.mock('@triply/triplydb', () => ({ default: { get: vi.fn() } }))
@@ -32,6 +35,7 @@ beforeEach(() => {
   resetTriplyForTests()
   TriplyApp.get.mockReset()
   mockState.calls = []
+  mockState.real = false
   process.env.TRIPLY_ENDPOINT = 'https://triply.example/'
   process.env.TRIPLY_KEY_R = 'secret-token'
   process.env.TRIPLY_DATASET = 'datasets/TNO/editor/services/sparql'
@@ -228,14 +232,128 @@ describe('with the real client', () => {
     await expect(getDataset()).resolves.toMatchObject({ slug: 'editor' })
   })
 
-  it('fails when the connection drops halfway through a graph', async () => {
+  it('fails at once when the connection drops halfway through a graph without a Content-Length', async () => {
     api.overrides[`GET ${DATASET}/download.trig.gz`] = (req, res) => {
       const body = gzipSync(graphs[`${EX}task`])
-      // No Content-Length here: with one, the client never settles (9.3.2 and 13.0.0 alike).
       res.writeHead(200, { 'Content-Type': 'application/gzip' })
       res.write(body.subarray(0, body.length / 2), () => req.socket.destroy())
     }
     const dataset = await getDataset()
     await expect(loadGraph(dataset, `${EX}task`)).rejects.toThrow()
+  })
+
+  it('fails on a graph that is not valid TriG', async () => {
+    graphs[`${EX}task`] = 'not TriG'
+    await expect(loadGraph(await getDataset(), `${EX}task`)).rejects.toThrow('line 1')
+  })
+
+  // The client does not report these (node-fetch loses them), so only the time limit does.
+  // The clock of the limit is fake and the connection is real.
+  describe('when TriplyDB stops answering', () => {
+    const DOWNLOAD = `GET ${DATASET}/download.trig.gz`
+    const STALLED = { status: 504, message: expect.stringContaining('TriplyDB') }
+
+    // Handlers that send half of a body with a Content-Length, and then drop the connection or go silent.
+    const half = (type, body, then) => (req, res) => {
+      res.writeHead(200, { 'Content-Type': type, 'Content-Length': body.length })
+      res.write(body.subarray(0, body.length / 2), () => then(req))
+    }
+    const drop = (req) => req.socket.destroy()
+    const silent = () => {}
+    const json = Buffer.from('{ "accountName": "TNO" }')
+
+    // The error of a promise, while the clock of the limit runs 1000 times too fast.
+    const errorOf = async (promise) => {
+      let settled = false
+      const outcome = promise.then(() => null, (e) => e).finally(() => (settled = true))
+      while (!settled) {
+        await sleep(5)
+        await vi.advanceTimersByTimeAsync(5000)
+      }
+      return outcome
+    }
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }))
+    afterEach(() => vi.useRealTimers())
+
+    it.each([['drops the connection', drop], ['goes silent', silent]])(
+      'fails when it %s halfway through a graph',
+      async (_, then) => {
+        const dataset = await getDataset()
+        api.overrides[DOWNLOAD] = half('application/gzip', gzipSync(graphs[`${EX}source`]), then)
+        expect(await errorOf(loadGraph(dataset, `${EX}source`))).toMatchObject(STALLED)
+        expect(vi.getTimerCount()).toBe(0)
+        api.overrides = {}
+        await expect(loadGraph(dataset, `${EX}source`)).resolves.toMatchObject({ size: 2 })
+        expect(vi.getTimerCount()).toBe(0)
+      },
+    )
+
+    it('fails when a download does not start', async () => {
+      const dataset = await getDataset()
+      api.overrides[DOWNLOAD] = silent
+      expect(await errorOf(loadGraph(dataset, `${EX}source`))).toMatchObject(STALLED)
+    })
+
+    it('fails when the list of graphs does not come', async () => {
+      const dataset = await getDataset()
+      api.overrides[`GET ${DATASET}/graphs`] = half('application/json', json, drop)
+      expect(await errorOf(loadGraph(dataset, `${EX}source`))).toMatchObject(STALLED)
+    })
+
+    // An unhandled rejection or error event would make the whole test run fail.
+    it.each([DOWNLOAD, 'GET /info'])('is not harmed when %s fails after it gave up', async (key) => {
+      let connection
+      api.overrides[key] = (req, res) => {
+        connection = req.socket
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.write('{')
+      }
+      const loading = getDataset().then((dataset) => loadGraph(dataset, `${EX}source`))
+      while (!connection) await sleep(1)
+      expect(await errorOf(loading)).toMatchObject(STALLED)
+      connection.destroy()
+      await sleep(50)
+    })
+
+    it('keeps loading a graph that comes slowly, however long it takes', async () => {
+      const dataset = await getDataset()
+      const added = vi.spyOn(N3.Store.prototype, 'addQuad')
+      const gzip = createGzip()
+      api.overrides[DOWNLOAD] = (req, res) => {
+        res.writeHead(200, { 'Content-Type': 'application/gzip' })
+        gzip.pipe(res)
+      }
+      const loading = loadGraph(dataset, `${EX}task`)
+      gzip.write(`<${EX}task> {`)
+      for (let i = 1; i <= 10; i++) {
+        gzip.write(`<${EX}s${i}> <${EX}p> ${i} .\n`)
+        gzip.flush(constants.Z_SYNC_FLUSH)
+        while (added.mock.calls.length < i) await sleep(1)
+        await vi.advanceTimersByTimeAsync(15000)
+      }
+      gzip.end('}')
+      expect((await loading).size).toBe(10)
+      added.mockRestore()
+    })
+
+    // The lookup of the dataset is kept for the whole process: one that never ends would block every request.
+    it.each(['GET /info', 'GET /accounts/TNO', `GET ${DATASET}`])(
+      'fails when it drops the connection halfway through %s, and works again on the next call',
+      async (key) => {
+        api.overrides[key] = half('application/json', json, drop)
+        expect(await errorOf(getDataset())).toMatchObject(STALLED)
+        expect(vi.getTimerCount()).toBe(0)
+        api.overrides = {}
+        await expect(getDataset()).resolves.toMatchObject({ slug: 'editor' })
+      },
+    )
+
+    it('fails when a SPARQL query gets no answer', async () => {
+      mockState.real = true
+      process.env.TRIPLY_DATASET = 'sparql'
+      api.overrides['POST /sparql'] = silent
+      expect((await errorOf(sparqlSelect('SELECT * {}'))).message).toContain('Timeout')
+    })
   })
 })
