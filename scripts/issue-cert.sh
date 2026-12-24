@@ -12,7 +12,7 @@
 #        SP_CLIENT_ID, SP_TENANT_ID, SP_CLIENT_SECRET
 #   2. Service principal with a certificate (PEM file holding certificate and private key):
 #        SP_CLIENT_ID, SP_TENANT_ID, SP_CERTIFICATE_PATH
-#   3. Service principal with a federated (OIDC) token, e.g. a GitLab CI ID token:
+#   3. Service principal with a federated (OIDC) token, e.g. a GitHub Actions ID token:
 #        SP_CLIENT_ID, SP_TENANT_ID, SP_FEDERATED_TOKEN (or SP_FEDERATED_TOKEN_FILE)
 #   4. None of the above: a dedicated service principal is created on the first run
 #      (this needs a user login that may create app registrations) and its
@@ -26,7 +26,8 @@
 #   DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=myapp-rg \
 #     ./scripts/issue-cert.sh
 #
-# With an existing service principal, e.g. in GitLab CI with an OIDC ID token:
+# With an existing service principal and an OIDC token in AZURE_ID_TOKEN
+# (.github/workflows/renew-certificate.yml does this with a GitHub Actions token):
 #   SP_CLIENT_ID=$AZURE_CLIENT_ID SP_TENANT_ID=$AZURE_TENANT_ID \
 #   SP_SUBSCRIPTION_ID=$AZURE_SUBSCRIPTION_ID SP_FEDERATED_TOKEN=$AZURE_ID_TOKEN \
 #   DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=myapp-rg \

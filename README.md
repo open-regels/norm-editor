@@ -259,9 +259,9 @@ To use an existing service principal instead, for example in a CI pipeline, set 
 |---|---|
 | Client secret | `SP_CLIENT_SECRET` |
 | Certificate (PEM file with certificate and private key) | `SP_CERTIFICATE_PATH` |
-| Federated OIDC token, e.g. a GitLab CI ID token | `SP_FEDERATED_TOKEN` or `SP_FEDERATED_TOKEN_FILE` |
+| Federated OIDC token, e.g. a GitHub Actions ID token | `SP_FEDERATED_TOKEN` or `SP_FEDERATED_TOKEN_FILE` |
 
-`SP_SUBSCRIPTION_ID` defaults to the subscription of the current `az` login; set it as well and `az` is not needed at all. In GitLab CI, a job that extends `.azure_login` already has everything for the federated token:
+`SP_SUBSCRIPTION_ID` defaults to the subscription of the current `az` login; set it as well and `az` is not needed at all. With a federated token, here in `AZURE_ID_TOKEN` ([`renew-certificate.yml`](.github/workflows/renew-certificate.yml) requests one from GitHub Actions in the same way):
 
 ```bash
 SP_CLIENT_ID=$AZURE_CLIENT_ID SP_TENANT_ID=$AZURE_TENANT_ID \
@@ -336,7 +336,7 @@ Before deploying a specific tag, ensure the images for that tag are pushed to th
 
 ### Forcing a new revision (image upgrade)
 
-Azure Container Apps only creates a new revision — and re-pulls the image — when the container template **changes**. If you redeploy with the same image tag (e.g. CI pushes a new image under `:latest` or you re-run the same commit), the template is identical and ACA keeps the cached image, so your new build never goes live.
+Azure Container Apps only creates a new revision — and re-pulls the image — when the container template **changes**. If you redeploy with the same image tag (e.g. a new image was pushed under a tag that already existed, or you re-run the same commit), the template is identical and ACA keeps the cached image, so your new build never goes live.
 
 To avoid this, every Container App template includes a `revisionSuffix` that changes on each deploy. By default it is set to the deployment timestamp (`utcNow`), so **each `./deploy.sh` run always creates a new revision and pulls the newest image** for the referenced tag — no manual step required.
 
