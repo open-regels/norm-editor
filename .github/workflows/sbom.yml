@@ -48,7 +48,7 @@ defaults:
 env:
   # The same versions as in ci.yml; Renovate moves them together.
   NODE_VERSION: 24.24.0
-  PYTHON_VERSION: 3.14.6
+  PYTHON_VERSION: 3.14.10
 
 jobs:
   release-sbom:

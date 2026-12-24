@@ -37,7 +37,7 @@ env:
   # together, and with them zizmor.yml, sbom.yml and deploy-production.yml.
   NODE_VERSION: 24.24.0
   # Renovate moves this together with the Python image the Dockerfiles build on.
-  PYTHON_VERSION: 3.14.6
+  PYTHON_VERSION: 3.14.10
 
 jobs:
   node:
