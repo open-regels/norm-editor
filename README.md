@@ -1,6 +1,6 @@
 # Norm Editor
 
-The Norm Editor is a web application that allows users to create interpretations of sources of norms in FLINT in a user-friendly and interactive way. It is built with [Vue.js](https://vuejs.org/) and [Quasar](https://quasar.dev/) (SSR mode), backed by several specialised API services.
+The Norm Editor is a web application that allows users to create interpretations of sources of norms in FLINT in a user-friendly and interactive way. It is built with [Vue.js](https://vuejs.org/) and [Quasar](https://quasar.dev/) as a single-page app, backed by several specialised API services.
 
 ---
 
@@ -17,7 +17,7 @@ nginx  (:80)
    ├── /api/predict          → nlp-api:8081
    ├── /api/process_and_save → rdf-api:5001
    ├── /api/*                → backend:3000
-   └── /*                    → web:8080 (Quasar SSR)
+   └── /*                    → web:8080 (the built GUI)
 ```
 
 ### Azure (production)
@@ -43,7 +43,7 @@ VNet (10.0.0.0/16)
           │     ├── /api/process_and_save → rdf-api.{domain}
           │     ├── /api/*                → backend.{domain}
           │     └── /*                    → localhost:8080
-          └── web   (:8080)  ← Quasar SSR (internal only)
+          └── web   (:8080)  ← nginx with the built GUI (internal only)
 
        backend, nlp-api, rdf-api  ← internal only, not internet-accessible
           └── nlp-api + backend mount the "nlp-models" Azure Files share at /mnt/models
@@ -52,12 +52,12 @@ VNet (10.0.0.0/16)
 | Service | Description | Local port |
 |---|---|---|
 | `nginx` | Reverse proxy / entry point | 80 |
-| `web` | Quasar SSR frontend | 8080 (internal) |
+| `web` | The built GUI, static files served by nginx | 8080 (internal) |
 | `backend` | Main API | 3000 |
 | `nlp-api` | NLP processing | 8081 |
 | `rdf-api` | Editor JSON ↔ FLINT RDF conversion (`/process_graph`, `/process_and_save`, `/health`) | 5001 |
 
-All API routing is handled by nginx. The Quasar SSR server is never exposed directly.
+All API routing is handled by nginx. The `web` container is never exposed directly.
 
 ---
 
@@ -66,7 +66,7 @@ All API routing is handled by nginx. The Quasar SSR server is never exposed dire
 ### Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/)
-- Or [Node.js](https://nodejs.org/) (v20+) for running the GUI standalone
+- [Node.js](https://nodejs.org/) (v22.12 or newer; the images and the workflows use 24) for running the GUI outside Docker and for the `.mjs` scripts
 
 ### Environment variables
 
@@ -76,9 +76,11 @@ Create a `.env` file in the project root:
 TRIPLY_KEY_R=your-triply-api-key
 ```
 
-Optional variables read from the container environment:
+The NLP models are not in the repository. Without them everything runs except the predictions: `/api/predict` answers HTTP 500, `Model does not exist on filesystem.` They go in `nlp_api/API_NLP/models/`, one directory per model (see [NLP models](#nlp-models)).
+
+Optional variables read from the container environment. From `.env`, only `TRIPLY_KEY_R` and `ALLOWED_ORIGINS` reach a container; add the others to `docker-compose.yml`:
 - `ALLOWED_ORIGINS`: comma-separated CORS origins (default `http://localhost:8080`; empty means the default). `backend`, `nlp-api` and `rdf-api` all read it; `docker-compose.yml` only sets it for `rdf-api`.
-- `FLASK_DEBUG`: set to `1` to run Flask in debug mode (`rdf-api`; not set by `docker-compose.yml`).
+- `FLASK_DEBUG`: set to `1` to run Flask in debug mode (`rdf-api` and `nlp-api`; not set by `docker-compose.yml`).
 - `TRIPLY_ACCOUNT` (default `TNO`) and `TRIPLY_DATASET_NAME` (default `editor`): the Triply account and dataset `backend/src/triply.js` reads and writes through the SDK. `TRIPLY_DATASET` (the SPARQL path, e.g. `datasets/TNO/editor/sparql`) must point at the same dataset.
 
 ### Run the full stack
@@ -96,7 +98,7 @@ Individual service ports are also exposed for debugging:
 
 ### Run the GUI only (hot reload)
 
-For frontend-only development against a running backend:
+For frontend-only development. Calls to `/api` go to `http://localhost:80`, so [the full stack](#run-the-full-stack) has to run as well:
 
 ```bash
 cd gui
@@ -104,21 +106,19 @@ npm ci
 npm run dev
 ```
 
-Vite serves the app at `http://localhost:5137` by default.
+The app is served at `http://localhost:9000` by default.
 
 ```bash
 # Custom port
 npm run dev -- --port=3333
-
-# Open in browser automatically
-npm run dev -- --open
 ```
 
 ### Build the GUI
 
 ```bash
 cd gui
-npm run build
+npm ci
+npm run build    # writes gui/dist/spa
 ```
 
 ---
@@ -133,8 +133,8 @@ The application is deployed to **Azure Container Apps** behind an **Azure Applic
 
 | Resource group | Contents |
 |---|---|
-| `{name}-{environment}-rg` | Everything belonging to one environment — VNet, Container Apps, App Gateway, storage, DNS, logs |
-| `{name}-general-rg` | Shared across environments — the container registry and the identity used to pull from it |
+| `{name}-{environment}-rg` | Everything belonging to one environment — VNet, Container Apps, App Gateway, storage, logs |
+| `{name}-general-rg` | Shared across environments — the container registry, an identity that may pull from it, and the DNS zone |
 
 With the default `APP_NAME=regels` / `ENVIRONMENT=acceptance` those are `regels-acceptance-rg` and `regels-general-rg`.
 
@@ -147,14 +147,14 @@ Inside them:
 | Application Gateway (Standard_v2) | environment | Public entry point; redirects HTTP→HTTPS, terminates TLS, routes to ACA |
 | Public IP | environment | Static IP attached to the Application Gateway |
 | Container Apps Environment | environment | Internal-only; services not reachable from the internet directly |
-| Container App: `web` | environment | nginx sidecar + Quasar SSR; the only app with external ACA ingress |
+| Container App: `web` | environment | nginx sidecar + the built GUI; the only app with external ACA ingress |
 | Container Apps: `backend`, `nlp-api`, `rdf-api` | environment | Internal only |
 | Storage Account + `nlp-models` file share | environment | Azure Files share holding the NLP models, mounted into `nlp-api` and `backend` — see [NLP models](#nlp-models) |
 | Key Vault | environment | Stores registry credentials |
 | Log Analytics Workspace | environment | Centralised logs for all Container Apps |
-| Azure DNS Zone | environment | Public DNS zone for your domain; A record points to the App Gateway IP |
+| Azure DNS Zone | general | Public DNS zone for your domain. The A record of the domain itself points to the App Gateway of `production`, that of `acc.` to the one of any other environment |
 | Azure Container Registry | general | Stores all Docker images — referenced as **existing**; the deploy does not create it |
-| Managed Identity `regelc-acr-pull` + AcrPull role assignment | general | Used by the Container Apps to pull images from ACR |
+| Managed Identity `regelc-acr-pull` + AcrPull role assignment | general | Assigned to every Container App and allowed to pull from ACR. The apps do not use it yet: they log in to ACR with `REGISTRY_PASSWORD` |
 
 The registry half lives in `infra/container.bicep`, deployed as a module scoped to `{name}-general-rg`. `main.bicep` wires it with `newOrExisting: 'existing'`, so the ACR must already exist — the module only creates the pull identity and its role assignment, and hands the identity to `resources.bicep`. This is why registry and identity survive tearing down an environment resource group.
 
@@ -163,7 +163,8 @@ The registry half lives in `infra/container.bicep`, deployed as a module scoped 
 - [Docker](https://docs.docker.com/get-docker/) — for building images and running the cert helper
 - [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) (`az`) — logged in with `az login`
 - An Azure subscription with `Contributor` + `User Access Administrator` roles
-- `jq` installed (`brew install jq` / `apt install jq`)
+- `jq` installed (`brew install jq` / `apt install jq`), and `openssl`
+- A bash shell. On Windows use WSL: in Git Bash the folders that `issue-cert.sh` mounts in its container get a wrong path
 - The following environment variables set in your shell:
 
 | Variable | Description |
@@ -176,7 +177,7 @@ The registry half lives in `infra/container.bicep`, deployed as a module scoped 
 
 ### Configuration
 
-`deploy.sh` passes every Bicep parameter on the command line. `infra/main.parameters.json` is **not** read by the deploy — the `PARAMETERS_FILE` variable is still declared in the script, but nothing uses it, and the file's `resourceGroupSuffix` no longer corresponds to a template parameter.
+`deploy.sh` passes its Bicep parameters on the command line. `infra/main.parameters.json` is **not** read by the deploy — the `PARAMETERS_FILE` variable is still declared in the script, but nothing uses it, and the file's `resourceGroupSuffix` no longer corresponds to a template parameter.
 
 The values the script passes come from these environment variables:
 
@@ -194,12 +195,12 @@ The values the script passes come from these environment variables:
 
 `RESOURCE_GROUP_SUFFIX`, `WEB_APP_NAME` and `OUTPUT_DIR` are still declared in `deploy.sh` but are no longer used; the resource group name now comes from `{name}-{environment}-rg` in the template. There is no `RESOURCE_GROUP` override any more — change `APP_NAME`/`ENVIRONMENT` instead.
 
-Parameters that have no environment variable — override them by editing the template or adding them to the `az deployment` call:
+Parameters that have no environment variable — override them by editing the template. The first two are in `infra/main.bicep`, so adding them to the `az deployment` call in `deploy.sh` works too; the others are in `infra/resources.bicep`, which that call does not reach:
 
 | Parameter | Default | Description |
 |---|---|---|
 | `resourceFullGroupName` | `{name}-{environment}-rg` | Environment resource group |
-| `containerRegistryResourceGroup` | `{name}-general-rg` | Resource group holding the ACR and pull identity |
+| `containergeneralResourceGroup` | `{name}-general-rg` | Resource group holding the ACR, the pull identity and the DNS zone |
 | `nlpModelShareName` | `nlp-models` | Azure Files share for the NLP models |
 | `nlpModelShareQuota` | `5` | Share size in GiB |
 | `storageAccountName` | `{name}{uniqueString(rg)}`, truncated to 24 chars | Storage account backing the share |
@@ -216,10 +217,10 @@ The first deploy requires a valid SSL certificate, which in turn requires the DN
 Create the Azure DNS zone and get the nameservers:
 
 ```bash
-RESOURCE_GROUP=regels-acceptance-rg DNS_ZONE_NAME=example.com ./scripts/bootstrap-dns.sh
+RESOURCE_GROUP=regels-general-rg DNS_ZONE_NAME=example.com ./scripts/bootstrap-dns.sh
 ```
 
-Use the same resource group the deploy will use — `{APP_NAME}-{ENVIRONMENT}-rg` — so the zone `resources.bicep` manages is the one you delegated, rather than a second zone for the same domain.
+Use the shared resource group — `{APP_NAME}-general-rg` — so the zone `dns.bicep` manages is the one you delegated, rather than a second zone for the same domain.
 
 The script creates the resource group and DNS zone if they don't exist, then prints four nameservers:
 
@@ -247,9 +248,11 @@ The output should show the Azure nameservers.
 `scripts/issue-cert.sh` uses a Docker container running [certbot](https://certbot.eff.org/) with the Azure DNS plugin to get a Let's Encrypt certificate via DNS-01 challenge. No webserver or open port is needed.
 
 ```bash
-DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
-  source <(./scripts/issue-cert.sh)
+source <(DOMAIN=acc.example.com DNS_ZONE_NAME=example.com EMAIL=you@example.com \
+  RESOURCE_GROUP=regels-general-rg ./scripts/issue-cert.sh | grep '^export SSL_')
 ```
+
+`DOMAIN` is the address of the environment: `example.com` for `production`, `acc.example.com` for any other. `RESOURCE_GROUP` is the one of the DNS zone.
 
 On first run the script creates a dedicated Azure service principal with `DNS Zone Contributor` rights and caches its credentials in `certs/.certbot-sp.env`. The obtained certificate and Let's Encrypt account data are stored under `certs/letsencrypt/` so subsequent runs can renew without re-issuing.
 
@@ -266,13 +269,15 @@ To use an existing service principal instead, for example in a CI pipeline, set 
 ```bash
 SP_CLIENT_ID=$AZURE_CLIENT_ID SP_TENANT_ID=$AZURE_TENANT_ID \
 SP_SUBSCRIPTION_ID=$AZURE_SUBSCRIPTION_ID SP_FEDERATED_TOKEN=$AZURE_ID_TOKEN \
-DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
-  ./scripts/issue-cert.sh
+DOMAIN=acc.example.com DNS_ZONE_NAME=example.com EMAIL=you@example.com \
+RESOURCE_GROUP=regels-general-rg ./scripts/issue-cert.sh
 ```
 
-After the script completes, `SSL_CERTIFICATE_DATA` and `SSL_CERTIFICATE_PASSWORD` are exported into your shell.
+After the `source` command, `SSL_CERTIFICATE_DATA` and `SSL_CERTIFICATE_PASSWORD` are set in your shell. When they are not, run the script without `source` and `grep` to see why. Run like that, it prints the two `export` lines for you to copy.
 
 #### Step 4 — Deploy
+
+The registry has to exist and to hold all five images with the tag you deploy (see [Deploy a specific version](#deploy-a-specific-version)); the deploy creates neither.
 
 ```bash
 export TRIPLY_KEY_R=...
@@ -282,12 +287,12 @@ export DNS_ZONE_NAME=example.com
 # SSL_CERTIFICATE_DATA and SSL_CERTIFICATE_PASSWORD are already set from step 3
 
 ./deploy.sh                                    # regels / acceptance
-APP_NAME=regels ENVIRONMENT=production ./deploy.sh   # a second environment
+APP_NAME=regels ENVIRONMENT=production ./deploy.sh   # a second environment, with a certificate for its own address
 ```
 
-`APP_NAME` and `ENVIRONMENT` together decide the resource group, so deploying a second environment is a matter of changing `ENVIRONMENT` — the registry in `{APP_NAME}-general-rg` is shared between them.
+`APP_NAME` and `ENVIRONMENT` together decide the resource group, so deploying a second environment is a matter of changing `ENVIRONMENT` and the certificate — the registry and the DNS zone in `{APP_NAME}-general-rg` are shared between them.
 
-The script prints the Application Gateway's public IP, the web URL (`https://example.com`), and the DNS nameservers when complete.
+The script prints the Application Gateway's public IP, the web URL (`https://example.com` for `production`, `https://acc.example.com` for any other environment), and the DNS nameservers when complete.
 
 ---
 
@@ -297,17 +302,17 @@ For regular deploys (new image tag, config change, etc.) steps 1 and 2 are skipp
 
 ```bash
 # Renew cert if needed, then deploy
-DOMAIN=example.com EMAIL=you@example.com RESOURCE_GROUP=regels-acceptance-rg \
-  source <(./scripts/issue-cert.sh)
+source <(DOMAIN=acc.example.com DNS_ZONE_NAME=example.com EMAIL=you@example.com \
+  RESOURCE_GROUP=regels-general-rg ./scripts/issue-cert.sh | grep '^export SSL_')
 
-TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
+TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... DNS_ZONE_NAME=example.com ./deploy.sh
 ```
 
 ### Migrating to rdf-api (one-time)
 
 `rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and neither `scripts/roll-images.sh` (what the GitHub workflows run) nor `scripts/update-revision.sh` can create the new `rdf-api` app. Acceptance and production both have `rdf-api`; steps 2 to 4 remain there until the old apps are gone. An environment without it migrates once:
 
-1. Roll out with a full `IMAGE_TAG=<full sha> ./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks. Always give the tag: the default, `latest`, is never pushed by the GitHub workflows.
+1. Roll out with a full `IMAGE_TAG=<full sha> ./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks. Always give the tag: the default is the commit you have checked out, which has images only when it was pushed to `acc`.
 2. Verify loading and saving a task on acceptance.
 3. Delete the old apps. The old `wrap-up-api` image still contains a route that printed the Triply token:
    ```bash
@@ -378,13 +383,16 @@ feature ──pull request──> acc ──push──> build images, roll out t
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | pull request to `acc` or `main` | Check `test`: linters, unit tests, contract tests, shellcheck and a secret scan of the full history. Check `build`: builds all five images and starts each one; the `nlp-api` image also runs its tests against a small made-up model |
+| `ci.yml` | pull request to `acc` or `main` | Check `test`: linters, unit tests, contract tests, the tests of the scripts, shellcheck and a secret scan of the full history. Check `build`: builds all five images and starts each one; the `nlp-api` image also runs its tests against a small made-up model |
 | `ci.yml` | push to `acc` | Runs `test` again, then builds all five images tagged with the full commit sha, starts each before pushing it, and rolls `regels-acceptance-rg` to that sha. Ends by comparing one prediction of the real model with `nlp_api/API_NLP/prediction-baseline.json` |
 | `deploy-production.yml` | push to `main` | Works out which `acc` commit the merge promoted, checks that its `ci.yml` run on `acc` succeeded and that all five images exist, and rolls `regels-production-rg` to that sha. Nothing is rebuilt: production runs the exact images acceptance ran |
 | `deploy-production.yml` | run by hand with a `sha`, from `main` | Rollback: checks the sha is on the history of `main` and all five images exist, and rolls `regels-production-rg` to it |
-| `zizmor.yml` | every pull request; push to `acc` or `main` | Check `audit`: the workflows, the pinned versions and the lock files |
+| `zizmor.yml` | every pull request; push to `acc` or `main` | Check `audit`: the workflows, the pinned versions and the lock files. On a pull request also `lockfile-review` and `requirements-review`: what it changes in the npm and Python packages |
 | `semgrep.yml` | every pull request; push to `acc` or `main` | Check `scan`: Semgrep Code and Supply Chain |
 | `sbom.yml` | push to `main`; pull request that changes `versions.json`, `docs/sbom/` or the scripts that write it | Check `release-sbom`: every released component has a list of its packages. Not required, and it does not stop a deploy |
+| `dependency-audit.yml` | every day | Checks the packages of `acc` and `main` against the known advisories, and opens an issue when one fails |
+| `dependency-review.yml` | every quarter | Reports in an issue whether each direct dependency is still maintained |
+| `renew-certificate.yml` | every Monday; by hand | Renews the certificates, see [below](#renewing-the-certificate-from-github) |
 
 [SECURITY-PIPELINE.md](SECURITY-PIPELINE.md) says what is pinned, who updates it and what the checks cover. Renovate opens the update pull requests, into `acc`.
 
@@ -398,7 +406,7 @@ node scripts/check-prediction.mjs https://acc.norm-editor.open-regels.nl      # 
 
 When a change to the predictions is intended, record the new answer in `prediction-baseline.json`; until then the acceptance run stays red.
 
-Both deploys roll images with `scripts/roll-images.sh`, which PATCHes each Container App's template to the new tag and waits for every new revision to come up healthy (backends first, `web` last). It changes images only. Secrets, ingress, the App Gateway and its certificate stay as `./deploy.sh` last left them, so a release needs no PFX, Triply key or registry password. Infrastructure changes still go through `./deploy.sh`. Pass it `IMAGE_TAG=<sha now running>`, because the default for `secret-deploy*.sh` is `latest`, and the workflows never push `latest`.
+Both deploys roll images with `scripts/roll-images.sh`, which PATCHes each Container App's template to the new tag and waits for every new revision to come up healthy (backends first, `web` last). It changes images only. Secrets, ingress, the App Gateway and its certificate stay as `./deploy.sh` last left them, so a release needs no PFX, Triply key or registry password. Infrastructure changes still go through `./deploy.sh`. Pass it `IMAGE_TAG=<sha now running>`, because the default is the commit you have checked out. If you use a script of your own around it (`secret-*.sh`, not in git), check that it does not use `latest`: the workflows never push that tag.
 
 **Promoting to production.** Open a pull request from `acc` to `main` and merge it with *Create a merge commit*. The merge is the approval: `deploy-production.yml` starts by itself and rolls out the `acc` commit that was merged, also when `acc` has moved on since. `scripts/promotion-sha.mjs` makes these checks first, and the run stops with the reason when one fails:
 
@@ -458,7 +466,7 @@ setup acceptance norm-editor-acc AcrPush
 setup production norm-editor-prod AcrPull
 ```
 
-Then, on GitHub under *Settings → Environments*, create `acceptance` and `production`. Give each an `AZURE_CLIENT_ID` variable with its identity's `clientId`. Add repository variables `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. Under *Deployment branches*, let `acceptance` accept `acc` only, and `production` accept `main` and `acc`: the certificate renewal below uses both environments, and its schedule runs from the default branch. For the same reason `production` has no required reviewers, because a scheduled run would wait for one; the promotion pull request is the approval.
+Then, on GitHub under *Settings → Environments*, create `acceptance` and `production`. Give each the variables `AZURE_CLIENT_ID`, with its identity's `clientId`, and `AZURE_TENANT_ID`. Add the repository variable `AZURE_SUBSCRIPTION_ID`. Under *Deployment branches*, let `acceptance` accept `acc` only, and `production` accept `main` and `acc`: the certificate renewal below uses both environments, and its schedule runs from the default branch. For the same reason `production` has no required reviewers, because a scheduled run would wait for one; the promotion pull request is the approval.
 
 #### Renewing the certificate from GitHub
 
@@ -517,7 +525,7 @@ The models are **not** baked into the `nlp-api` image. The deploy creates a Stan
 └── legal-bert-dutch-english/
 ```
 
-The share starts out empty, so upload the models once after the first deploy:
+The share starts out empty, so upload the models once after the first deploy. They are not in the repository, so you need a copy in `nlp_api/API_NLP/models/` first:
 
 ```bash
 # storage account name is generated — read it back from the resource group
@@ -525,7 +533,8 @@ STORAGE=$(az storage account list -g regels-acceptance-rg --query "[0].name" -o 
 
 az storage file upload-batch \
   --account-name "$STORAGE" \
-  --destination nlp-models/bertje_2022_e4 \
+  --destination nlp-models \
+  --destination-path bertje_2022_e4 \
   --source nlp_api/API_NLP/models/bertje_2022_e4
 ```
 
@@ -556,14 +565,15 @@ All upstream `proxy_pass` directives use `set $upstream http://{service}.{ACA_DO
 ### Adding a new API route
 
 1. Add the `location` block to **both** `nginx/default.conf` and `nginx/aca.conf`
-2. Rebuild and push the nginx image (see below)
-3. Redeploy
+2. Try it locally: `docker compose restart nginx` reads `default.conf` again
+3. Merge it into `acc`: `ci.yml` builds the image with the new `aca.conf` and rolls it out to acceptance
 
 ### Building and pushing the nginx image
 
-Required whenever `nginx/aca.conf` or `nginx/docker-entrypoint.sh` changes:
+`ci.yml` does this for all five images on every push to `acc`. By hand it is needed only for a registry that the workflow does not fill. Use the full commit sha as the tag, because `deploy.sh` gives all five images the same one:
 
 ```bash
+az acr login --name <registry name>
 docker build -t <registry>/interpretation-editor-nginx:<tag> ./nginx
 docker push <registry>/interpretation-editor-nginx:<tag>
 ```
@@ -578,11 +588,11 @@ Each deployable component has its own [SemVer](https://semver.org/) version. The
 
 ```json
 {
-  "gui": "0.0.1",
-  "backend": "1.0.0",
-  "nlp-api": "0.1.0",
+  "gui": "0.6.0",
+  "backend": "0.4.1",
+  "nlp-api": "0.5.0",
   "rdf-api": "1.0.0",
-  "nginx": "0.1.0"
+  "nginx": "0.4.0"
 }
 ```
 
@@ -590,8 +600,8 @@ Use `scripts/bump-version.mjs` to read or update versions. It writes the new ver
 
 ```bash
 node scripts/bump-version.mjs list                 # show current versions
-node scripts/bump-version.mjs gui patch            # 0.0.1 -> 0.0.2
-node scripts/bump-version.mjs backend minor        # 1.0.0 -> 1.1.0
+node scripts/bump-version.mjs gui patch            # 0.6.0 -> 0.6.1
+node scripts/bump-version.mjs backend minor        # 0.4.1 -> 0.5.0
 node scripts/bump-version.mjs nlp-api set 2.0.0    # set an exact version
 node scripts/bump-version.mjs --all patch          # bump every component
 node scripts/bump-version.mjs sync                 # rewrite VERSION/package.json from versions.json
@@ -624,7 +634,8 @@ Output shape:
 ```json
 {
   "generatedAt": "<iso>",
-  "versions": { "gui": "0.0.1", "...": "..." },
+  "build": { "sha": "<commit>", "run": "<number>", "runId": "<id>" },
+  "versions": { "gui": "0.6.0", "...": "..." },
   "releases": [
     {
       "version": "Unreleased",
@@ -637,6 +648,8 @@ Output shape:
   ]
 }
 ```
+
+`build` is `null` outside GitHub Actions.
 
 ### Commit messages & git hooks
 
@@ -752,23 +765,27 @@ Run the first command before that promotion too. When the tag is missing on an i
 ## Project structure
 
 ```
+├── .githooks/                 # Checks of the commit messages, see "Commit messages & git hooks"
+├── .github/
+│   ├── rulesets/              # Record of the branch rulesets
+│   └── workflows/             # See "Deploying from GitHub"
 ├── backend/                   # Main API service
+├── contracts/                 # JSON Schema, OpenAPI spec and namespaces the components share, with tests
 ├── docs/
 │   └── sbom/                  # List of packages (CycloneDX) of every released component version
 ├── docker/
 │   └── certbot/               # Docker image for Let's Encrypt cert issuance
 │       ├── Dockerfile
 │       └── entrypoint.sh      # Runs certbot + exports PFX
-├── gui/                       # Quasar SSR frontend
-│   └── src-ssr/
-│       └── middlewares/
-│           └── api.js         # No-op — routing is handled by nginx
+├── gui/                       # Quasar frontend, built to static files
 ├── infra/                     # Azure Bicep templates
 │   ├── container.bicep        # ACR (existing) + acr-pull identity, in the shared "general" RG
+│   ├── dns.bicep              # DNS zone and its records, in the shared "general" RG
 │   ├── main.bicep             # Subscription-scoped entry point; creates both resource groups
 │   ├── main.json              # Compiled ARM output of main.bicep
 │   ├── main.parameters.json   # Legacy parameters file — not read by deploy.sh
 │   └── resources.bicep        # All per-environment Azure resources
+├── interpretations/           # Example interpretations, which the tests also use
 ├── nginx/
 │   ├── aca.conf               # nginx config for Azure (uses __NAMESERVER__ and __DOMAIN__ placeholders)
 │   ├── default.conf           # nginx config for local Docker Compose
@@ -790,8 +807,13 @@ Run the first command before that promotion too. When the tag is missing on an i
 │   ├── write-sbom.py          # The same for rdf-api and nlp-api
 │   ├── check-mirror.sh        # Compares acc, main and a release tag on GitLab with GitHub
 │   ├── audit-signatures.sh    # Verifies the npm registry signatures of the installed packages
+│   ├── roll-images.sh         # Points every app of one environment at the images of one commit
+│   ├── promotion-sha.mjs      # Works out which acc commit a merge to main promoted
+│   ├── pip-compile.sh         # Compiles the Python requirements files, in Docker
+│   ├── …                      # The dependency checks, see SECURITY-PIPELINE.md, and the tests of the scripts
 │   └── update-revision.sh     # Rolls a new ACA revision per app, without a full deploy
 ├── rdf_api/                   # Editor JSON ↔ FLINT RDF conversion service (rdf-api)
+├── SECURITY-PIPELINE.md       # What is pinned, who updates it and what the checks cover
 ├── versions.json              # Source of truth for per-component SemVer versions
 ├── changelog.json             # Generated JSON changelog (default output, not committed)
 ├── docker-compose.yml

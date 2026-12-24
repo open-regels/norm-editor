@@ -63,6 +63,10 @@ uv pip install --no-verify-hashes -r requirements.txt -r requirements-dev.txt
 .venv\Scripts\python -m pytest -q
 ```
 
+Two of the tests in `tests/to_rdf/test_wrap_up.py` fail when git has checked the
+files out with Windows line endings, because some expected texts have line breaks
+in them. Clone with `git clone -c core.autocrlf=false <url>` to avoid that.
+
 Regenerate the lockfiles after editing `pyproject.toml`, from the repository
 root. It needs Docker only:
 
