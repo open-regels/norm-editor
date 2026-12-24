@@ -538,7 +538,7 @@ def graph_to_task(graph: Graph) -> dict:
             }
         }
         frame = {
-            "@context": context,
+            "@context": context["@context"],
             "@embed": "@always",
             "@id": [str(source), str(event)],
             "generates": {"@embed": "@never"},
