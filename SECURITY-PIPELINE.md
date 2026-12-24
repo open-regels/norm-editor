@@ -158,8 +158,10 @@ Exceptions:
 - **Security updates** skip the 14 days and the approval, but not the rule about
   `X.0.0`: a fix published only as an `X.0.0` is never offered. The Dependabot alert
   still shows it; take such a version by hand.
-- **`@triply/triplydb` 13.0.0** may be taken, by hand, although it is an `X.0.0`: the
-  owner decided so on 24 December 2026.
+- **`@triply/triplydb` 13.0.0** was taken by hand, although it is an `X.0.0`: the owner
+  decided so on 24 December 2026, because 9.3.2 brought `undici` 5 and `@fastify/busboy`,
+  which have high advisories. It needs no rule in `renovate.json`: Renovate leaves the
+  installed version alone and offers the versions after it.
 
 **Lock-file maintenance** moves the transitive npm packages every Monday, with the
 same 14 days. Its pull request opens even when the limit of five open Renovate pull
