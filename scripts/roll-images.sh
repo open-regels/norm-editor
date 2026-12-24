@@ -80,6 +80,9 @@ for cmd in az jq; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Error: $cmd not found" >&2; exit 1; }
 done
 
+# On Windows jq ends its lines with \r\n. That \r would become part of a container name.
+jq() { command jq "$@" | tr -d '\r'; }
+
 # ── Every image must exist before anything moves ─────────────────────────────
 # Otherwise the first apps roll and a later one fails to pull, leaving the
 # environment split across two commits.
