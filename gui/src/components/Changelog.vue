@@ -22,10 +22,10 @@
         :href="repoUrl"
         target="_blank"
         rel="noopener noreferrer"
-        title="View on GitLab"
+        title="View on GitHub"
       >
-        <q-icon name="mdi-gitlab" size="18px" />
-        <span>GitLab</span>
+        <q-icon name="mdi-github" size="18px" />
+        <span>GitHub</span>
       </a>
     </div>
 
@@ -141,6 +141,8 @@
 </template>
 
 <script>
+import { REPO_URL, commitUrl } from 'src/helpers/repository'
+
 // Order and presentation for Conventional Commit types. Unknown types fall back
 // to `other` and are appended at the end. `color` is a CSS color used for the
 // section title; `emoji` heads each section (matching the ttl-editor style).
@@ -170,9 +172,6 @@ const TYPE_ORDER = [
   'chore',
   'other',
 ]
-
-// commit hashes and the repo button link here
-const REPO_URL = 'https://git.open-regels.nl/regels/editor'
 
 export default {
   // eslint-disable-next-line vue/multi-word-component-names -- TODO: rename component
@@ -219,9 +218,7 @@ export default {
     }
   },
   methods: {
-    commitUrl(hash) {
-      return `${REPO_URL}/-/commit/${hash}`
-    },
+    commitUrl,
     typeMeta(type) {
       return TYPE_META[type] || TYPE_META.other
     },
