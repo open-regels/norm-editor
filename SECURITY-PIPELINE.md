@@ -160,6 +160,10 @@ A check can be required only after it has reported on a pull request into that b
 that never reports blocks every merge. For the same reason merges stop when semgrep.dev is
 unreachable or its token is revoked, until that is solved or an admin changes the rules.
 
+**Proof that they block a bad change.** On 24 December 2026 pull request #37, into `acc`,
+broke one backend test and unpinned one action. The required checks `test` and `audit`
+failed, GitHub reported the pull request as blocked, and it was closed without merging.
+
 The repository allows merge commits only. Production depends on that: it takes the
 commit to roll out from the merge.
 

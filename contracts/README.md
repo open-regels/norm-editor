@@ -9,7 +9,9 @@ here first.
 | `editor-task.schema.json` | JSON Schema (draft 2020-12) for the editor's task JSON: `Task`, frames (`fact`, `act`, `claim_duty`), `Structure` (boolean constructs), comments, annotations, snippets and source documents. A bare array of frames is also accepted. | `gui/src/model`, `rdf_api` (`from_rdf`: RDF to JSON, `to_rdf`: JSON to RDF) |
 | `namespaces.json` | Flat map of RDF prefix to namespace IRI. | `backend`, `rdf_api` (`rdf_api/vocab.py`, checked by `rdf_api/tests/test_vocab.py`) |
 | `legacy-corpus.json` | The `interpretations/` files in the pre-`typeId` format, excluded from the corpus. | `test_schema.py`, `rdf_api/tests/test_round_trip.py` |
-| `test_schema.py` | Validates the schema against every `interpretations/*.json` and `rdf_api/tests/to_rdf/fixtures/*.json` file, and checks `namespaces.json`. | CI job `test_contracts` |
+| `test_schema.py` | Validates the schema against every `interpretations/*.json` and `rdf_api/tests/to_rdf/fixtures/*.json` file, and checks `namespaces.json`. | `ci.yml`, job `contracts` |
+| `openapi.yaml` | OpenAPI spec of the routes that the browser reaches under `/api/`. | `test_openapi.py` |
+| `test_openapi.py` | Checks that the spec is valid and has the eight routes the GUI uses. | `ci.yml`, job `contracts` |
 
 The corpus is the compatibility contract: the schema is deliberately lenient
 (frames allow additional properties, only `id` and `typeId` are required) so
@@ -52,9 +54,10 @@ need new triples. That would change the golden files in
 `rdf_api/tests/to_rdf/fixtures/expected/`, so these are documented here and not
 fixed.
 
-Run the tests:
+Run the tests, from the repository root (on Windows, see "Dependencies and
+tests" in `rdf_api/README.md`):
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install jsonschema pytest
+python3.14 -m venv .venv && .venv/bin/pip install -r contracts/requirements.txt
 .venv/bin/python -m pytest contracts
 ```

@@ -8,7 +8,9 @@ in conversion output.
 
 > ⚠️ Because they are generated from current behaviour, a passing test only means
 > "output is unchanged", not "output is semantically correct". When you change
-> the conversion on purpose, review the diff of these files before regenerating.
+> the conversion on purpose, review the diff of these files before committing it.
+> The prefix numbers (`ns1`, `ns2`) can change on every run. That is no change in the
+> output: the tests compare the graphs.
 
 To regenerate (from the `rdf_api/` directory, with the test deps installed —
 see `requirements-dev.txt`):

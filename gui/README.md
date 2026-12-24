@@ -13,8 +13,11 @@ Not `npm install`: that can change `package-lock.json`.
 ### Start the app in development mode (hot-code reloading, error reporting, etc.)
 
 ```bash
-quasar dev
+npm run dev
 ```
+
+The app needs the rest of the stack for its data, see "Run the GUI only" in the
+README at the repository root.
 
 ### Lint the files
 
@@ -31,9 +34,9 @@ npm run format
 ### Build the app for production
 
 ```bash
-quasar build
+npm run build
 ```
 
 ### Customize the configuration
 
-See [Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-js).
+See [Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-file).
