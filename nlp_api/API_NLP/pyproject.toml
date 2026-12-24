@@ -21,7 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 # The labeling.py unit tests need only pytest -- not torch/transformers/the model.
 dev = [
-    "pytest==8.4.2",
+    "pytest==9.0.3",
 ]
 
 # This project is a Flask service run from app.py, not an installable package,
