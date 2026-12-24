@@ -305,10 +305,9 @@ TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
 
 ### Migrating to rdf-api (one-time)
 
-`rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and neither `scripts/roll-images.sh` (what the GitHub workflows run) nor `scripts/update-revision.sh` can create the new `rdf-api` app. Migrate each environment once:
+`rdf-api` replaces the old `unwrap-api` and `wrap-up-api` apps. A Bicep deployment is incremental: removing them from the template does not delete them, and neither `scripts/roll-images.sh` (what the GitHub workflows run) nor `scripts/update-revision.sh` can create the new `rdf-api` app. Acceptance and production both have `rdf-api`; steps 2 to 4 remain there until the old apps are gone. An environment without it migrates once:
 
-1. Roll out with a full `./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks.
-   On acceptance, the first push of this change to `acc` builds and pushes all five images, then `roll-images.sh` rolls `backend` and `nlp-api` and stops at `rdf-api`, which does not exist yet. That run fails by design; finish it straight away with `IMAGE_TAG=<that full sha> ./deploy.sh`, which creates `rdf-api` and rolls `web`. Until then the old GUI talks to the new backend. For production, run `IMAGE_TAG=<sha> ./deploy.sh` against `regels-production-rg` instead of `deploy-production.yml` the first time.
+1. Roll out with a full `IMAGE_TAG=<full sha> ./deploy.sh`, not `roll-images.sh` or `update-revision.sh`. Deploy the backend, gui and rdf-api images together: `/api/getTask` changed its response encoding, so an old GUI with the new backend breaks. Always give the tag: the default, `latest`, is never pushed by the GitHub workflows.
 2. Verify loading and saving a task on acceptance.
 3. Delete the old apps. The old `wrap-up-api` image still contains a route that printed the Triply token:
    ```bash
@@ -373,14 +372,15 @@ Work reaches the environments of `open-regels/norm-editor` through two branches.
 ```
 feature ──pull request──> acc ──push──> build images, roll out to acceptance
                            │
-                           └──promotion pull request──> main ──> production
+                           └──promotion pull request──> main ──push──> roll out those images to production
 ```
 
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `ci.yml` | pull request to `acc` or `main` | Check `test`: linters, unit tests, contract tests, shellcheck and a secret scan of the full history. Check `build`: builds all five images and starts each one; the `nlp-api` image also runs its tests against a small made-up model |
 | `ci.yml` | push to `acc` | Runs `test` again, then builds all five images tagged with the full commit sha, starts each before pushing it, and rolls `regels-acceptance-rg` to that sha. Ends by comparing one prediction of the real model with `nlp_api/API_NLP/prediction-baseline.json` |
-| `deploy-production.yml` | run by hand with a `sha` | Checks the sha is on `main` and all five images exist, rolls `regels-production-rg` to it. Nothing is rebuilt: production runs the exact images acceptance ran |
+| `deploy-production.yml` | push to `main` | Works out which `acc` commit the merge promoted, checks that its `ci.yml` run on `acc` succeeded and that all five images exist, and rolls `regels-production-rg` to that sha. Nothing is rebuilt: production runs the exact images acceptance ran |
+| `deploy-production.yml` | run by hand with a `sha`, from `main` | Rollback: checks the sha is on the history of `main` and all five images exist, and rolls `regels-production-rg` to it |
 
 The two scripts behind these checks also run locally:
 
@@ -394,7 +394,21 @@ When a change to the predictions is intended, record the new answer in `predicti
 
 Both deploys roll images with `scripts/roll-images.sh`, which PATCHes each Container App's template to the new tag and waits for every new revision to come up healthy (backends first, `web` last). It changes images only. Secrets, ingress, the App Gateway and its certificate stay as `./deploy.sh` last left them, so a release needs no PFX, Triply key or registry password. Infrastructure changes still go through `./deploy.sh`. Pass it `IMAGE_TAG=<sha now running>`, because the default for `secret-deploy*.sh` is `latest`, and the workflows never push `latest`.
 
-To promote to production, merge a pull request from `acc` to `main` with a merge commit, so that the commit acceptance runs is on `main`. Then open *Actions → Deploy to production → Run workflow* and paste the full sha that acceptance runs (the `VERSION` of the acceptance apps, or the commit of the last green `ci.yml` run on `acc`).
+**Promoting to production.** Open a pull request from `acc` to `main` and merge it with *Create a merge commit*. The merge is the approval: `deploy-production.yml` starts by itself and rolls out the `acc` commit that was merged, also when `acc` has moved on since. `scripts/promotion-sha.mjs` makes these checks first, and the run stops with the reason when one fails:
+
+| The run says | What to do |
+|---|---|
+| `acceptance is still running` | Wait for the `ci.yml` run of that commit to turn green, then re-run the failed production run |
+| `did not succeed` or `there is no ci.yml run` | Re-run the `ci.yml` run of that commit, then the production run. That puts acceptance back on that commit, so if `acc` has moved on, promote the newer commit instead |
+| `is not a merge commit` | The pull request was squashed or rebased, or somebody committed on `main`. Production stays as it is; bring the change to `acc` and promote with a merge commit |
+| `is not on acc` or `differs from` | `main` received something other than `acc`. Bring that change to `acc` first, then promote again |
+| `main has moved on since this run` | Something newer was merged to `main`. Look at the newest production run instead |
+
+Only the newest production run can be re-run: an older one is refused, because it would take production back to its own commit. To go back on purpose, use the rollback.
+
+When two promotions follow each other quickly, the first is refused if `main` has already moved on by the time it checks. If the second is refused as well, production stays where it is until the second run is re-run successfully or a sha is rolled out by hand.
+
+**Rolling back.** Open *Actions → Deploy to production → Run workflow*, choose `main` as the branch (the form proposes `acc`), and paste the full sha that production ran before. That is the `acc` commit named by the step *Work out the commit* of the earlier run, not the merge commit on `main`, which has no images. This run does not look at the acceptance run; it only needs the images to be in the registry.
 
 `roll-images.sh` also runs locally; `--dry-run` reads the apps and prints what it would change:
 
