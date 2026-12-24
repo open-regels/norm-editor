@@ -17,10 +17,10 @@
       }
     ],
     "component": {
-      "bom-ref": "backend@0.4.1",
+      "bom-ref": "backend@0.5.0",
       "type": "application",
       "name": "backend",
-      "version": "0.4.1"
+      "version": "0.5.0"
     }
   },
   "components": [
@@ -1208,23 +1208,23 @@
       ]
     },
     {
-      "bom-ref": "cors@2.8.5",
+      "bom-ref": "cors@2.8.6",
       "type": "library",
       "name": "cors",
-      "version": "2.8.5",
+      "version": "2.8.6",
       "scope": "required",
-      "purl": "pkg:npm/cors@2.8.5",
+      "purl": "pkg:npm/cors@2.8.6",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/cors/-/cors-2.8.5.tgz"
+          "url": "https://registry.npmjs.org/cors/-/cors-2.8.6.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2881db2c9aaeef7446aff8676eb3bdb817a2c4d1aebd2423ba5fe3745bd2fca152207d615957759e0ef3387c7e62b11f2272c6eeae27e861d0f5c0edc6ffcfea"
+          "content": "b49b590411c0eaf8c801a17a12721aaba95a0413fd6aafd8de8b9526311fa076d105c1c100761c321ff0f0b0eb9363ef20c32af209a8a5ae43e15f1199baf11b"
         }
       ],
       "licenses": [
@@ -4260,6 +4260,34 @@
       ]
     },
     {
+      "bom-ref": "qs@6.17.2",
+      "type": "library",
+      "name": "qs",
+      "version": "6.17.2",
+      "scope": "required",
+      "purl": "pkg:npm/qs@6.17.2",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/qs/-/qs-6.17.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6efa42d7f140c82b3d378ccea2ee527ca1dfcb31270da74dbaca4c98128553b7a7c54e8cc760ccb438576af06cd86dd20b54a9c8384990e93922720830c124b3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "query-string@9.5.1",
       "type": "library",
       "name": "query-string",
@@ -5100,23 +5128,23 @@
       ]
     },
     {
-      "bom-ref": "superagent@10.3.0",
+      "bom-ref": "superagent@10.4.2",
       "type": "library",
       "name": "superagent",
-      "version": "10.3.0",
+      "version": "10.4.2",
       "scope": "required",
-      "purl": "pkg:npm/superagent@10.3.0",
+      "purl": "pkg:npm/superagent@10.4.2",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/superagent/-/superagent-10.3.0.tgz"
+          "url": "https://registry.npmjs.org/superagent/-/superagent-10.4.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "07ee0893b44e8152ab42c5d3574270a76bbe3d760b4a5aad0c08589e4903fb39f7ca0f2cff38c0d8c7866b23e863f2880ab6e2b709de0c7ae34a8b7128bfb45d"
+          "content": "bbe3c557e54a88028acc9aa70afbde3726b737ea51ffc8d466cfde93a8d17c4e357e948235d158eb52fb358992801e88f534c5339d32c283d744a830da4df02b"
         }
       ],
       "licenses": [
@@ -5863,14 +5891,14 @@
       "dependsOn": []
     },
     {
-      "ref": "backend@0.4.1",
+      "ref": "backend@0.5.0",
       "dependsOn": [
         "@triply/triplydb@13.0.0",
-        "cors@2.8.5",
+        "cors@2.8.6",
         "dotenv@16.6.1",
         "express@4.22.3",
         "n3@1.26.0",
-        "superagent@10.3.0"
+        "superagent@10.4.2"
       ]
     },
     {
@@ -5983,7 +6011,7 @@
       "dependsOn": []
     },
     {
-      "ref": "cors@2.8.5",
+      "ref": "cors@2.8.6",
       "dependsOn": [
         "object-assign@4.1.1",
         "vary@1.1.2"
@@ -6611,6 +6639,13 @@
       ]
     },
     {
+      "ref": "qs@6.17.2",
+      "dependsOn": [
+        "es-define-property@1.0.1",
+        "side-channel@1.1.1"
+      ]
+    },
+    {
       "ref": "query-string@9.5.1",
       "dependsOn": [
         "decode-uri-component@0.5.1",
@@ -6802,7 +6837,7 @@
       ]
     },
     {
-      "ref": "superagent@10.3.0",
+      "ref": "superagent@10.4.2",
       "dependsOn": [
         "component-emitter@1.3.1",
         "cookiejar@2.1.4",
@@ -6812,7 +6847,7 @@
         "formidable@3.5.4",
         "methods@1.1.2",
         "mime@2.6.0",
-        "qs@6.16.2"
+        "qs@6.17.2"
       ]
     },
     {

@@ -3493,7 +3493,7 @@
         "pkg:pypi/typing-extensions@4.16.0",
         "pkg:pypi/werkzeug@3.1.9"
       ],
-      "ref": "nlp-api@0.5.0"
+      "ref": "nlp-api@0.6.0"
     },
     {
       "ref": "pkg:pypi/annotated-doc@0.0.4"
@@ -3684,10 +3684,10 @@
   ],
   "metadata": {
     "component": {
-      "bom-ref": "nlp-api@0.5.0",
+      "bom-ref": "nlp-api@0.6.0",
       "name": "nlp-api",
       "type": "application",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     "properties": [
       {
