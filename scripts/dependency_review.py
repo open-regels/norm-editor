@@ -20,15 +20,16 @@ The Python counterpart of scripts/dependency-review.mjs. It lists:
   issue;
 - the previous quarter's merged Renovate pull requests: those labelled `security`,
   and the young versions the gate let through, read from each pull request's
-  `<!-- requirements-review -->` comment. That part is about the whole repository.
+  `<!-- requirements-review -->` comment. That part is about the whole repository:
+  --no-renovate leaves it out, and --only-renovate gives nothing else.
 
-No workflow runs this yet (24 December 2026).
-
-Ported from open-regels/cprmv 71fb758.
+Ported from open-regels/cprmv 71fb758. Different here: those two options, and the title
+of a pull request is written as code, so that a package name in it mentions nobody.
 
 Usage:
   python scripts/dependency_review.py --dir <component> [--out review.md]
-    [--config lockfile-review.json] [--quarter 2026-Q4]
+    [--config lockfile-review.json] [--quarter 2026-Q4] [--no-renovate]
+  python scripts/dependency_review.py --only-renovate [--out renovate.md]
 The component is a directory as described in gate_common.py. --config defaults to the
 file in the root of this repository.
 
@@ -395,7 +396,7 @@ def renovate_section(quarter: str, found: Quarter) -> list[str]:
     if not security:
         lines.append("None.")
     for m in security:
-        lines.append(f"- #{m.number} {text(m.title)} — merged {m.merged}")
+        lines.append(f"- #{m.number} {G.code(m.title)} — merged {m.merged}")
     lines += ["", "#### Young versions let through", ""]
     lines.append(
         "The cooldown does not block a security update by Renovate, or a version with an "
@@ -405,7 +406,7 @@ def renovate_section(quarter: str, found: Quarter) -> list[str]:
     if not logged:
         lines.append("None.")
     for m in logged:
-        lines.append(f"- #{m.number} {text(m.title)} — merged {m.merged}")
+        lines.append(f"- #{m.number} {G.code(m.title)} — merged {m.merged}")
         lines += [f"  - {text(p)}" for p in m.logged]
     unread = [
         m for m in merged if m.note and not m.note.startswith("no requirements-review")
@@ -477,7 +478,6 @@ def render(
     judge = [r for r in rows if not r.fail and r.judge]
     moved = [r for r in rows if any("past the assessed" in j for j in r.judge)]
     runtime = sum(1 for r in rows if r.group == "runtime")
-    prev_quarter, found = renovate
     lines = [
         f"## Quarterly dependency review — {quarter}",
         "",
@@ -510,7 +510,8 @@ def render(
     lines += [f"- {G.code(r.name)} in {G.code(r.group)}" for r in moved] or ["None."]
     lines.append("")
     lines += register_section(register, states, issues_error)
-    lines += renovate_section(prev_quarter, found)
+    if renovate:
+        lines += renovate_section(*renovate)
     lines += [
         "<details>",
         f"<summary>All direct dependencies ({len(rows)})</summary>",
@@ -528,7 +529,15 @@ def render(
 # --- the command line ------------------------------------------------------
 
 
+def last_quarter(env, now: datetime, *, fetch, sleep) -> tuple[str, Quarter]:
+    prev, since, until = previous_quarter(now)
+    return prev, renovate_quarter(env, since, until, fetch=fetch, sleep=sleep)
+
+
 def run(argv, env, now: datetime, *, fetch, sleep) -> str:
+    if "--only-renovate" in argv:
+        found = last_quarter(env, now, fetch=fetch, sleep=sleep)
+        return "\n".join(renovate_section(*found))
     given = R.option(argv, "--dir")
     if not given:
         raise G.InputError("--dir is needed: the directory of the component to review")
@@ -550,8 +559,9 @@ def run(argv, env, now: datetime, *, fetch, sleep) -> str:
     states, issues_error = states_of(
         register_issues(register), env, fetch=fetch, sleep=sleep
     )
-    prev, since, until = previous_quarter(now)
-    found = renovate_quarter(env, since, until, fetch=fetch, sleep=sleep)
+    renovate = None
+    if "--no-renovate" not in argv:
+        renovate = last_quarter(env, now, fetch=fetch, sleep=sleep)
     return render(
         directory=directory.as_posix(),
         repository=env.get("GITHUB_REPOSITORY"),
@@ -561,7 +571,7 @@ def run(argv, env, now: datetime, *, fetch, sleep) -> str:
         register=register,
         states=states,
         issues_error=issues_error,
-        renovate=(prev, found),
+        renovate=renovate,
     )
 
 

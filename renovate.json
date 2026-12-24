@@ -84,10 +84,10 @@
       "datasourceTemplate": "pypi"
     },
     {
-      "description": "ruff, installed by a command in the workflows.",
+      "description": "ruff and pip-audit, installed by a command in the workflows.",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": ["pip install (?<depName>ruff)==(?<currentValue>[\\d.]+)"],
+      "matchStrings": ["pip install (?<depName>ruff|pip-audit)==(?<currentValue>[\\d.]+)"],
       "datasourceTemplate": "pypi"
     },
     {

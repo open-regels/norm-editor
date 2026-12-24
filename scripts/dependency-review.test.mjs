@@ -156,7 +156,7 @@ check('a healthy package raises nothing', R.assess(healthy, NOW, ALLOW), {
 check(
   'deprecated or archived fails',
   R.assess({ ...healthy, deprecated: 'use x', archived: true }, NOW, ALLOW).fail,
-  ['deprecated: use x', 'repository archived']
+  ['deprecated: `use x`', 'repository archived']
 );
 check(
   'no release in 12 months asks for a judgement',
@@ -176,7 +176,7 @@ check(
 check(
   'a licence off the allow-list asks for a judgement',
   R.assess({ ...healthy, licence: 'MPL-2.0' }, NOW, ALLOW).check,
-  ['licence MPL-2.0 not on the allow-list']
+  ['licence `MPL-2.0` not on the allow-list']
 );
 check(
   'missing evidence is said, never read as fine',
@@ -262,6 +262,25 @@ check(
   })
     .split('\n')
     .some((l) => /^\s*- \[x\]/.test(l)),
+  false
+);
+
+check(
+  'a deprecation text from the registry mentions nobody and adds no table cell',
+  R.renderReview({
+    repository: 'x',
+    quarter: '2026-Q4',
+    date: NOW,
+    rows: [{ ...rows[2], verdict: R.assess({ ...healthy, deprecated: 'use | @someone' }, NOW, ALLOW) }],
+  })
+    .split('\n')
+    .filter((l) => l.includes('@someone'))
+    .map((l) => l.includes('`use | @someone`') || l.includes('`use \\| @someone`')),
+  [true, true]
+);
+check(
+  'the pull requests by Renovate can be left out',
+  R.renderReview({ repository: 'x', quarter: '2026-Q4', date: NOW, rows, withRenovate: false }).includes('Renovate'),
   false
 );
 

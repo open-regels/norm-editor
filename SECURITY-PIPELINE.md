@@ -56,6 +56,7 @@ To check the first ones:
 | semgrep                            | `pip install` in `semgrep.yml`; no hash, its own dependencies float                       | 1.176.1 | **by hand**                                                                                                                |
 | gitleaks                           | tag and digest in `ci.yml`                                                                | there   | Renovate (custom manager), tag and digest together                                                                         |
 | ruff                               | `pip install` in `ci.yml`; no hash, it has no dependencies                                | there   | Renovate (custom manager); a new version can need `ruff format .` on the same pull request                                 |
+| pip-audit                          | `pip install` in `dependency-audit.yml`; no hash, its own dependencies float              | there   | Renovate (custom manager)                                                                                                  |
 | Python packages, `contracts`       | `requirements.in`, four exact versions; `requirements.txt`, with hashes                   | there   | **by hand**; Renovate for security updates only (see below)                                                                |
 | setuptools                         | `>=61` in the `pyproject.toml` of `rdf_api` and `nlp_api/API_NLP`; **not pinned**         | -       | nobody; no pipeline runs it, because pip-compile reads those files without building. A `pip install` of the directory does |
 | shellcheck, Docker, `az`           | what the `ubuntu-24.04` runner image has; **not pinned**                                  | -       | GitHub                                                                                                                     |
@@ -108,6 +109,8 @@ Dashboard. No check covers them, and `infra/main.json` is compiled by hand.
 | `lockfile-review`     | `zizmor.yml`  | What a pull request changes in the npm lock files of `backend` and `gui`; pull requests only. See "npm dependencies in a pull request"                                                                    |
 | `requirements-review` | `zizmor.yml`  | What a pull request changes in the Python requirements of `rdf_api`, `nlp_api/API_NLP` and `contracts`; pull requests only. See "Python dependencies in a pull request"                                   |
 | `scan`                | `semgrep.yml` | Semgrep Code and Supply Chain, with the policy set on semgrep.dev. On a pull request only new findings count                                                                                              |
+| `dependency-audit`    | `dependency-audit.yml` | The packages of `acc` and `main` against the known advisories, every day. Opens an issue; not a required check. See "When the audit issue appears"                                                        |
+| `dependency-review`   | `dependency-review.yml` | Whether every direct dependency is still maintained, on the second day of each quarter. Opens an issue; not a required check                                                                              |
 
 Required checks match by job name, so renaming a job means updating the rulesets.
 `audit`, `scan`, `lockfile-review` and `requirements-review` run on every pull request,
@@ -379,10 +382,49 @@ too. Security pull requests by Renovate also need this line. The step "Every req
 is hashed" in `audit` accepts wheels only and stays red for `rdf_api` and `contracts`, so
 there such a version also needs a change of that step.
 
+## When the audit issue appears
+
+`dependency-audit` runs every day on `acc` and `main`, because a new advisory can be about
+code that has not changed. It fails on:
+
+- a high or critical advisory in the npm packages that are shipped, of `backend` and
+  `gui`. Lower ones, and those in development packages only, are listed;
+- any advisory in the Python packages that are shipped: those in `requirements.txt` of
+  `rdf_api` and `nlp_api/API_NLP`, which the images install. pip-audit reports no severity,
+  so there is no lower limit. Those in `requirements-dev.txt` only, and in `contracts`, which
+  only the tests use, are listed;
+- an audit that could not run, for example because a registry did not answer.
+
+It then opens the issue "Daily dependency audit: failing advisory", or updates the one that
+is open. A comment appears when the findings changed. The issue closes when nothing fails
+any more; closed by hand, it comes back the next day.
+
+1. The list at the top of the issue says which branch and component it is about.
+2. **"could not be audited"**: run the workflow "Dependency audit" again on `acc`. When that
+   does not help, the job log has the reason.
+3. **A version with a fix exists**: look for a security pull request by Renovate first.
+   Otherwise update the package on a branch: with npm in the component, or with
+   `sh scripts/pip-compile.sh <dir> -P <package>`. For a version younger than 14 days, see "A
+   security update younger than 14 days".
+4. **There is no fix, or it cannot be used yet**: replace the package, or accept the
+   advisory. To accept it, add its id with the reason to `scripts/npm-audit-accepted.txt` or
+   `scripts/pip-audit-accepted.txt`, and a row to the table below. It is still reported then,
+   but does not fail; another advisory in the same package does. When no audited package has
+   it any more, the summary of the run says so: remove the line and the row.
+5. **Only `main` fails**: `acc` does not have the advisory any more, and the next promotion
+   brings that to production.
+
+`main` is not audited before the first promotion from `acc`, and every run says so. It does
+not have the audit or the hashed requirements yet, and that promotion replaces its packages.
+From then on it is audited like `acc`.
+
 ## Accepted advisories
 
-None. There are known advisories in the npm and Python packages; they are fixed in
-pull requests of their own. What cannot be fixed gets a row here.
+None. On 24 December 2026, with version 13 of the TriplyDB client, the audit found no known
+advisory in the npm packages that are shipped, nor in any Python package. It did find some
+in npm development packages of `backend` and `gui`, high ones among them; the summary of each
+run lists them. This says nothing about `main`. What cannot be fixed gets a row here, and a
+line in `scripts/npm-audit-accepted.txt` or `scripts/pip-audit-accepted.txt`.
 
 | Package | Advisory | Decision and date | Reason | Revisit when |
 | ------- | -------- | ----------------- | ------ | ------------ |
@@ -393,6 +435,8 @@ An accepted risk does get a row.
 
 ## Open items
 
+- **Audit of `main`.** After the first promotion from `acc`, remove the block in
+  `dependency-audit.yml` that leaves `main` out until then.
 - **GitLab becomes a mirror without a pipeline.** CI/CD is off in the GitLab project since
   24 December 2026, and `acc` no longer has a `.gitlab-ci.yml`; `main` has one until the
   first promotion from `acc`. The mirror is updated by hand as the last step of a release
