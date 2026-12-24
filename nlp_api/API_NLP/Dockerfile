@@ -2,7 +2,7 @@ FROM python:3.14.11-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b4
 
 WORKDIR /app
 COPY ./requirements.txt ./
-RUN pip install -r requirements.txt --no-cache-dir
+RUN pip install --require-hashes -r requirements.txt --no-cache-dir
 
 COPY ./app.py ./labeling.py ./
 COPY ./static ./static

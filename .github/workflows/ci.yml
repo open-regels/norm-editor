@@ -97,13 +97,20 @@ jobs:
           COMPONENT: ${{ matrix.component }}
         run: |
           # nlp_api's full requirements pull several GB of CUDA wheels onto the
-          # runner, so it gets pytest alone, at the pinned version, and runs only
-          # test_labeling.py. Its other tests import torch; the image job runs them
-          # inside the built image, which has it.
+          # runner, so it gets pytest and what pytest needs, at the pinned
+          # versions, and runs only test_labeling.py. Its other tests import
+          # torch; the image job runs them inside the built image, which has it.
           if [ "$COMPONENT" = "nlp_api/API_NLP" ]; then
-            pip install "$(grep '^pytest==' requirements-dev.txt)"
+            # Each pin with its hash lines: up to the first line without a "\".
+            sed -nE '/^(pytest|pluggy|iniconfig|packaging|pygments)==/,/[^\\]$/p' \
+              requirements-dev.txt > "$RUNNER_TEMP/pytest.txt"
+            # sed also succeeds when a pin is missing; grep stops the step.
+            for name in pytest pluggy iniconfig packaging pygments; do
+              grep "^$name==" "$RUNNER_TEMP/pytest.txt"
+            done
+            pip install --require-hashes --no-deps -r "$RUNNER_TEMP/pytest.txt"
           else
-            pip install -r requirements.txt -r requirements-dev.txt
+            pip install --require-hashes -r requirements.txt -r requirements-dev.txt
           fi
 
       - name: Unit tests
@@ -131,9 +138,9 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      # The same versions as test_contracts in .gitlab-ci.yml.
+      # requirements.in names the same versions as test_contracts in .gitlab-ci.yml.
       - name: Install dependencies
-        run: pip install jsonschema==4.26.0 pytest==9.2.0 openapi-spec-validator==0.9.0 pyyaml==6.0.4
+        run: pip install --require-hashes -r contracts/requirements.txt
 
       - name: Contract tests
         run: pytest contracts
@@ -287,8 +294,14 @@ jobs:
         run: |
           # Only what the image lacks: PYTHONPATH comes first, so any other package
           # here would hide the image's own copy.
-          grep -E '^(pytest|pluggy|iniconfig)==' "$CONTEXT/requirements-dev.txt" > "$RUNNER_TEMP/pytest.txt"
-          pip install --no-deps --target "$RUNNER_TEMP/pytest" -r "$RUNNER_TEMP/pytest.txt"
+          # Each pin with its hash lines: up to the first line without a "\".
+          sed -nE '/^(pytest|pluggy|iniconfig)==/,/[^\\]$/p' \
+            "$CONTEXT/requirements-dev.txt" > "$RUNNER_TEMP/pytest.txt"
+          # sed also succeeds when a pin is missing; grep stops the step.
+          for name in pytest pluggy iniconfig; do
+            grep "^$name==" "$RUNNER_TEMP/pytest.txt"
+          done
+          pip install --require-hashes --no-deps --target "$RUNNER_TEMP/pytest" -r "$RUNNER_TEMP/pytest.txt"
           docker run --rm \
             -v "$RUNNER_TEMP/pytest:/pytest:ro" \
             -v "$GITHUB_WORKSPACE/$CONTEXT/test_app.py:/app/test_app.py:ro" \
