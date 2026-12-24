@@ -2,7 +2,7 @@
 import { after, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,7 +21,7 @@ after(() => rmSync(root, { recursive: true, force: true }))
 const FAKE_AZ = `#!/usr/bin/env bash
 set -euo pipefail
 case "$1 $2" in
-  "acr manifest") echo sha256:0; exit 0 ;;
+  "acr manifest") [ -z "\${NO_IMAGES:-}" ] || exit 3; echo sha256:0; exit 0 ;;
   "account show") echo sub; exit 0 ;;
 esac
 while [ $# -gt 0 ]; do
@@ -52,12 +52,12 @@ fi
 `
 
 let count = 0
-function roll(env) {
+function roll(env, tag = TAG) {
   const state = join(root, `run-${++count}`)
   mkdirSync(state)
   writeFileSync(join(state, 'az'), FAKE_AZ, { mode: 0o755 })
   writeFileSync(join(state, 'sleep'), '#!/bin/sh\n', { mode: 0o755 })
-  const result = spawnSync('bash', [SCRIPT, 'some-rg', TAG], {
+  const result = spawnSync('bash', [SCRIPT, 'some-rg', tag], {
     encoding: 'utf8',
     env: {
       ...process.env,
@@ -67,8 +67,30 @@ function roll(env) {
       ...env,
     },
   })
-  return { ...result, patched: readFileSync(join(state, 'patched'), 'utf8').trim().split('\n') }
+  const file = join(state, 'patched')
+  return { ...result, patched: existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n') : [] }
 }
+
+// The rollback of the first promotion uses the tag pre-regime.
+describe(
+  'a tag that is not a sha',
+  { skip: process.platform === 'win32' && 'needs a Unix bash; CI runs it on Linux' },
+  () => {
+    test('is rolled out, also with the default revision suffix', () => {
+      const result = roll({ REVISION_SUFFIX: '', SWITCH_SECONDS: '0' }, 'pre-regime')
+      assert.match(result.stdout, /to pre-regime \(revision suffix: rpre-reg-\d{14}\)/)
+      assert.deepEqual(result.patched, ['backend'])
+    })
+
+    test('fails when the images do not exist, before anything changes', () => {
+      const result = roll({ NO_IMAGES: '1' }, 'pre-regime')
+      assert.equal(result.status, 1)
+      assert.match(result.stdout, /interpretation-editor-backend:pre-regime not found/)
+      assert.match(result.stderr, /images missing for pre-regime/)
+      assert.deepEqual(result.patched, [])
+    })
+  },
+)
 
 describe(
   'the serving revision',

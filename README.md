@@ -384,6 +384,7 @@ feature ──pull request──> acc ──push──> build images, roll out t
 | `deploy-production.yml` | run by hand with a `sha`, from `main` | Rollback: checks the sha is on the history of `main` and all five images exist, and rolls `regels-production-rg` to it |
 | `zizmor.yml` | every pull request; push to `acc` or `main` | Check `audit`: the workflows, the pinned versions and the lock files |
 | `semgrep.yml` | every pull request; push to `acc` or `main` | Check `scan`: Semgrep Code and Supply Chain |
+| `sbom.yml` | push to `main`; pull request that changes `versions.json`, `docs/sbom/` or the scripts that write it | Check `release-sbom`: every released component has a list of its packages. Not required, and it does not stop a deploy |
 
 [SECURITY-PIPELINE.md](SECURITY-PIPELINE.md) says what is pinned, who updates it and what the checks cover. Renovate opens the update pull requests, into `acc`.
 
@@ -409,11 +410,11 @@ Both deploys roll images with `scripts/roll-images.sh`, which PATCHes each Conta
 | `is not on acc` or `differs from` | `main` received something other than `acc`. Bring that change to `acc` first, then promote again |
 | `main has moved on since this run` | Something newer was merged to `main`. Look at the newest production run instead |
 
-Only the newest production run can be re-run: an older one is refused, because it would take production back to its own commit. To go back on purpose, use the rollback.
+Only the newest production run can be re-run: an older one is refused, because it would take production back to its own commit. To go back on purpose, [roll back](#rolling-back).
 
 When two promotions follow each other quickly, the first is refused if `main` has already moved on by the time it checks. If the second is refused as well, production stays where it is until the second run is re-run successfully or a sha is rolled out by hand.
 
-**Rolling back.** Open *Actions → Deploy to production → Run workflow*, choose `main` as the branch (the form proposes `acc`), and paste the full sha that production ran before. That is the `acc` commit named by the step *Work out the commit* of the earlier run, not the merge commit on `main`, which has no images. This run does not look at the acceptance run; it only needs the images to be in the registry.
+To bring production back to an earlier release, see [Rolling back](#rolling-back).
 
 `roll-images.sh` also runs locally; `--dry-run` reads the apps and prints what it would change:
 
@@ -598,6 +599,8 @@ node scripts/bump-version.mjs sync                 # rewrite VERSION/package.jso
 
 Components: `gui`, `backend`, `nlp-api`, `rdf-api`, `nginx`.
 
+Bump versions in the release pull request only (see [Cutting a release](#cutting-a-release)): a new version of any component but `nginx` needs a new file in `docs/sbom/`, or the check `release-sbom` fails.
+
 ### Changelog (JSON)
 
 `scripts/generate-changelog.mjs` builds a JSON changelog from git history for display in the app. Releases are grouped by git tag (newest first); commits after the latest tag — or all commits if there are no tags — are named after the `RELEASE` file, or go under `"Unreleased"`. Commit subjects are parsed as [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: description`) so the UI can group changes by type.
@@ -662,38 +665,87 @@ Merge, revert and fixup/squash commits are skipped automatically.
 
 ### Cutting a release
 
-A release is a single repo-wide **git tag** — the unit `generate-changelog.mjs` groups commits into for a release card. It is a coordination marker, independent of the per-component SemVers in `versions.json` (those move on their own via `bump-version.mjs`). Tags use CalVer: `YYYY.MM.patch` — e.g. `2026.07.0`, then `2026.07.1` for a same-month follow-up or `2026.08.0` the next month.
+A release is a state of `acc` that goes to production. Its name is `YYYY.MM.number`, with a number higher than the last one of that month; `git tag --sort=-creatordate` lists the names used so far, newest first. The name ends up in the file `RELEASE` and in a git tag. It is separate from the versions of the components in `versions.json`.
 
-Cut a release from `main` (tags belong on the integration branch, never a feature branch):
+The examples below release `2026.12.5`, after `2026.12.04`.
+
+**1. Open a release pull request into `acc`.** It names the release, bumps the components that changed, and writes the list of packages (SBOM) of each of those:
 
 ```bash
-git checkout main && git pull
+git fetch origin --tags
+git switch -c release/2026.12.5 origin/acc
 
-# 1. (optional) bump any component that changed, and commit it
-node scripts/bump-version.mjs gui patch
-git commit -am "chore(release): bump gui"
+# which components changed since the last release?
+git diff --stat 2026.12.04 -- gui backend rdf_api nlp_api nginx
 
-# 2. tag the release
-git tag -a 2026.07.0 -m "Release 2026.07.0"
+node scripts/bump-version.mjs gui minor
+node scripts/bump-version.mjs rdf-api patch
+echo 2026.12.5 > RELEASE
 
-# 3. regenerate the changelog against the new tag, then commit the artifact
-node scripts/generate-changelog.mjs --out gui/public/changelog.json
-git commit -am "docs: regenerate changelog for 2026.07.0"
-
-# 4. push the branch and the tag
-git push origin main
-git push origin 2026.07.0
-
-# 5. redeploy so the app serves the new changelog
-docker compose up -d --build web
+node scripts/write-sbom.mjs --component gui         # gui and backend
+python scripts/write-sbom.py --component rdf-api    # rdf-api and nlp-api; nginx has none
 ```
 
-Notes:
+- Bump a component also when only its packages changed. The SBOM is named after the version, and the file of a version that is already released must stay as it is: `release-sbom` refuses a pull request that changes, renames or deletes an SBOM that is on `main`.
+- **The first release bumps all four components with an SBOM**, `gui`, `backend`, `rdf-api` and `nlp-api`. Their version numbers were in use before, with older packages, and one number must not stand for two sets of packages. For the same reason it deletes the four files from before the bump; that is possible only as long as they are not on `main`.
+- `write-sbom.py` needs the tool `cyclonedx-py`. When that is missing, the script says what to install.
+- Commit everything as `chore: release 2026.12.5`, open the pull request and merge it with *Create a merge commit*.
 
-- **Tag before regenerating** (step 2 before step 3): the generator names the release from the newest tag, so the tag must exist when it runs.
-- `gui/public/changelog.json` is **baked into the web image at build time** (`quasar build`), so the changelog only changes after a `--build` redeploy (step 5) — not on a plain restart.
-- The `docs: regenerate changelog` commit lands one commit *after* the tag, so it shows up as the first `Unreleased` entry at the next release. That is expected for a tag-driven changelog and is harmless.
-- Run the generator **outside** the Docker build — it needs the `.git` history, which is not present in the build context.
+**2. Test acceptance.** The merge makes `ci.yml` build the images and roll them out to acceptance. The header of the site shows the release, the commit and the run; check that they are the new ones, and test.
+
+Whatever is merged into `acc` from now on goes to production with this release, so hold other pull requests until step 3 is done. If one cannot wait, test again after it. If it changes the packages of a component, its SBOM has to follow in the same pull request: see the two cases under step 3.
+
+**3. Open the promotion pull request, from `acc` to `main`.** Look at all its checks before you merge, not only the required ones: `release-sbom` does not block the merge. Merge with *Create a merge commit*. A squash or rebase is not rolled out.
+
+A warning from `release-sbom` means that the packages of a component changed after its SBOM was written. Correct that first, through a pull request into `acc`:
+
+- the component was not bumped since the last release: bump it and write the SBOM of the new version. Leave the old file alone;
+- the component was bumped for this release: write its SBOM again, under the same version.
+
+**4. Check production.** The merge starts `deploy-production.yml`, which rolls out the images that acceptance runs. When it stops with a reason, see the table under [Deploying from GitHub](#deploying-from-github). When it is green, the header of the production site shows the same release, commit and run as acceptance did.
+
+**5. Tag the release**, on the `acc` commit that was promoted. That is the second parent of the merge on `main`, and the commit the images were built from:
+
+```bash
+git fetch origin
+git log -1 origin/main^2      # the commit in the header of the production site?
+git tag -a 2026.12.5 -m "Release 2026.12.5" origin/main^2
+git push origin 2026.12.5
+```
+
+Do not skip this. Until the tag exists, the changelog counts later commits on `acc` as part of this release; after it they are `Unreleased`. Production needs no new build: its images already have the name from `RELEASE`.
+
+**6. Update the GitLab mirror.** GitLab (`regels/editor`) has a copy of `acc`, `main` and the release tag. It runs no pipeline, and nothing updates it but this step. In a clone that has it as the remote `gitlab`:
+
+```bash
+scripts/check-mirror.sh 2026.12.5     # compares, and prints the pushes that are needed
+# run the pushes it prints, and then:
+scripts/check-mirror.sh 2026.12.5     # everything must be equal now
+git ls-remote gitlab acc main 2026.12.5
+```
+
+The script pushes nothing itself. When it says that a branch or tag *has diverged*, GitLab has something that GitHub does not, and it prints no push at all. Stop and find out what it is; never force the push.
+
+### Rolling back
+
+A rollback puts production back on the images of an earlier release. Nothing is built.
+
+1. Find the full sha that production ran before. It is the commit of the release tag, `git rev-parse 2026.12.5^{commit}`, or the one that the step *Work out the commit* names in the earlier run of *Deploy to production*. It is a commit of `acc`, not the merge commit on `main`, which has no images.
+2. Open *Actions → Deploy to production → Run workflow*, choose `main` as the branch (the form proposes `acc`), and paste the sha.
+3. Check the header of the production site: it shows the release and the commit of that time.
+
+The run checks that the commit is on `main` and that all five images are in the registry, and stops before it changes anything when they are not. It does not look at the acceptance run.
+
+Only the images change. Settings, secrets, infrastructure, the NLP models and saved data stay as they are, and so do `main` and `acc`. So repair the problem on `acc` and make a new release with a new name. Until then, do not re-run the last promotion's run: that would roll out the faulty release again.
+
+**Rolling back the first promotion.** The images that production ran before the first promotion from `acc` have no sha as their tag, so the workflow cannot bring them back. Just before that promotion, all five get the tag `pre-regime` in the registry. The way back is then by hand, logged in with `az` to the subscription of production:
+
+```bash
+scripts/roll-images.sh --dry-run regels-production-rg pre-regime   # do all five images exist, and what would change?
+scripts/roll-images.sh regels-production-rg pre-regime
+```
+
+Run the first command before that promotion too. When the tag is missing on an image, the script names that image and stops before it changes anything.
 
 ---
 
@@ -701,6 +753,8 @@ Notes:
 
 ```
 ├── backend/                   # Main API service
+├── docs/
+│   └── sbom/                  # List of packages (CycloneDX) of every released component version
 ├── docker/
 │   └── certbot/               # Docker image for Let's Encrypt cert issuance
 │       ├── Dockerfile
@@ -732,6 +786,9 @@ Notes:
 │   ├── check-supply-chain.mjs # Compares the action pins with SECURITY-PIPELINE.md and GitHub
 │   ├── check-versions.mjs     # Fails when a version written in two files differs
 │   ├── check-hashes.mjs       # Fails when a requirements file has a package without a hash
+│   ├── write-sbom.mjs         # Writes or checks the SBOM of gui or backend
+│   ├── write-sbom.py          # The same for rdf-api and nlp-api
+│   ├── check-mirror.sh        # Compares acc, main and a release tag on GitLab with GitHub
 │   ├── audit-signatures.sh    # Verifies the npm registry signatures of the installed packages
 │   └── update-revision.sh     # Rolls a new ACA revision per app, without a full deploy
 ├── rdf_api/                   # Editor JSON ↔ FLINT RDF conversion service (rdf-api)

@@ -34,7 +34,7 @@ defaults:
 
 env:
   # The version both Dockerfiles build on (node:24.24.0). Renovate moves them
-  # together, and zizmor.yml and deploy-production.yml with them.
+  # together, and with them zizmor.yml, sbom.yml and deploy-production.yml.
   NODE_VERSION: 24.24.0
   # Renovate moves this together with the Python image the Dockerfiles build on.
   PYTHON_VERSION: 3.14.6
