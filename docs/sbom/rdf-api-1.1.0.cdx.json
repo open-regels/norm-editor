@@ -1714,7 +1714,7 @@
         "pkg:pypi/six@1.17.0",
         "pkg:pypi/werkzeug@3.1.9"
       ],
-      "ref": "rdf-api@1.0.0"
+      "ref": "rdf-api@1.1.0"
     },
     {
       "ref": "pkg:pypi/blinker@1.9.0"
@@ -1776,10 +1776,10 @@
   ],
   "metadata": {
     "component": {
-      "bom-ref": "rdf-api@1.0.0",
+      "bom-ref": "rdf-api@1.1.0",
       "name": "rdf-api",
       "type": "application",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "properties": [
       {
