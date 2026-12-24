@@ -4,6 +4,7 @@
     <q-icon name="mdi-scale-balance" size="24px" />
     <div class="iou-header__title">Norm Editor</div>
     <q-space />
+    <BuildLine />
     <q-btn flat round dense icon="mdi-history" color="white" @click="showChangelog = true">
       <q-tooltip>What's new</q-tooltip>
     </q-btn>
@@ -49,6 +50,7 @@
 
 <script>
 import LoadSaveInterpretationBanner from "./LoadSaveIntepretationBanner.vue"
+import BuildLine from "./BuildLine.vue"
 import Changelog from "./Changelog.vue"
 import { useRegelStore } from 'src/stores/regel';
 import { REPO_URL } from 'src/helpers/repository';
@@ -117,6 +119,7 @@ export default {
   }),
   components: {
     LoadSaveInterpretationBanner,
+    BuildLine,
     Changelog
   },
 }

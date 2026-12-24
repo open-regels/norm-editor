@@ -1,21 +1,10 @@
 <template>
   <div class="changelog q-pa-md">
-    <!-- page heading: title, latest commit, repo link -->
+    <!-- page heading: title, repo link -->
     <div class="cl-page-head q-mb-md">
       <div>
         <div class="iou-h1">Norm Editor — Changelog</div>
         <div class="cl-sub">Complete history of features, fixes and improvements</div>
-        <div v-if="latestCommit" class="cl-sub cl-latest-commit">
-          Latest commit
-          <a
-            class="cl-hash"
-            :href="commitUrl(latestCommit.hash)"
-            target="_blank"
-            rel="noopener noreferrer"
-            :title="latestCommit.hash"
-            >{{ latestCommit.shortHash }}</a
-          >
-        </div>
       </div>
       <a
         class="cl-repo"
@@ -197,9 +186,6 @@ export default {
     },
     // releases are newest first, and so are the commits within a release,
     // so the very first commit of the first release is the most recent one
-    latestCommit() {
-      return this.releases[0]?.commits?.[0] ?? null
-    },
   },
   async mounted() {
     try {
@@ -268,11 +254,6 @@ export default {
   font-size: 0.8rem;
   color: var(--iou-text-light);
   margin-top: 2px;
-}
-.cl-latest-commit {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 .cl-repo {
   display: inline-flex;
