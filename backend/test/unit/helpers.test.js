@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import { Readable } from 'node:stream'
 import N3 from 'n3'
 import { removeExistingGraphs } from '../../src/routes/tasks.js'
 import { loadGraph } from '../../src/triply.js'
@@ -49,15 +50,13 @@ describe('removeExistingGraphs', () => {
 
 describe('loadGraph', () => {
   it('fetches a graph by iri and resolves it to a store', async () => {
-    const fakeStore = new N3.Store()
-    const toStore = vi.fn().mockResolvedValue(fakeStore)
-    const getGraph = vi.fn().mockResolvedValue({ toStore })
+    const quads = storeWithGraphs('http://ex.org/graph').getQuads()
+    const getGraph = vi.fn().mockResolvedValue({ toStream: async () => Readable.from(quads) })
     const dataset = { getGraph }
 
     const result = await loadGraph(dataset, 'http://ex.org/graph')
 
     expect(getGraph).toHaveBeenCalledWith('http://ex.org/graph')
-    expect(toStore).toHaveBeenCalledOnce()
-    expect(result).toBe(fakeStore)
+    expect(result.getQuads()).toEqual(quads)
   })
 })
