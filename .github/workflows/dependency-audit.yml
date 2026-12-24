@@ -112,18 +112,7 @@ jobs:
             if [ "$code" -gt "$worst" ]; then worst=$code; fi
           }
 
-          # On a line of its own, so that a failure of git stops the step.
-          main_has_audit=$(git log -1 --format=%H origin/main -- scripts/audit-tree.mjs)
           for ref in acc main; do
-            # Until the first promotion main has neither these scripts nor compiled
-            # requirements with hashes, and that promotion replaces its packages. It is
-            # audited from the moment it got the audit, also when somebody removes the
-            # script later. Remove this block after that promotion.
-            if [ "$ref" = main ] && [ -z "$main_has_audit" ]; then
-              echo '- main: **not audited** until the first promotion from acc' >> "$verdicts"
-              echo '::warning::main is not audited until the first promotion from acc'
-              continue
-            fi
             git checkout --force --quiet "origin/$ref"
             at="$ref ($(git rev-parse --short HEAD))"
             for dir in backend gui; do
