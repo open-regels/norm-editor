@@ -9,7 +9,8 @@ LOCATION="${LOCATION:-westeurope}"
 TEMPLATE_FILE="${TEMPLATE_FILE:-infra/main.bicep}"
 PARAMETERS_FILE="${PARAMETERS_FILE:-infra/main.parameters.json}"
 WEB_APP_NAME="${WEB_APP_NAME:-web}"
-IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD)}"
+# The full sha: that is how the workflow on acc tags the images.
+IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse HEAD)}"
 DNS_ZONE_NAME="${DNS_ZONE_NAME:-}"
 # Optional: force a specific Container App revision suffix (e.g. CI build id / commit sha).
 # If unset, the bicep template defaults to the deploy timestamp, so every deploy still

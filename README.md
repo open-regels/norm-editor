@@ -184,7 +184,7 @@ The values the script passes come from these environment variables:
 |---|---|---|---|
 | `APP_NAME` | `regels` | `name` | Application name — prefix for every resource name |
 | `ENVIRONMENT` | `acceptance` | `environment` | Environment name — second segment of the resource group name |
-| `IMAGE_TAG` | Current git commit hash | `imageTag` | Docker image tag to deploy |
+| `IMAGE_TAG` | Full hash of the current git commit | `imageTag` | Docker image tag to deploy |
 | `LOCATION` | `westeurope` | — | Azure region (deployment location) |
 | `DNS_ZONE_NAME` | *(unset)* | `dnsZoneName` | Domain for the Azure DNS zone; passed only when non-empty |
 | `REVISION_SUFFIX` | *(unset)* | `revisionSuffix` | Container App revision suffix; passed only when non-empty |
@@ -319,20 +319,21 @@ TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
 
 ### Deploy a specific version
 
-Images are tagged with the git commit hash. The deploy script defaults to the current commit:
+Images are tagged with the full hash of a commit on `acc`: the workflow builds them on every push to that branch, and only there. The deploy script defaults to the current commit:
 
 ```bash
-# Deploy current commit (default)
+# Deploy the current commit; check out acc first
 ./deploy.sh
 
-# Deploy a specific commit
-IMAGE_TAG=a3f9c21 ./deploy.sh
-
-# Deploy a release tag
-IMAGE_TAG=v1.2.0 ./deploy.sh
+# Deploy an earlier commit of acc
+IMAGE_TAG=<full sha> ./deploy.sh
 ```
 
-Before deploying a specific tag, ensure the images for that tag are pushed to the registry.
+A short hash or a release tag does not work, because no image has that name. Check that the image exists before you deploy it:
+
+```bash
+az acr repository show-tags -n <registry> --repository interpretation-editor-gui --orderby time_desc --top 10 -o tsv
+```
 
 ### Forcing a new revision (image upgrade)
 
