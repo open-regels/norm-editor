@@ -36,8 +36,7 @@ env:
   # The version both Dockerfiles build on (node:24.24.0). Renovate moves them
   # together, and zizmor.yml and deploy-production.yml with them.
   NODE_VERSION: 24.24.0
-  # Renovate moves this together with the Python image the Dockerfiles build on. It
-  # starts at the version .gitlab-ci.yml tests on, which stays as it is.
+  # Renovate moves this together with the Python image the Dockerfiles build on.
   PYTHON_VERSION: 3.14.6
 
 jobs:
@@ -140,8 +139,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      # requirements.in names the same versions as test_contracts in .gitlab-ci.yml;
-      # the audit job fails when they differ.
+      # Compiled from requirements.in, which has the versions; the audit job fails when
+      # the two differ. Updated by hand, see SECURITY-PIPELINE.md, "Cooldown".
       - name: Install dependencies
         run: pip install --require-hashes -r contracts/requirements.txt
 
@@ -167,8 +166,9 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      # The same version as lint_python in .gitlab-ci.yml; the audit job fails when
-      # they differ. Without a hash, like the other tools SECURITY-PIPELINE.md lists.
+      # Renovate updates this version. A new one can format differently; then run
+      # `ruff format .` with it on that pull request. Without a hash, like the other
+      # tools SECURITY-PIPELINE.md lists.
       - name: Install ruff
         run: pip install ruff==0.17.6
 
@@ -399,16 +399,16 @@ jobs:
       - name: Generate changelog
         run: node scripts/generate-changelog.mjs --out gui/public/changelog.json
 
-      # Tagged with the full sha only, never `latest`. latest is shared by both
-      # environments and by .gitlab-ci.yml, so it cannot say which build either
-      # environment runs; the sha can, and it is what production promotes. An image
-      # that does not start is not pushed.
+      # Tagged with the full sha only, never `latest`. Both environments use this
+      # registry, so `latest` cannot say which build either of them runs; the sha can,
+      # and it is what production promotes. An image that does not start is not pushed.
       - name: Build, start and push images
         env:
           SHA: ${{ github.sha }}
         run: |
           registry="$REGISTRY_NAME.azurecr.io"
-          # image name -> build context, as in .gitlab-ci.yml
+          # image name -> build context: the same five as in the matrix of the `image`
+          # job. Change both together, and ALL_REPOS in scripts/roll-images.sh.
           while read -r name context; do
             image="$registry/interpretation-editor-$name:$SHA"
             echo "::group::$name ($context)"

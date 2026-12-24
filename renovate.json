@@ -82,6 +82,22 @@
       ],
       "depNameTemplate": "pip-tools",
       "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "ruff, installed by a command in the workflows.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["pip install (?<depName>ruff)==(?<currentValue>[\\d.]+)"],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "gitleaks, run by a docker command in the workflows. The tag and the digest move together.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "(?<depName>zricethezav/gitleaks):(?<currentValue>v[\\d.]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
@@ -152,14 +168,15 @@
       "matchUpdateTypes": ["minor", "patch", "digest"]
     },
     {
-      "description": "After the components, so that an image several of them use moves in one pull request, with the Node and Python versions of the workflows.",
+      "description": "After the components, so that an image several of them use moves in one pull request, with the Node and Python versions of the workflows. gitleaks is a tool, not a base image, and gets a pull request of its own.",
       "matchDatasources": ["docker"],
+      "matchDepNames": ["!zricethezav/gitleaks"],
       "groupName": "container base images"
     },
     {
       "description": "The version numbers in the workflows are image tags to Renovate, but cannot carry a digest.",
       "matchManagers": ["custom.regex"],
-      "matchDatasources": ["docker"],
+      "matchDepNames": ["node", "python"],
       "pinDigests": false
     },
     {
@@ -169,18 +186,13 @@
       "enabled": false
     },
     {
-      "description": "GitLab CI is outside this regime; Renovate leaves .gitlab-ci.yml alone.",
-      "matchManagers": ["gitlabci"],
-      "enabled": false
-    },
-    {
       "description": "torch pins the exact version of its CUDA packages, so moving the lines of these lock files one by one gives files that do not install. They move together, with scripts/pip-compile.sh; see the last rule.",
       "matchManagers": ["pip_requirements"],
       "matchFileNames": ["nlp_api/**"],
       "enabled": false
     },
     {
-      "description": "By hand, in one go. Four versions repeat test_contracts in .gitlab-ci.yml, and scripts/check-versions.mjs fails when they differ. The others depend on each other's exact version (pydantic on pydantic-core), so they cannot move one by one.",
+      "description": "By hand, in one go. Some packages depend on the exact version of another (pydantic on pydantic-core), so they cannot move one by one, and Renovate cannot pass the 14 days on to pip-compile (see the last rule).",
       "matchFileNames": ["contracts/**"],
       "enabled": false
     },

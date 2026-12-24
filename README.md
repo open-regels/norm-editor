@@ -184,7 +184,7 @@ The values the script passes come from these environment variables:
 |---|---|---|---|
 | `APP_NAME` | `regels` | `name` | Application name — prefix for every resource name |
 | `ENVIRONMENT` | `acceptance` | `environment` | Environment name — second segment of the resource group name |
-| `IMAGE_TAG` | Current git commit hash | `imageTag` | Docker image tag to deploy |
+| `IMAGE_TAG` | Full hash of the current git commit | `imageTag` | Docker image tag to deploy |
 | `LOCATION` | `westeurope` | — | Azure region (deployment location) |
 | `DNS_ZONE_NAME` | *(unset)* | `dnsZoneName` | Domain for the Azure DNS zone; passed only when non-empty |
 | `REVISION_SUFFIX` | *(unset)* | `revisionSuffix` | Container App revision suffix; passed only when non-empty |
@@ -259,9 +259,9 @@ To use an existing service principal instead, for example in a CI pipeline, set 
 |---|---|
 | Client secret | `SP_CLIENT_SECRET` |
 | Certificate (PEM file with certificate and private key) | `SP_CERTIFICATE_PATH` |
-| Federated OIDC token, e.g. a GitLab CI ID token | `SP_FEDERATED_TOKEN` or `SP_FEDERATED_TOKEN_FILE` |
+| Federated OIDC token, e.g. a GitHub Actions ID token | `SP_FEDERATED_TOKEN` or `SP_FEDERATED_TOKEN_FILE` |
 
-`SP_SUBSCRIPTION_ID` defaults to the subscription of the current `az` login; set it as well and `az` is not needed at all. In GitLab CI, a job that extends `.azure_login` already has everything for the federated token:
+`SP_SUBSCRIPTION_ID` defaults to the subscription of the current `az` login; set it as well and `az` is not needed at all. With a federated token, here in `AZURE_ID_TOKEN` ([`renew-certificate.yml`](.github/workflows/renew-certificate.yml) requests one from GitHub Actions in the same way):
 
 ```bash
 SP_CLIENT_ID=$AZURE_CLIENT_ID SP_TENANT_ID=$AZURE_TENANT_ID \
@@ -319,24 +319,25 @@ TRIPLY_KEY_R=... REGISTRY_PASSWORD=... REGISTRY_NAME=... ./deploy.sh
 
 ### Deploy a specific version
 
-Images are tagged with the git commit hash. The deploy script defaults to the current commit:
+Images are tagged with the full hash of a commit on `acc`: the workflow builds them on every push to that branch, and only there. The deploy script defaults to the current commit:
 
 ```bash
-# Deploy current commit (default)
+# Deploy the current commit; check out acc first
 ./deploy.sh
 
-# Deploy a specific commit
-IMAGE_TAG=a3f9c21 ./deploy.sh
-
-# Deploy a release tag
-IMAGE_TAG=v1.2.0 ./deploy.sh
+# Deploy an earlier commit of acc
+IMAGE_TAG=<full sha> ./deploy.sh
 ```
 
-Before deploying a specific tag, ensure the images for that tag are pushed to the registry.
+A short hash or a release tag does not work, because no image has that name. Check that the image exists before you deploy it:
+
+```bash
+az acr repository show-tags -n <registry> --repository interpretation-editor-gui --orderby time_desc --top 10 -o tsv
+```
 
 ### Forcing a new revision (image upgrade)
 
-Azure Container Apps only creates a new revision — and re-pulls the image — when the container template **changes**. If you redeploy with the same image tag (e.g. CI pushes a new image under `:latest` or you re-run the same commit), the template is identical and ACA keeps the cached image, so your new build never goes live.
+Azure Container Apps only creates a new revision — and re-pulls the image — when the container template **changes**. If you redeploy with the same image tag (e.g. a new image was pushed under a tag that already existed, or you re-run the same commit), the template is identical and ACA keeps the cached image, so your new build never goes live.
 
 To avoid this, every Container App template includes a `revisionSuffix` that changes on each deploy. By default it is set to the deployment timestamp (`utcNow`), so **each `./deploy.sh` run always creates a new revision and pulls the newest image** for the referenced tag — no manual step required.
 

@@ -6,8 +6,8 @@ check, never a clean one. The regime is that of `open-regels/lvg` (npm) and
 `open-regels/cprmv` (Python). `acc` is the integration branch and what acceptance
 runs; `main` is what production runs.
 
-It covers GitHub (`open-regels/norm-editor`). `.gitlab-ci.yml` still works, but is
-outside it; see "Open items".
+GitHub (`open-regels/norm-editor`) checks and deploys everything. GitLab runs no
+pipeline; see "Open items".
 
 ## Manual prerequisites
 
@@ -52,9 +52,9 @@ To check the first ones:
 | zizmor                             | `version` in `zizmor.yml`; the action runs it by digest                                   | 1.29.0  | **by hand**, after the action, which knows only the versions of its time                                                   |
 | Renovate config validator          | `npx` in `zizmor.yml`; its own dependencies float                                         | 44.50.3 | **by hand**                                                                                                                |
 | semgrep                            | `pip install` in `semgrep.yml`; no hash, its own dependencies float                       | 1.176.1 | **by hand**                                                                                                                |
-| gitleaks                           | tag and digest in `ci.yml`                                                                | v8.30.0 | **by hand**; the tag is in `.gitlab-ci.yml` too                                                                            |
-| ruff                               | `pip install` in `ci.yml`; no hash, it has no dependencies                                | 0.17.6  | **by hand**, with `.gitlab-ci.yml`                                                                                         |
-| Python packages, `contracts`       | `requirements.in`, four exact versions; `requirements.txt`, with hashes                   | there   | **by hand**, the four with `.gitlab-ci.yml`; Renovate for security updates only                                            |
+| gitleaks                           | tag and digest in `ci.yml`                                                                | there   | Renovate (custom manager), tag and digest together                                                                         |
+| ruff                               | `pip install` in `ci.yml`; no hash, it has no dependencies                                | there   | Renovate (custom manager); a new version can need `ruff format .` on the same pull request                                 |
+| Python packages, `contracts`       | `requirements.in`, four exact versions; `requirements.txt`, with hashes                   | there   | **by hand**; Renovate for security updates only (see below)                                                                |
 | setuptools                         | `>=61` in the `pyproject.toml` of `rdf_api` and `nlp_api/API_NLP`; **not pinned**         | -       | nobody; no pipeline runs it, because pip-compile reads those files without building. A `pip install` of the directory does |
 | shellcheck, Docker, `az`           | what the `ubuntu-24.04` runner image has; **not pinned**                                  | -       | GitHub                                                                                                                     |
 | Alpine packages                    | `git` and `openssl` in `docker/certbot/Dockerfile`; **not pinned**                        | -       | nobody; they are as new as the image build                                                                                 |
@@ -67,12 +67,8 @@ Renovate updates an action, update its row on the same branch before merging.
 **By hand** means nobody is told about a new version. Look at those rows at least
 every quarter.
 
-**Versions in two files.** `node scripts/check-versions.mjs` fails when the contract
-test packages or ruff differ between GitHub and `.gitlab-ci.yml`, or pip-tools
-between its two files. Renovate leaves `.gitlab-ci.yml` alone, so it also leaves
-`contracts` alone. A security update of one of its packages still arrives. It stays
-red until `.gitlab-ci.yml` has the same version, or a package that needs an exact
-version of the updated one has moved too.
+**Versions in two files.** `node scripts/check-versions.mjs` fails when the version of
+pip-tools differs between its two files.
 
 **Recompiling the requirements.** `sh scripts/pip-compile.sh <dir>` (Docker only)
 compiles on the Python image of `rdf_api/Dockerfile`. The `audit` job does the same
@@ -89,6 +85,12 @@ compiled together, and that is done by hand (see "Cooldown"). Renovate still
 proposes to raise the limits in `pyproject.toml`; that alone does not move the lock
 files. Security updates arrive per package, and one of `torch` or a CUDA package
 needs a compile on the same branch.
+
+**How `contracts` moves.** By hand too, all packages together (see "Cooldown"). Some
+need the exact version of another, as `pydantic` does of `pydantic-core`, so they
+cannot move one by one, and Renovate cannot pass the 14 days on to pip-compile. Security
+updates arrive per package. One stays red while another package needs the old version;
+compile on the same branch then.
 
 **Azure API versions** in `infra/*.bicep` wait for approval in the Dependency
 Dashboard. No check covers them, and `infra/main.json` is compiled by hand.
@@ -128,17 +130,17 @@ Limits:
 ## Branch rulesets
 
 Two are active since 24 December 2026: "acc supply-chain gate" on `acc` and "main
-promotion gate" on `main`. They have the same rules, and nobody is exempt:
+promotion gate" on `main`. They have the same rules, except for two required checks, and
+nobody is exempt:
 
 - the branch changes only through a pull request, merged with a merge commit. No
   approval is required;
 - the branch cannot be deleted or force-pushed;
 - `test`, `build`, `audit` and `scan` must have succeeded, reported by GitHub Actions.
 
-`lockfile-review` and `requirements-review` are not required yet (24 December 2026). A
-required check that has never reported blocks every merge, so they first have to report
-on GitHub. Until they are required, look at them before merging. To see the rules:
-`gh api repos/open-regels/norm-editor/rules/branches/acc`.
+On `acc`, `lockfile-review` and `requirements-review` are required as well. On `main` they
+are not yet (24 December 2026), so look at them before merging a promotion. To see the
+rules: `gh api repos/open-regels/norm-editor/rules/branches/acc`.
 
 The repository allows merge commits only. Production depends on that: it takes the
 commit to roll out from the merge.
@@ -168,8 +170,8 @@ have been two packages of `rdf_api`, nine of `nlp_api/API_NLP` and one of `contr
 
 So compile `nlp_api/API_NLP` and `contracts` by hand, at least every quarter:
 
-1. For `contracts`, raise the four versions in `requirements.in` and `.gitlab-ci.yml`
-   together, to versions that are at least 14 days old.
+1. For `contracts`, raise the four versions in `requirements.in` to versions that are at
+   least 14 days old.
 2. Run `PIP_UPLOADED_PRIOR_TO=P14D sh scripts/pip-compile.sh <dir> --upgrade`, or
    `-P <package>` instead of `--upgrade` for one package. The variable applies the 14
    days. Never use `--uploaded-prior-to` instead: that ends up in the header of the file,
@@ -348,12 +350,14 @@ An accepted risk does get a row.
 
 ## Open items
 
-- **GitLab is outside this regime.** `.gitlab-ci.yml` runs on `docker:latest`,
-  `docker:dind` and `node:24`, which float, and its other images have no digest. It
-  installs ruff and the contract test packages without hashes; the `rdf_api` and
-  `nlp_api` tests do check them, because their files have them. It also pushes images
-  tagged `latest` to the same registry. The GitHub workflows neither push nor roll
-  out `latest`; `./deploy.sh` uses it unless given `IMAGE_TAG`.
+- **GitLab becomes a mirror without a pipeline.** CI/CD is off in the GitLab project since
+  24 December 2026, and `acc` no longer has a `.gitlab-ci.yml`; `main` has one until the
+  first promotion from `acc`. The mirror is to be updated at each release, after that
+  promotion. Until then GitLab is behind GitHub.
+- **Old `latest` images.** The registry still has images tagged `latest`. The GitLab
+  pipeline pushed them, last on 14 December 2026, and no workflow here pushes or rolls
+  out that tag, so they only get older. Never deploy them: give `./deploy.sh` an
+  `IMAGE_TAG` with the full commit sha of images that a workflow pushed.
 - **Empty registers.** The registers of assessed dependencies that `lockfile-review`
   and `requirements-review` read are empty: the direct dependencies of `backend`, `gui`,
   `rdf_api`, `nlp_api/API_NLP` and `contracts` on 24 December 2026 have not been
