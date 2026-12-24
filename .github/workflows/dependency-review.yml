@@ -1,0 +1,154 @@
+name: Dependency review
+
+# Once a quarter: is every direct dependency still maintained, by the criteria for
+# adding one? Nothing else notices an abandoned package, because it has no advisory and
+# no new version. Two scripts gather the evidence and this opens an issue with it; a
+# person decides. Ported from open-regels/lvg 5b3e124 and open-regels/cprmv 71fb758.
+on:
+  schedule:
+    # The second day of the quarter, off the hour like the daily audit.
+    - cron: '23 6 2 1,4,7,10 *'
+  workflow_dispatch:
+  # So a change of the review runs before it is merged. It opens no issue then. Not a
+  # required check, so it can have a paths filter.
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-review.yml'
+      - 'scripts/dependency-review.mjs'
+      - 'scripts/dependency-gate.mjs'
+      - 'scripts/lockfile-diff.mjs'
+      - 'scripts/dependency_review.py'
+      - 'scripts/dependency_gate.py'
+      - 'scripts/gate_common.py'
+      - 'scripts/pypi_evidence.py'
+      - 'scripts/requirements_review.py'
+      - 'scripts/tracking-issue.mjs'
+
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # -e and pipefail: a command that fails inside a pipe fails the step
+    shell: bash
+
+env:
+  # The same versions as in ci.yml; Renovate moves them together.
+  NODE_VERSION: 24.24.0
+  PYTHON_VERSION: 3.14.10
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-24.04
+    # More than the limit of the step below, as in dependency-audit.yml.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: read # the issues that the registers name, and the search for pull requests
+      pull-requests: read # the merged pull requests by Renovate, and their comments
+    outputs:
+      quarter: ${{ steps.review.outputs.quarter }}
+      report: ${{ steps.review.outputs.report }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # Reads the lock files, requirements and registers, and asks the npm registry,
+      # PyPI and GitHub. Installs nothing.
+      - name: Gather the evidence
+        id: review
+        # Six parts of at most 5 minutes each.
+        timeout-minutes: 35
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          quarter="$(date -u +%Y)-Q$(( ($(date -u +%-m) + 2) / 3 ))"
+          # First, so that the issue has a title whatever happens below.
+          echo "quarter=$quarter" >> "$GITHUB_OUTPUT"
+          section="$RUNNER_TEMP/section.md"
+          report="$RUNNER_TEMP/report.md"
+          : > "$report"
+          status=0
+
+          # review <heading> <command>...: the command writes $section. Its own title,
+          # the first line, makes place for the heading. One that fails or takes too
+          # long is named in the report and turns the job red.
+          review() {
+            local heading=$1
+            shift
+            rm -f "$section"
+            printf '## %s\n' "$heading" >> "$report"
+            if timeout --kill-after=10 300 "$@" --out "$section" && [ -s "$section" ]; then
+              tail -n +2 "$section" >> "$report"
+            else
+              printf '\n**This part could not run.** See the job log, and run the workflow again.\n' >> "$report"
+              status=1
+            fi
+            echo >> "$report"
+          }
+
+          for dir in backend gui; do
+            review "$dir" node scripts/dependency-review.mjs --quarter "$quarter" --no-renovate \
+              --lockfile "$dir/package-lock.json" --register "$dir/dependency-register.json"
+          done
+          for dir in rdf_api nlp_api/API_NLP contracts; do
+            review "$dir" python scripts/dependency_review.py --quarter "$quarter" --no-renovate --dir "$dir"
+          done
+          review 'Pull requests by Renovate in the previous quarter' \
+            python scripts/dependency_review.py --only-renovate
+
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          # A delimiter per run, so no report content can end the value early.
+          delim="EOF_$(openssl rand -hex 16)"
+          {
+            echo "report<<$delim"
+            node scripts/tracking-issue.mjs fit "$report"
+            echo
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+  # As in dependency-audit.yml.
+  dependency-review-issue:
+    needs: dependency-review
+    # !cancelled(): the issue also says which part could not run.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/acc' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # to open the issue of the quarter, or add a comment to it
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Open the issue of the quarter, or add to it
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.dependency-review.outputs.report }}
+          QUARTER: ${{ needs.dependency-review.outputs.quarter }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/tracking-issue.mjs review

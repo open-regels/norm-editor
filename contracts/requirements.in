@@ -1,0 +1,6 @@
+# What the contract tests need. Updated by hand; see SECURITY-PIPELINE.md, "Cooldown".
+# Compile with: sh scripts/pip-compile.sh contracts
+jsonschema==4.26.0
+pytest==9.2.0
+openapi-spec-validator==0.9.0
+pyyaml==6.0.4

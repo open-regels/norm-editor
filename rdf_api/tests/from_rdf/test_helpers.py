@@ -20,6 +20,7 @@ TO_RDF_FIXTURES = Path(__file__).parents[1] / "to_rdf" / "fixtures"
 
 EDITOR = "http://ontology.tno.nl/normengineering/editor#"
 FLINT = "http://ontology.tno.nl/normengineering/flint#"
+SRC = "http://ontology.tno.nl/normengineering/source#"
 
 
 class TestIriToId:
@@ -209,7 +210,7 @@ class TestAnnotations:
 
     def test_text_fragment_of_a_source_element_gets_document_and_sentence_back(self):
         snippet = {
-            "documentId": "http://choppr.app/documents/e5ac55cb",
+            "documentId": "http://choppr.app/documents/e5ac55cb/",
             "sentenceIri": "Document/BWBR0005537/00jf_sentence",
             "sentenceId": "00jf",
             "characterRange": [0, 4],
@@ -222,3 +223,26 @@ class TestAnnotations:
         }
         frames = graph_to_task(parse_rdf(task_to_trig(task)))["frames"]
         assert frames[0]["annotations"] == [{"snippets": [snippet]}]
+
+    def test_text_fragment_names_its_document_as_the_source_does(self):
+        # The editor finds the source of a fragment by comparing documentId with the
+        # @base of the source; a difference of one slash makes the task unloadable
+        source = "http://choppr.app/decompositions/60b1e93f"
+        graph = parse_rdf(
+            f"""
+            @prefix flint: <{FLINT}> .
+            @prefix src: <{SRC}> .
+            @prefix editor: <http://ontology.tno.nl/normengineering/editor#> .
+            <{source}> a src:Source ; src:generatedBy <{source}/DecompositionEvent> .
+            <{source}/DecompositionEvent> a src:DecompositionEvent ;
+                src:generates <{source}> .
+            editor:fact-f1 a flint:Fact ; flint:hasTextFragment editor:fragment-1 .
+            editor:fragment-1 src:hasContent "abcd" ;
+                src:isFragmentOf <{source}/Document/BWBR0005537/00jf_sentence> ;
+                src:hasCharacterRange [ src:startsAtIndex 0 ; src:endsAtIndex 4 ] .
+            """
+        )
+        task = graph_to_task(graph)
+        base = task["sourceDocs"][0]["jsonLd"]["@context"]["@base"]
+        [snippet] = task["frames"][0]["annotations"][0]["snippets"]
+        assert snippet["documentId"] == base == f"{source}/"

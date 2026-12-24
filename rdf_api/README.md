@@ -41,7 +41,8 @@ nginx exposes the first two under `/api/`. The service listens on port 5001.
 
 Dependencies are declared in `pyproject.toml` (runtime deps under
 `[project.dependencies]`, test-only deps under the `dev` extra). The
-`requirements*.txt` files are generated lockfiles; do not edit them by hand.
+`requirements*.txt` files are generated lockfiles with a hash for every
+package; do not edit them by hand. They are compiled for Linux.
 
 ```bash
 python3.14 -m venv .venv
@@ -50,10 +51,27 @@ python3.14 -m venv .venv
 .venv/bin/flask --app "rdf_api.app:create_app()" run --port 5001
 ```
 
-Regenerate the lockfiles after editing `pyproject.toml` (needs `pip-tools`, on
-the Python version of the Dockerfile):
+The hashes make pip refuse any package the files do not list. On Windows,
+`click` and `pytest` also need `colorama`, which a file compiled on Linux does
+not name, so there pip stops. Use WSL or a container, or install natively with
+[uv](https://docs.astral.sh/uv/), which takes the same versions, adds
+`colorama` and does not check the hashes:
+
+```powershell
+uv venv --python 3.14
+uv pip install --no-verify-hashes -r requirements.txt -r requirements-dev.txt
+.venv\Scripts\python -m pytest -q
+```
+
+Two of the tests in `tests/to_rdf/test_wrap_up.py` fail when git has checked the
+files out with Windows line endings, because some expected texts have line breaks
+in them. Clone with `git clone -c core.autocrlf=false <url>` to avoid that.
+
+Regenerate the lockfiles after editing `pyproject.toml`, from the repository
+root. It needs Docker only:
 
 ```bash
-pip-compile --allow-unsafe --output-file=requirements.txt pyproject.toml
-pip-compile --allow-unsafe --extra=dev --output-file=requirements-dev.txt pyproject.toml
+sh scripts/pip-compile.sh rdf_api                 # keeps the pinned versions
+sh scripts/pip-compile.sh rdf_api -P rdflib       # upgrades one package
+sh scripts/pip-compile.sh rdf_api --upgrade       # upgrades everything
 ```

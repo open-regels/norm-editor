@@ -1,6 +1,6 @@
-FROM node:24.13.0
+FROM node:24.24.0@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f
 
-RUN npm i -g pm2
+RUN npm i -g pm2@7.1.4
 
 WORKDIR /app
 COPY ./package.json ./package-lock.json ./

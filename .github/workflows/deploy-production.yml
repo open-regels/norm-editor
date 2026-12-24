@@ -1,23 +1,37 @@
 name: Deploy to production
 
-# Promotes a commit acceptance already runs: no build, no tests of its own. The
-# images tagged with that sha were built and tested by deploy-acceptance.yml, and
-# rolling out those same images is the point -- a rebuild would ship something
-# acceptance never ran.
+# Rolls production out to a commit acceptance has run. It builds nothing: ci.yml
+# built, tested and pushed the images tagged with that sha, and a rebuild would
+# ship something acceptance never ran.
 #
-# Run it from the Actions tab with the full sha acceptance is running. The deploy
-# changes images only (scripts/roll-images.sh); infrastructure changes still go
-# through ./deploy.sh, with IMAGE_TAG set to the sha production runs.
+# On a push to main the commit is the one the merge brought in from acc.
+# scripts/promotion-sha.mjs works it out and refuses anything but a merge commit
+# of acc, with the same files, whose ci.yml run on acc succeeded. If acceptance is
+# still busy with that commit, re-run this workflow's job when it is done. It also
+# refuses once main has moved on, so re-running an old run cannot take production
+# back.
+#
+# A run by hand is the rollback: from main, with the full sha of a commit that
+# production ran before.
+#
+# The deploy changes images only (scripts/roll-images.sh); infrastructure changes
+# still go through ./deploy.sh, with IMAGE_TAG set to the sha production runs.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       sha:
-        description: 'Full commit sha to promote (40 hex characters); it must be on main and built by the acceptance workflow'
+        description: 'Full commit sha to roll back to (40 hex characters): an acc commit on the history of main, not the merge commit'
         required: true
         type: string
 
+# One production deploy at a time, and never cancelled halfway: a rollout stopped
+# between two apps leaves the environment split across two commits. A run from
+# another branch is refused below; it gets a group of its own, because in this one
+# it would first displace a promotion that is waiting its turn.
 concurrency:
-  group: deploy-production
+  group: ${{ github.ref == 'refs/heads/main' && 'deploy-production' || format('deploy-production-refused-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:
@@ -31,37 +45,69 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: read
+      # Reads the result of the acceptance run (promotion-sha.mjs).
+      actions: read
+      # Mints the OIDC token azure/login exchanges for an ARM token.
       id-token: write
-    # Give the production environment required reviewers in the repository
-    # settings, and a run waits here for approval before it touches Azure.
+    # No required reviewers here: the promotion pull request is the approval, and
+    # the schedule of renew-certificate.yml uses this environment too.
     environment:
       name: production
       url: https://norm-editor.open-regels.nl
     steps:
+      # The environment accepts acc as well, for renew-certificate.yml.
+      - name: Refuse a run from another branch than main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "❌ Start this workflow from main, not from $GITHUB_REF"
+          exit 1
+
+      # The full history of every branch: the checks below need origin/acc and
+      # origin/main. origin/main is the commit this run was started for, which is
+      # not necessarily main's current head: checkout sets it so.
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Setup Node.js
+        if: github.event_name == 'push'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+
       # A full sha only: a short one is ambiguous, and the images are tagged with
-      # the full one. And only a commit on main, so a branch that never went
-      # through review or acceptance cannot be promoted by typing its sha.
-      - name: Check the commit
+      # the full one. By hand, only a commit on main's history, so a branch that
+      # never went through review or acceptance cannot be rolled out by typing its
+      # sha. [[ =~ ]] matches the whole value; grep would match any line of it.
+      - name: Work out the commit
+        id: commit
         env:
-          SHA: ${{ inputs.sha }}
+          EVENT: ${{ github.event_name }}
+          INPUT_SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          if ! printf '%s' "$SHA" | grep -qE '^[0-9a-f]{40}$'; then
-            echo "❌ '$SHA' is not a full 40-character commit sha"
+          if [ "$EVENT" = "push" ]; then
+            line=$(node scripts/promotion-sha.mjs)
+            sha="${line#sha=}"
+          else
+            sha="$INPUT_SHA"
+          fi
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "❌ '$sha' is not a full 40-character commit sha"
             exit 1
           fi
-          if ! git merge-base --is-ancestor "$SHA" origin/main; then
-            echo "❌ $SHA is not on main"
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "❌ $sha is not on main"
             exit 1
           fi
-          git log -1 --format='Promoting %H%n  %s%n  %an, %ci' "$SHA"
+          git log -1 --format='Rolling out %H%n  %s%n  %an, %ci' "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       # The production identity needs AcrPull on the registry (to confirm the
       # images exist) and Container Apps Contributor on regels-production-rg.
@@ -74,7 +120,7 @@ jobs:
 
       - name: Roll out to production
         env:
-          SHA: ${{ inputs.sha }}
+          SHA: ${{ steps.commit.outputs.sha }}
           RUN: ${{ github.run_number }}
           ATTEMPT: ${{ github.run_attempt }}
         run: REVISION_SUFFIX="r${SHA:0:7}-$RUN-$ATTEMPT" ./scripts/roll-images.sh "$RESOURCE_GROUP" "$SHA"

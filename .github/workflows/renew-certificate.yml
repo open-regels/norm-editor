@@ -16,8 +16,8 @@ name: Renew SSL certificate
 # it puts an older certificate back.
 on:
   schedule:
-    # Mondays 04:17 UTC. Weekly with a 30-day window gives four chances before
-    # a certificate expires.
+    # Mondays 04:17 UTC, on the default branch, acc. Weekly with a 30-day window
+    # gives four chances before a certificate expires.
     - cron: '17 4 * * 1'
   workflow_dispatch:
     inputs:
@@ -48,6 +48,7 @@ env:
 jobs:
   renew:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: read
       # One OIDC token for azure/login, a second one for certbot's DNS challenge.
@@ -58,8 +59,9 @@ jobs:
       matrix:
         environment: ${{ fromJSON((github.event_name == 'schedule' || inputs.environment == 'both') && '["acceptance","production"]' || format('["{0}"]', inputs.environment)) }}
     # The same environments, and so the same identities, as the deploy
-    # workflows. If production has required reviewers, a scheduled run waits
-    # for approval there too.
+    # workflows. A schedule runs from the default branch, acc, so production
+    # accepts acc as well as main. It has no required reviewers for that reason:
+    # a scheduled run would wait for one.
     environment:
       name: ${{ matrix.environment }}
       url: ${{ matrix.environment == 'production' && 'https://norm-editor.open-regels.nl' || 'https://acc.norm-editor.open-regels.nl' }}
@@ -128,12 +130,18 @@ jobs:
           # The PFX password is made here, so it can be masked before anything
           # could print it, and handed to the upload step through a file.
           PFX_PASSWORD=$(openssl rand -hex 24)
+          # Safe: a changed copy of this workflow on another branch gets no identity, because
+          # the environments accept acc and main only.
+          # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command
           echo "::add-mask::$PFX_PASSWORD"
 
           # certbot authenticates as the same identity azure/login used, with a
           # fresh GitHub OIDC token of its own (issue-cert.sh's federated mode).
           SP_FEDERATED_TOKEN=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" | jq -r .value)
+          # Safe: a changed copy of this workflow on another branch gets no identity, because
+          # the environments accept acc and main only.
+          # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command
           echo "::add-mask::$SP_FEDERATED_TOKEN"
 
           certs="$RUNNER_TEMP/certs"

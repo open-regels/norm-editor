@@ -1,31 +1,20 @@
 <template>
   <div class="changelog q-pa-md">
-    <!-- page heading: title, latest commit, repo link -->
+    <!-- page heading: title, repo link -->
     <div class="cl-page-head q-mb-md">
       <div>
         <div class="iou-h1">Norm Editor — Changelog</div>
         <div class="cl-sub">Complete history of features, fixes and improvements</div>
-        <div v-if="latestCommit" class="cl-sub cl-latest-commit">
-          Latest commit
-          <a
-            class="cl-hash"
-            :href="commitUrl(latestCommit.hash)"
-            target="_blank"
-            rel="noopener noreferrer"
-            :title="latestCommit.hash"
-            >{{ latestCommit.shortHash }}</a
-          >
-        </div>
       </div>
       <a
         class="cl-repo"
         :href="repoUrl"
         target="_blank"
         rel="noopener noreferrer"
-        title="View on GitLab"
+        title="View on GitHub"
       >
-        <q-icon name="mdi-gitlab" size="18px" />
-        <span>GitLab</span>
+        <q-icon name="mdi-github" size="18px" />
+        <span>GitHub</span>
       </a>
     </div>
 
@@ -141,6 +130,8 @@
 </template>
 
 <script>
+import { REPO_URL, commitUrl } from 'src/helpers/repository'
+
 // Order and presentation for Conventional Commit types. Unknown types fall back
 // to `other` and are appended at the end. `color` is a CSS color used for the
 // section title; `emoji` heads each section (matching the ttl-editor style).
@@ -171,9 +162,6 @@ const TYPE_ORDER = [
   'other',
 ]
 
-// commit hashes and the repo button link here
-const REPO_URL = 'https://git.open-regels.nl/regels/editor'
-
 export default {
   // eslint-disable-next-line vue/multi-word-component-names -- TODO: rename component
   name: 'Changelog',
@@ -198,9 +186,6 @@ export default {
     },
     // releases are newest first, and so are the commits within a release,
     // so the very first commit of the first release is the most recent one
-    latestCommit() {
-      return this.releases[0]?.commits?.[0] ?? null
-    },
   },
   async mounted() {
     try {
@@ -219,9 +204,7 @@ export default {
     }
   },
   methods: {
-    commitUrl(hash) {
-      return `${REPO_URL}/-/commit/${hash}`
-    },
+    commitUrl,
     typeMeta(type) {
       return TYPE_META[type] || TYPE_META.other
     },
@@ -271,11 +254,6 @@ export default {
   font-size: 0.8rem;
   color: var(--iou-text-light);
   margin-top: 2px;
-}
-.cl-latest-commit {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 .cl-repo {
   display: inline-flex;

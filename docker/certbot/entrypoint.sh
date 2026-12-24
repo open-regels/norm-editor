@@ -3,7 +3,7 @@ set -e
 
 require() {
   for var in "$@"; do
-    eval val=\$$var
+    eval "val=\$$var"
     if [ -z "$val" ]; then
       echo "Error: $var is required" >&2
       exit 1

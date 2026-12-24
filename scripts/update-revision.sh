@@ -10,7 +10,7 @@ set -euo pipefail
 # exactly that, per app, via `az containerapp update --revision-suffix`.
 #
 # Usage:
-#   scripts/update-revision.sh [--build] [--dry-run] <target> [target ...]
+#   scripts/update-revision.sh [--dry-run] <target> [target ...]
 #
 # Targets — component names (as in versions.json) or Container App names:
 #   backend | nlp-api | rdf-api                     app of the same name
@@ -18,7 +18,6 @@ set -euo pipefail
 #   all                                             every app
 #
 # Options:
-#   --build     build & push the target images first (./build_for_amd64.sh)
 #   --dry-run   print the az commands without running them
 #
 # Environment (same conventions as deploy.sh):
@@ -26,8 +25,6 @@ set -euo pipefail
 #   RESOURCE_GROUP    full resource group name      (default: $APP_NAME-rg)
 #   REVISION_SUFFIX   explicit suffix, unique per app per run
 #                     (default: UTC timestamp; lowercased, prefixed with "r")
-
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 APP_NAME="${APP_NAME:-regels-acceptance}"
 RESOURCE_GROUP="${RESOURCE_GROUP:-${APP_NAME}-rg}"
@@ -49,21 +46,10 @@ app_for() {
   esac
 }
 
-# component/app name -> image(s) to build for --build (build_for_amd64.sh names)
-images_for() {
-  case "$1" in
-    web) echo "gui nginx" ;;
-    all) echo "backend gui nlp-api rdf-api nginx" ;;
-    *) echo "$1" ;;
-  esac
-}
-
-BUILD=0
 DRY_RUN=0
 targets=()
 for arg in "$@"; do
   case "$arg" in
-    --build) BUILD=1 ;;
     --dry-run) DRY_RUN=1 ;;
     -h|--help) usage 0 ;;
     -*) echo "Unknown option: $arg" >&2; usage ;;
@@ -72,9 +58,8 @@ for arg in "$@"; do
 done
 [[ ${#targets[@]} -eq 0 ]] && usage
 
-# resolve targets -> unique app + image lists (order-preserving)
+# resolve targets -> unique app list (order-preserving)
 apps=()
-images=()
 for t in "${targets[@]}"; do
   if [[ "$t" == "all" ]]; then
     resolved=("${ALL_APPS[@]}")
@@ -84,9 +69,6 @@ for t in "${targets[@]}"; do
   fi
   for app in "${resolved[@]}"; do
     case " ${apps[*]-} " in *" $app "*) ;; *) apps+=("$app") ;; esac
-  done
-  for img in $(images_for "$t"); do
-    case " ${images[*]-} " in *" $img "*) ;; *) images+=("$img") ;; esac
   done
 done
 
@@ -99,11 +81,6 @@ run() {
     "$@"
   fi
 }
-
-if [[ "$BUILD" == 1 ]]; then
-  echo "==> Building & pushing image(s): ${images[*]}"
-  run "$ROOT/build_for_amd64.sh" "${images[@]}"
-fi
 
 echo "==> New revision suffix: $SUFFIX (resource group: $RESOURCE_GROUP)"
 for app in "${apps[@]}"; do

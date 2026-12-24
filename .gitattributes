@@ -1,3 +1,12 @@
 # Git hooks are executed by /bin/sh and must keep LF endings even on Windows
 # (core.autocrlf=true would otherwise check them out as CRLF and break them).
 .githooks/** text eol=lf
+# Shell scripts are also copied into images; CRLF breaks them when the image is
+# built on Windows.
+*.sh text eol=lf
+# Compiled by scripts/pip-compile.sh on Linux. pip-compile keeps the line endings
+# of the file it replaces, so a CRLF checkout on Windows would be written back.
+requirements*.txt text eol=lf
+requirements.in text eol=lf
+# Written by scripts/write-sbom.mjs and write-sbom.py with LF on every platform.
+docs/sbom/*.json text eol=lf

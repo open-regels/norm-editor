@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { inject } from 'light-my-request'
 import net from 'net'
+import { Readable } from 'stream'
 import N3 from 'n3'
 import util from 'util'
 
@@ -8,12 +9,12 @@ import util from 'util'
 const mockState = vi.hoisted(() => ({ result: { body: {} }, error: null }))
 
 // Mock the SPARQL HTTP client. In app.js the chain is:
-//   SuperAgent.post(url).set(...).set(...).buffer(...).send(...).accept('json')
+//   SuperAgent.post(url).set(...).set(...).buffer(...).timeout(...).send(...).accept('json')
 // where `.accept` is terminal and its result is awaited.
 vi.mock('superagent', () => {
   const makeRequest = () => {
     const chain = {}
-    for (const method of ['set', 'buffer', 'send']) chain[method] = () => chain
+    for (const method of ['set', 'buffer', 'timeout', 'send']) chain[method] = () => chain
     chain.accept = () =>
       mockState.error ? Promise.reject(mockState.error) : Promise.resolve(mockState.result)
     return chain
@@ -170,7 +171,7 @@ describe('Triply-backed routes', () => {
 
   it('getTask body is an object, not a JSON string', async () => {
     const store = new N3.Store()
-    mockTriplyClient({ getGraph: vi.fn().mockResolvedValue({ toStore: async () => store }) })
+    mockTriplyClient({ getGraph: vi.fn().mockResolvedValue({ toStream: async () => Readable.from(store.getQuads()) }) })
     const { namedNode, quad } = N3.DataFactory
     store.addQuad(quad(namedNode('http://ex/s'), namedNode('http://ex/p'), namedNode('http://ex/o'), namedNode('http://ex/task')))
 
@@ -183,6 +184,23 @@ describe('Triply-backed routes', () => {
     expect(res.statusCode).toBe(200)
     expect(typeof res.json()).toBe('object')
     expect(res.json()).toHaveProperty('task')
+  })
+
+  it('getTask returns 504 JSON when Triply stops answering', async () => {
+    mockTriplyClient({ getGraph: () => new Promise(() => {}) })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const answer = inject_app({ method: 'POST', url: '/api/getTask', payload: { iri: 'x' } })
+      while (vi.getTimerCount() === 0) await new Promise(setImmediate)
+      await vi.advanceTimersByTimeAsync(20000)
+      const res = await answer
+      expect(res.statusCode).toBe(504)
+      expect(res.json()).toEqual({ message: expect.stringContaining('TriplyDB') })
+    } finally {
+      vi.useRealTimers()
+      spy.mockRestore()
+    }
   })
 
   it('importing app does not listen', () => {

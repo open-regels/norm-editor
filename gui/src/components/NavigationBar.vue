@@ -4,17 +4,18 @@
     <q-icon name="mdi-scale-balance" size="24px" />
     <div class="iou-header__title">Norm Editor</div>
     <q-space />
+    <BuildLine />
     <q-btn flat round dense icon="mdi-history" color="white" @click="showChangelog = true">
       <q-tooltip>What's new</q-tooltip>
     </q-btn>
     <a
       class="repo-link"
-      href="https://git.open-regels.nl/regels/editor"
+      :href="repoUrl"
       target="_blank"
       rel="noopener noreferrer"
     >
-      <q-icon name="mdi-gitlab" size="20px" />
-      <span>GitLab</span>
+      <q-icon name="mdi-github" size="20px" />
+      <span>GitHub</span>
     </a>
     <LoadSaveInterpretationBanner />
   </div>
@@ -49,11 +50,14 @@
 
 <script>
 import LoadSaveInterpretationBanner from "./LoadSaveIntepretationBanner.vue"
+import BuildLine from "./BuildLine.vue"
 import Changelog from "./Changelog.vue"
 import { useRegelStore } from 'src/stores/regel';
+import { REPO_URL } from 'src/helpers/repository';
 
 export default {
   data: () => ({
+    repoUrl: REPO_URL,
     showChangelog: false,
     store: useRegelStore(),
     views: [
@@ -115,13 +119,14 @@ export default {
   }),
   components: {
     LoadSaveInterpretationBanner,
+    BuildLine,
     Changelog
   },
 }
 </script>
 
 <style scoped>
-/* GitLab link in the top bar, orange like on the documentation site */
+/* GitHub link in the top bar, orange like on the documentation site */
 .repo-link {
   display: inline-flex;
   align-items: center;

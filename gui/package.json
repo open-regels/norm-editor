@@ -1,6 +1,6 @@
 {
   "name": "regel-gui",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "The Norm Editor (also known as the Regeleditor) is a web application for creating interpretations of legal sources in the FLINT frame language. It lets a domain expert load a normative text, select the relevant sentences, highlight fragments, and turn those fragments into structured Fact, Act, and Claim-duty frames. The result is exported as machine-readable RDF that can be stored in a TriplyDB knowledge graph and reused by the rest of the RONL ecosystem.",
   "productName": "Norm Editor - RONL",
   "author": "Peter de Ruijter <ptrr@pm.me>",
@@ -44,7 +44,7 @@
     "globals": "^16.4.0",
     "postcss": "^8.4.14",
     "prettier": "^3.3.3",
-    "vite-plugin-checker": "^0.11.0",
+    "vite-plugin-checker": "^0.14.0",
     "vitest": "^4.1.10",
     "vue-eslint-parser": "^10.2.0"
   },

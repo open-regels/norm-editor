@@ -1,0 +1,5 @@
+{
+  "$comment": "The assessed direct dependencies of backend. A pull request that adds a direct dependency to backend needs an entry here; scripts/dependency-gate.mjs checks it in the lockfile-review job. Empty on 24 December 2026: the dependencies backend had then were not assessed. SECURITY-PIPELINE.md shows what an entry looks like.",
+  "dependencies": [],
+  "cooldownOverrides": []
+}

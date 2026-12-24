@@ -3,8 +3,10 @@
  * generate-changelog.mjs — build a JSON changelog from git history for display.
  *
  * Releases are grouped by git tag (newest first). Commits made after the latest
- * tag are grouped under "Unreleased". If there are no tags, all commits go under
- * "Unreleased". Commit subjects are parsed as Conventional Commits
+ * tag (all commits if there are no tags) are grouped under the name in the
+ * RELEASE file (one line, YYYY.MM.patch): the images are built before the release
+ * tag exists. Without that file, or once a tag of that name exists, they are
+ * grouped under "Unreleased". Commit subjects are parsed as Conventional Commits
  * (type(scope)!: description) so the UI can group them by type.
  *
  * Usage:
@@ -15,10 +17,11 @@
  * Output shape:
  *   {
  *     "generatedAt": "<iso>",
+ *     "build": { "sha": "<commit>", "run": "<number>", "runId": "<id>" } | null,
  *     "versions": { ...current versions.json... },
  *     "releases": [
  *       {
- *         "version": "Unreleased" | "<tag>",
+ *         "version": "Unreleased" | "<RELEASE>" | "<tag>",
  *         "date": "<iso>",
  *         "changes": { "feat": [...], "fix": [...], "other": [...], ... },
  *         "commits": [ { hash, shortHash, type, scope, breaking, subject, description, author, date } ]
@@ -45,6 +48,31 @@ function git(args) {
 function readVersions() {
   const f = join(ROOT, 'versions.json')
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}
+}
+
+// The commit and the GitHub Actions run this is generated in, or null on a
+// developer's machine. The images are built right after it, in the same run.
+// Production gets the images of acceptance, so it shows the run that built them.
+function readBuild() {
+  const { GITHUB_SHA: sha, GITHUB_RUN_NUMBER: run, GITHUB_RUN_ID: runId } = process.env
+  if (!sha && !run && !runId) return null
+  if (!/^[0-9a-f]{40}$/.test(sha ?? '') || !/^\d+$/.test(run ?? '') || !/^\d+$/.test(runId ?? '')) {
+    throw new Error('GITHUB_SHA, GITHUB_RUN_NUMBER and GITHUB_RUN_ID must be set together, as GitHub Actions does')
+  }
+  return { sha, run, runId }
+}
+
+const RELEASE_RE = /^\d{4}\.\d{2}\.\d+$/
+
+// name of the release being built, or null when there is no RELEASE file
+function readRelease() {
+  const f = join(ROOT, 'RELEASE')
+  if (!existsSync(f)) return null
+  const release = readFileSync(f, 'utf8').trim()
+  if (!RELEASE_RE.test(release)) {
+    throw new Error(`RELEASE must be one line YYYY.MM.patch, got ${JSON.stringify(release)}`)
+  }
+  return release
 }
 
 const CONVENTIONAL_RE = /^(\w+)(?:\(([^)]+)\))?(!)?:\s*(.+)$/
@@ -111,11 +139,14 @@ function getTags() {
 function buildReleases() {
   const tags = getTags()
   const releases = []
+  // name for the commits no tag covers yet
+  const release = readRelease()
+  const pending = release && !tags.some((t) => t.name === release) ? release : 'Unreleased'
 
   if (tags.length === 0) {
     const commits = commitsInRange(null)
     releases.push({
-      version: 'Unreleased',
+      version: pending,
       date: commits[0]?.date ?? new Date().toISOString(),
       changes: groupByType(commits),
       commits,
@@ -123,11 +154,11 @@ function buildReleases() {
     return releases
   }
 
-  // commits after the newest tag => Unreleased
+  // commits after the newest tag => the pending release
   const unreleased = commitsInRange(`${tags[0].name}..HEAD`)
   if (unreleased.length > 0) {
     releases.push({
-      version: 'Unreleased',
+      version: pending,
       date: unreleased[0].date,
       changes: groupByType(unreleased),
       commits: unreleased,
@@ -159,6 +190,7 @@ const outPath = outIdx !== -1 ? join(ROOT, args[outIdx + 1]) : join(ROOT, 'chang
 
 const changelog = {
   generatedAt: new Date().toISOString(),
+  build: readBuild(),
   versions: readVersions(),
   releases: buildReleases(),
 }

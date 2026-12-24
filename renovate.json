@@ -1,0 +1,263 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Keeps the pins in SECURITY-PIPELINE.md current. That file also lists the pins nobody updates automatically.",
+    "Dependabot security updates must stay off on GitHub: they would open competing pull requests that ignore this file."
+  ],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "baseBranchPatterns": ["acc"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "constraints": {
+    "pipTools": "==7.7.0"
+  },
+  "pip-compile": {
+    "managerFilePatterns": ["/(^|/)requirements(-dev)?\\.txt$/"]
+  },
+  "vulnerabilityAlerts": {
+    "description": "Security updates skip the 14 days and the approval of majors, and come for the packages switched off below as well. They need Dependabot alerts to be on.",
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "labels": ["security"],
+    "dependencyDashboardApproval": false
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 5am on monday"]
+  },
+  "customManagers": [
+    {
+      "description": "The Node version of the workflows, as a tag of the image the Dockerfiles build on, so both move in one pull request.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "(?:NODE_VERSION|node-version): (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "The Python version of the workflows, in the same way.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "(?:PYTHON_VERSION|python-version): (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "python",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "pm2, installed by a command in the backend image.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^backend/Dockerfile$/"],
+      "matchStrings": ["npm i -g (?<depName>pm2)@(?<currentValue>\\S+)"],
+      "datasourceTemplate": "npm"
+    },
+    {
+      "description": "The certbot Azure plugin is pinned to a commit of its main branch.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^docker/certbot/Dockerfile$/"],
+      "matchStrings": [
+        "git\\+https://github\\.com/(?<depName>octivi/certbot-dns-azure)\\.git@(?<currentDigest>[a-f0-9]{40})"
+      ],
+      "currentValueTemplate": "main",
+      "datasourceTemplate": "github-digest"
+    },
+    {
+      "description": "pip-tools: the version people and the audit job compile with, and the one Renovate itself uses (constraints above).",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^scripts/pip-compile\\.sh$/",
+        "/^renovate\\.json$/"
+      ],
+      "matchStrings": [
+        "PIP_TOOLS_VERSION=(?<currentValue>[\\d.]+)",
+        "\"pipTools\": \"==(?<currentValue>[\\d.]+)\""
+      ],
+      "depNameTemplate": "pip-tools",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "ruff and pip-audit, installed by a command in the workflows.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["pip install (?<depName>ruff|pip-audit)==(?<currentValue>[\\d.]+)"],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "cyclonedx-bom, which writes the SBOMs of the Python components: the version of the workflow and the one people are told to use.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/sbom\\.yml$/",
+        "/^scripts/write-sbom\\.py$/"
+      ],
+      "matchStrings": [
+        "(?<depName>cyclonedx-bom)==(?<currentValue>[\\d.]+)"
+      ],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "gitleaks, run by a docker command in the workflows. The tag and the digest move together.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "(?<depName>zricethezav/gitleaks):(?<currentValue>v[\\d.]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One group per component. matchUpdateTypes lists every type except lockFileMaintenance: with a group name, that one refresh would arrive as a pull request per component.",
+      "matchFileNames": ["gui/**"],
+      "groupName": "gui dependencies",
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest",
+        "rollback",
+        "bump",
+        "replacement"
+      ]
+    },
+    {
+      "matchFileNames": ["backend/**"],
+      "groupName": "backend dependencies",
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest",
+        "rollback",
+        "bump",
+        "replacement"
+      ]
+    },
+    {
+      "matchFileNames": ["rdf_api/**"],
+      "groupName": "rdf-api dependencies",
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest",
+        "rollback",
+        "bump",
+        "replacement"
+      ]
+    },
+    {
+      "matchFileNames": ["nlp_api/**"],
+      "groupName": "nlp-api dependencies",
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest",
+        "rollback",
+        "bump",
+        "replacement"
+      ]
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions",
+      "matchUpdateTypes": ["minor", "patch", "digest"]
+    },
+    {
+      "description": "After the components, so that an image several of them use moves in one pull request, with the Node and Python versions of the workflows. gitleaks is a tool, not a base image, and gets a pull request of its own.",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["!zricethezav/gitleaks"],
+      "groupName": "container base images"
+    },
+    {
+      "description": "The version numbers in the workflows are image tags to Renovate, but cannot carry a digest.",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["node", "python"],
+      "pinDigests": false
+    },
+    {
+      "description": "The custom managers above update these.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["node", "python"],
+      "enabled": false
+    },
+    {
+      "description": "torch pins the exact version of its CUDA packages, so moving the lines of these lock files one by one gives files that do not install. They move together, with scripts/pip-compile.sh; see the last rule.",
+      "matchManagers": ["pip_requirements"],
+      "matchFileNames": ["nlp_api/**"],
+      "enabled": false
+    },
+    {
+      "description": "By hand, in one go. Some packages depend on the exact version of another (pydantic on pydantic-core), so they cannot move one by one, and Renovate cannot pass the 14 days on to pip-compile (see the last rule).",
+      "matchFileNames": ["contracts/**"],
+      "enabled": false
+    },
+    {
+      "description": "Runner image majors move deliberately, in one pull request for all workflows.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["ubuntu"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Major updates wait in the Dependency Dashboard until someone approves them.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Never the first release of a major (ICTU recommendation 7): X.0.0 is not offered, X.0.1 is. A package that never publishes a patch of X.0 needs an exception here, with the reason. minimumReleaseAge repeats the 14 days because Semgrep wants it in the rule.",
+      "matchDatasources": ["npm", "pypi"],
+      "allowedVersions": "!/^\\d+\\.0\\.0$/",
+      "minimumReleaseAge": "14 days"
+    },
+    {
+      "description": "Otherwise Renovate offers the new minor only, and patches wait with it for the approval below.",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["python"],
+      "separateMinorPatch": true
+    },
+    {
+      "description": "A new Python minor needs the requirements recompiled on the new image (scripts/pip-compile.sh <dir> --upgrade), pushed onto the same pull request.",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["python"],
+      "matchUpdateTypes": ["major", "minor"],
+      "groupName": "Python minor",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "No check covers infra/, and infra/main.json is compiled from the bicep files by hand.",
+      "matchManagers": ["bicep"],
+      "groupName": "azure api versions",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Lock-file maintenance is what moves the transitive npm packages. It does not wait behind the limit on open pull requests, as it did in linked-data-explorer.",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "prPriority": 10,
+      "prConcurrentLimit": 0,
+      "prHourlyLimit": 0
+    },
+    {
+      "description": "Off for Python: Renovate cannot pass the 14 days on to pip-compile, which then takes the newest versions however young, and the check requirements-review refuses those. The pull request would be red almost every week. Compile by hand instead (SECURITY-PIPELINE.md, Cooldown). Keep this rule after the one above.",
+      "matchManagers": ["pip-compile"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": false
+    }
+  ]
+}

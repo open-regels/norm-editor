@@ -265,7 +265,9 @@ def build_item(subject, graph):
                 match = isFragmentOf and SOURCE_ELEMENT_RE.match(isFragmentOf)
 
                 if match:
-                    snippet["documentId"] = match.group(1)
+                    # With the slash, like the @base of the source document: the editor
+                    # finds the source of a snippet by comparing the two
+                    snippet["documentId"] = match.group(1) + "/"
                     snippet["sentenceIri"] = match.group(2)
                     snippet["sentenceId"] = match.group(3)
 

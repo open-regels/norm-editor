@@ -1,0 +1,197 @@
+name: Dependency audit
+
+# Compares the packages of acc and main with the known advisories every day, because
+# a new advisory can be about code that has not changed. Ported from open-regels/lvg
+# 5b3e124 and open-regels/cprmv 71fb758; SECURITY-PIPELINE.md says what fails, and what
+# to do then.
+on:
+  schedule:
+    # Off the hour, because GitHub queues scheduled workflows at the top of it.
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  # So a change of the audit runs before it is merged. It audits acc and main then too,
+  # and leaves the issue alone. Not a required check, so it can have a paths filter.
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-audit.yml'
+      - 'scripts/audit-tree.mjs'
+      - 'scripts/audit-requirements.sh'
+      - 'scripts/npm-audit-accepted.txt'
+      - 'scripts/pip-audit-accepted.txt'
+      - 'scripts/unused-accepted.sh'
+      - 'scripts/tracking-issue.mjs'
+
+# Runs that can change the issue queue, so two never do that at the same time.
+concurrency:
+  group: dependency-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # -e and pipefail: a command that fails inside a pipe fails the step
+    shell: bash
+
+env:
+  # The same versions as in ci.yml; Renovate moves them together.
+  NODE_VERSION: 24.24.0
+  PYTHON_VERSION: 3.14.10
+
+jobs:
+  # Not "audit": that is the required check of zizmor.yml, and those match by name.
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    # More than the limits of the steps below together. A job that reaches its own limit
+    # counts as cancelled, and then no issue appears.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      status: ${{ steps.audit.outputs.status }}
+      report: ${{ steps.audit.outputs.report }}
+      attempt: ${{ steps.audit.outputs.attempt }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # All branches, and the history that says whether main has the audit.
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # Renovate updates this version. Without a hash, like the other tools
+      # SECURITY-PIPELINE.md lists.
+      - name: Install pip-audit
+        timeout-minutes: 5
+        run: pip install pip-audit==2.10.1
+
+      - name: Audit acc and main
+        id: audit
+        # The scripts stop a call that takes more than 60 seconds. There are 18: two of npm
+        # for backend and gui, and one of pip-audit for five files, on both branches.
+        timeout-minutes: 25
+        run: |
+          # Checking out a branch replaces the scripts, and main can have older ones or
+          # none. So copies run, of the commit this workflow is from.
+          tools="$RUNNER_TEMP/audit"
+          mkdir "$tools"
+          cp scripts/audit-tree.mjs scripts/npm-audit-accepted.txt \
+            scripts/audit-requirements.sh scripts/pip-audit-accepted.txt \
+            scripts/unused-accepted.sh scripts/tracking-issue.mjs "$tools"
+          verdicts="$RUNNER_TEMP/verdicts.md"
+          export AUDIT_REPORT_FILE="$RUNNER_TEMP/sections.md"
+          export AUDIT_ACCEPTED_SEEN="$RUNNER_TEMP/accepted-seen.txt"
+          : > "$verdicts"
+          : > "$AUDIT_REPORT_FILE"
+          : > "$AUDIT_ACCEPTED_SEEN"
+          worst=0
+
+          # audit <component> <command>...: 0 clean, 1 an advisory that fails, and
+          # everything else means that it could not run.
+          audit() {
+            local component=$1 code=0 verdict
+            shift
+            "$@" || code=$?
+            case "$code" in
+              0) verdict='passes' ;;
+              1) verdict='**has advisories that fail**' ;;
+              *) verdict='**could not be audited**'; code=2 ;;
+            esac
+            echo "- $ref, $component: $verdict" >> "$verdicts"
+            if [ "$code" -gt "$worst" ]; then worst=$code; fi
+          }
+
+          # On a line of its own, so that a failure of git stops the step.
+          main_has_audit=$(git log -1 --format=%H origin/main -- scripts/audit-tree.mjs)
+          for ref in acc main; do
+            # Until the first promotion main has neither these scripts nor compiled
+            # requirements with hashes, and that promotion replaces its packages. It is
+            # audited from the moment it got the audit, also when somebody removes the
+            # script later. Remove this block after that promotion.
+            if [ "$ref" = main ] && [ -z "$main_has_audit" ]; then
+              echo '- main: **not audited** until the first promotion from acc' >> "$verdicts"
+              echo '::warning::main is not audited until the first promotion from acc'
+              continue
+            fi
+            git checkout --force --quiet "origin/$ref"
+            at="$ref ($(git rev-parse --short HEAD))"
+            for dir in backend gui; do
+              audit "$dir" node "$tools/audit-tree.mjs" "$at: $dir" "$dir"
+            done
+            # The images install requirements.txt. No image has anything of contracts,
+            # which only the tests use.
+            for dir in rdf_api nlp_api/API_NLP; do
+              audit "$dir" sh "$tools/audit-requirements.sh" "$at: $dir" \
+                "$dir/requirements.txt" --development "$dir/requirements-dev.txt"
+            done
+            audit contracts sh "$tools/audit-requirements.sh" "$at: contracts" \
+              --development contracts/requirements.txt
+          done
+
+          # Lines that can go. Only when every audit ran: one that did not says nothing
+          # about what its packages have.
+          if [ "$worst" -lt 2 ]; then
+            unused=$(sh "$tools/unused-accepted.sh" "$AUDIT_ACCEPTED_SEEN" \
+              "$tools/npm-audit-accepted.txt" "$tools/pip-audit-accepted.txt")
+            if [ -n "$unused" ]; then
+              printf '\n**Accepted, but not needed any more** (does not fail)\n\n%s\n' "$unused" >> "$verdicts"
+              echo '::warning::An accepted advisory is not needed any more; see the summary'
+            fi
+          fi
+
+          report="$RUNNER_TEMP/report.md"
+          { cat "$verdicts"; echo; cat "$AUDIT_REPORT_FILE"; } > "$report"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          # A delimiter per run, so no report content can end the value early.
+          delim="EOF_$(openssl rand -hex 16)"
+          {
+            echo "report<<$delim"
+            node "$tools/tracking-issue.mjs" fit "$report"
+            echo
+            echo "$delim"
+            echo "status=$worst"
+            echo "attempt=$GITHUB_RUN_ATTEMPT"
+          } >> "$GITHUB_OUTPUT"
+          exit "$worst"
+
+  # A job of its own, because it has the write token: no tool that the audit installs
+  # runs here. Only for acc, so that a run by hand on another branch changes nothing.
+  dependency-audit-issue:
+    needs: dependency-audit
+    # !cancelled(): a red audit is what the issue is for.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/acc' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # to open, update and close the one issue
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Open, update or close the issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.dependency-audit.outputs.report }}
+          STATUS: ${{ needs.dependency-audit.outputs.status }}
+          AUDIT_ATTEMPT: ${{ needs.dependency-audit.outputs.attempt }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/tracking-issue.mjs audit

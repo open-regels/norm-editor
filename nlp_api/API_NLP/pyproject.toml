@@ -10,18 +10,18 @@ description = "NLP API — token-classification (BERTje) service for the editor.
 requires-python = ">=3.14"
 dependencies = [
     "flask==3.1.3",
-    "flask-cors<6.0.2",
-    "transformers<=5.14.1",
-    "torch<=2.13.0",
+    "flask-cors<6.0.6",
+    "transformers<=5.27.0",
+    "torch<=2.15.0",
     "flask-swagger-ui",
     "gunicorn",
-    "tokenizers<=0.23.1"
+    "tokenizers<=0.23.3"
 ]
 
 [project.optional-dependencies]
 # The labeling.py unit tests need only pytest -- not torch/transformers/the model.
 dev = [
-    "pytest==8.4.2",
+    "pytest==9.2.0",
 ]
 
 # This project is a Flask service run from app.py, not an installable package,
