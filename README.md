@@ -349,11 +349,11 @@ REVISION_SUFFIX="$GITHUB_SHA" ./deploy.sh
 
 The suffix is lowercased and prefixed with `r` to satisfy ACA's naming rules. It must be unique per deploy — re-deploying with the exact same `REVISION_SUFFIX` will fail because that revision already exists; leave it unset to use the timestamp default.
 
-To roll a new revision for **individual containers** without a full `./deploy.sh` bicep run, use `scripts/update-revision.sh`. It takes component names (`gui` and `nginx` resolve to the `web` app, which runs both) or `all`, optionally builds and pushes the images first, and supports `--dry-run`:
+To roll a new revision for **individual containers** without a full `./deploy.sh` bicep run, use `scripts/update-revision.sh`. It takes component names (`gui` and `nginx` resolve to the `web` app, which runs both) or `all`, and supports `--dry-run`. It does not build or push images:
 
 ```bash
 scripts/update-revision.sh backend              # new revision for the backend app
-scripts/update-revision.sh --build gui          # rebuild+push the gui image, then roll the web app
+scripts/update-revision.sh gui                  # roll the web app (gui + nginx)
 scripts/update-revision.sh all                  # roll every app
 scripts/update-revision.sh --dry-run nlp-api    # show the az commands without running them
 ```
@@ -554,7 +554,11 @@ Components: `gui`, `backend`, `nlp-api`, `rdf-api`, `nginx`.
 
 ### Changelog (JSON)
 
-`scripts/generate-changelog.mjs` builds a JSON changelog from git history for display in the app. Releases are grouped by git tag (newest first); commits after the latest tag — or all commits if there are no tags — go under `"Unreleased"`. Commit subjects are parsed as [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: description`) so the UI can group changes by type.
+`scripts/generate-changelog.mjs` builds a JSON changelog from git history for display in the app. Releases are grouped by git tag (newest first); commits after the latest tag — or all commits if there are no tags — are named after the `RELEASE` file, or go under `"Unreleased"`. Commit subjects are parsed as [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: description`) so the UI can group changes by type.
+
+`RELEASE` at the repository root is optional and holds one line, `YYYY.MM.patch`. It names the release being built, because the images are built before the release tag exists. Once a tag of that name exists, later commits are `"Unreleased"` again. Any other content makes the generator fail.
+
+`gui/public/changelog.json` is generated, not committed (it is in `.gitignore`). The workflows generate it before they build the GUI image. For a local image build, or to see the changelog page in development, make it yourself first:
 
 ```bash
 node scripts/generate-changelog.mjs                                  # writes ./changelog.json
@@ -562,7 +566,7 @@ node scripts/generate-changelog.mjs --out gui/public/changelog.json  # served by
 node scripts/generate-changelog.mjs --stdout                         # print instead of writing
 ```
 
-Regenerate `gui/public/changelog.json` and commit it as part of cutting a release (the GUI can then `fetch('/changelog.json')` to display it). Run it outside the Docker build, since it needs the `.git` history.
+Run it outside the Docker build, since it needs the `.git` history and tags.
 
 Output shape:
 
@@ -593,16 +597,12 @@ Commit subjects follow [Conventional Commits](https://www.conventionalcommits.or
 
 `type` must be one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `style`, `chore`, `revert` — the set the changelog UI renders with its own icon. Anything else parses, but falls under **Other changes**.
 
-Dependency-free hooks in `.githooks/` enforce this and keep the shipped changelog fresh:
+Dependency-free hooks in `.githooks/` enforce this:
 
 | Hook | Runs | Does |
 |---|---|---|
-| `pre-commit` | on every commit | regenerates `gui/public/changelog.json` and stages it into the commit |
-| `pre-merge-commit` | on every merge commit | same — git runs this hook instead of `pre-commit` for merges |
 | `commit-msg` | on every commit | rejects a non-conforming subject immediately |
 | `pre-push` | on every push | re-checks all outgoing commit subjects — a net for commits made without the hook installed |
-
-The changelog a commit ships covers history up to its parent — a commit can't list its own hash, since that hash only exists after the commit is created. The release-time regeneration (step 3 below) closes the gap for tagged releases.
 
 They live in the repo, but `core.hooksPath` is local config, so enable them **once per clone**:
 
@@ -681,7 +681,7 @@ Notes:
 │   └── update-revision.sh     # Rolls a new ACA revision per app, without a full deploy
 ├── rdf_api/                   # Editor JSON ↔ FLINT RDF conversion service (rdf-api)
 ├── versions.json              # Source of truth for per-component SemVer versions
-├── changelog.json             # Generated JSON changelog (regenerate before releases)
+├── changelog.json             # Generated JSON changelog (default output, not committed)
 ├── docker-compose.yml
 └── deploy.sh
 ```

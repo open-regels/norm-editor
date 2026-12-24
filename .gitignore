@@ -24,5 +24,10 @@ secret-*.sh
 *.pem
 gui/public/development.json
 
+# Generated where the GUI image is built (scripts/generate-changelog.mjs); the
+# script writes to the repository root by default
+/changelog.json
+gui/public/changelog.json
+
 # Python virtual environments
 .venv/

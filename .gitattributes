@@ -1,3 +1,6 @@
 # Git hooks are executed by /bin/sh and must keep LF endings even on Windows
 # (core.autocrlf=true would otherwise check them out as CRLF and break them).
 .githooks/** text eol=lf
+# Shell scripts are also copied into images; CRLF breaks them when the image is
+# built on Windows.
+*.sh text eol=lf
