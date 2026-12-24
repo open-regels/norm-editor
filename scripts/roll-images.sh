@@ -21,6 +21,7 @@ set -euo pipefail
 #   REVISION_SUFFIX   suffix for the new revisions   (default: r<tag:0:7>-<UTC timestamp>)
 #                     unique per app per run; ACA refuses a suffix it has seen
 #   WAIT_SECONDS      how long to wait for each revision to turn healthy (default: 600)
+#   SWITCH_SECONDS    how long the app may then keep naming its old revision (default: 120)
 #   SUBSCRIPTION      subscription id holding the resource group (default: the current az one)
 #
 # Each app is PATCHed through ARM with its own template read back and only the
@@ -31,6 +32,7 @@ set -euo pipefail
 
 REGISTRY_NAME="${REGISTRY_NAME:-dcr2regelc1427}"
 WAIT_SECONDS="${WAIT_SECONDS:-600}"
+SWITCH_SECONDS="${SWITCH_SECONDS:-120}"
 API_VERSION="2024-03-01"
 
 # Backends first and web last, the same order infra/resources.bicep's dependsOn
@@ -162,12 +164,20 @@ for app in "${APPS[@]}"; do
   done
 
   # Single revision mode moves traffic once the new revision is ready. Confirm it
-  # did, so a revision that came up but is not serving does not pass.
-  serving=$(az rest --method get --url "$url" --query "properties.latestReadyRevisionName" -o tsv)
-  if [[ "$serving" != "$revision" ]]; then
-    echo "    ❌ $app is serving $serving, expected $revision" >&2
-    exit 1
-  fi
+  # did, so a revision that came up but is not serving does not pass. The app can
+  # name the old revision for a moment after the new one turns healthy, so ask
+  # until it has switched.
+  deadline=$(( $(date +%s) + SWITCH_SECONDS ))
+  while :; do
+    serving=$(az rest --method get --url "$url" --query "properties.latestReadyRevisionName" -o tsv) || serving="an unknown revision (az failed)"
+    [[ "$serving" == "$revision" ]] && break
+    if (( $(date +%s) >= deadline )); then
+      echo "    ❌ $app is still serving $serving after ${SWITCH_SECONDS}s, expected $revision" >&2
+      exit 1
+    fi
+    echo "    … $app still names $serving as the serving revision"
+    sleep 5
+  done
 done
 
 echo "Done: every app in $RESOURCE_GROUP runs $TAG."
