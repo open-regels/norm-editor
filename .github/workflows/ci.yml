@@ -33,8 +33,8 @@ defaults:
     shell: bash
 
 env:
-  # The version both Dockerfiles build on (node:24.13.0).
-  NODE_VERSION: 24.13.0
+  # The version both Dockerfiles build on (node:24.24.0).
+  NODE_VERSION: 24.24.0
   # The version .gitlab-ci.yml tests on and the requirements are compiled for.
   PYTHON_VERSION: 3.14.6
 
