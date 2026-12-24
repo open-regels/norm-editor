@@ -1,4 +1,4 @@
-#!/usr/bin/env zsh
+#!/usr/bin/env bash
 # Creates the Azure DNS zone and prints the nameservers to set at your registrar.
 # Run this once before issue-cert.sh and deploy.sh.
 #

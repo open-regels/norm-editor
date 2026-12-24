@@ -1,0 +1,21 @@
+{
+  "request": {
+    "text": "De burgemeester verleent een vergunning aan de aanvrager."
+  },
+  "response": {
+    "model": "bertje_2022_e4",
+    "predicted_entities": [
+      ["[CLS]", "Actor"],
+      ["De", "Actor"],
+      ["burgemeester", "Actor"],
+      ["verleent", "Action"],
+      ["een", "Object"],
+      ["vergunning", "Object"],
+      ["aan", "Recipient"],
+      ["de", "Recipient"],
+      ["aanvrager", "Recipient"],
+      [".", "None"]
+    ],
+    "text": "De burgemeester verleent een vergunning aan de aanvrager."
+  }
+}
