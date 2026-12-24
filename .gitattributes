@@ -8,3 +8,5 @@
 # of the file it replaces, so a CRLF checkout on Windows would be written back.
 requirements*.txt text eol=lf
 requirements.in text eol=lf
+# Written by scripts/write-sbom.mjs and write-sbom.py with LF on every platform.
+docs/sbom/*.json text eol=lf

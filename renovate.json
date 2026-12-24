@@ -91,6 +91,18 @@
       "datasourceTemplate": "pypi"
     },
     {
+      "description": "cyclonedx-bom, which writes the SBOMs of the Python components: the version of the workflow and the one people are told to use.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/sbom\\.yml$/",
+        "/^scripts/write-sbom\\.py$/"
+      ],
+      "matchStrings": [
+        "(?<depName>cyclonedx-bom)==(?<currentValue>[\\d.]+)"
+      ],
+      "datasourceTemplate": "pypi"
+    },
+    {
       "description": "gitleaks, run by a docker command in the workflows. The tag and the digest move together.",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],

@@ -38,17 +38,19 @@ To check the first ones:
 | `actions/checkout`                 | `3d3c42e5aac5ba805825da76410c181273ba90b1`                                                | v7.0.1  | Renovate                                                                                                                   |
 | `actions/setup-node`               | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`                                                | v7.2.0  | Renovate                                                                                                                   |
 | `actions/setup-python`             | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`                                                | v7.1.0  | Renovate                                                                                                                   |
+| `actions/upload-artifact`          | `cf430e030ddbb5b0abf93d22962f4752f3646cd9`                                                | v7.0.2  | Renovate                                                                                                                   |
 | `azure/login`                      | `a641126d1b8aa4d1fa005f4f92df94a3a4c4c906`                                                | v3.1.0  | Renovate                                                                                                                   |
 | `zizmorcore/zizmor-action`         | `45d7276c9ca790aabd705e31ca99c6185c3e76dd`                                                | v0.8.1  | Renovate                                                                                                                   |
 | Base images                        | tag and digest in every Dockerfile and `docker-compose.yml`                               | there   | Renovate, one pull request for all                                                                                         |
-| Node.js in the workflows           | `NODE_VERSION` in `ci.yml` and `zizmor.yml`, `node-version` in `deploy-production.yml`    | there   | Renovate, with the Node image                                                                                              |
-| Python in the workflows            | `PYTHON_VERSION` in `ci.yml` and `zizmor.yml`                                             | there   | Renovate, with the Python image                                                                                            |
+| Node.js in the workflows           | `NODE_VERSION` at the top of a workflow, `node-version` in `deploy-production.yml`        | there   | Renovate, with the Node image                                                                                              |
+| Python in the workflows            | `PYTHON_VERSION` at the top of a workflow                                                 | there   | Renovate, with the Python image                                                                                            |
 | npm packages                       | `backend/package-lock.json`, `gui/package-lock.json`: exact versions and integrity hashes | there   | Renovate                                                                                                                   |
 | Python packages, `rdf_api`         | `requirements.txt` and `requirements-dev.txt`: exact versions and hashes                  | there   | Renovate                                                                                                                   |
 | Python packages, `nlp_api/API_NLP` | the same                                                                                  | there   | **by hand**; Renovate for security updates only (see below)                                                                |
 | pm2                                | `npm i -g` in `backend/Dockerfile`; its own dependencies float                            | there   | Renovate (custom manager)                                                                                                  |
 | certbot Azure plugin               | commit in `docker/certbot/Dockerfile`; its own dependencies float                         | there   | Renovate (custom manager), follows the plugin's `main`                                                                     |
 | pip-tools                          | `scripts/pip-compile.sh` and `constraints` in `renovate.json`; its own dependencies float | there   | Renovate (custom manager), both files in one pull request                                                                  |
+| cyclonedx-bom                      | `sbom.yml` and `scripts/write-sbom.py`; no hash, its own dependencies float               | there   | Renovate (custom manager), both files in one pull request                                                                  |
 | zizmor                             | `version` in `zizmor.yml`; the action runs it by digest                                   | 1.29.0  | **by hand**, after the action, which knows only the versions of its time                                                   |
 | Renovate config validator          | `npx` in `zizmor.yml`; its own dependencies float                                         | 44.50.3 | **by hand**                                                                                                                |
 | semgrep                            | `pip install` in `semgrep.yml`; no hash, its own dependencies float                       | 1.176.1 | **by hand**                                                                                                                |
@@ -68,7 +70,7 @@ Renovate updates an action, update its row on the same branch before merging.
 every quarter.
 
 **Versions in two files.** `node scripts/check-versions.mjs` fails when the version of
-pip-tools differs between its two files.
+pip-tools or cyclonedx-bom differs between its two files.
 
 **Recompiling the requirements.** `sh scripts/pip-compile.sh <dir>` (Docker only)
 compiles on the Python image of `rdf_api/Dockerfile`. The `audit` job does the same
@@ -101,6 +103,7 @@ Dashboard. No check covers them, and `infra/main.json` is compiled by hand.
 | --------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `test`                | `ci.yml`      | Unit and contract tests, linters, shellcheck, the tests of the scripts, and gitleaks over the full history                                                                                                |
 | `build`               | `ci.yml`      | Builds and starts all five images; pull requests only                                                                                                                                                     |
+| `release-sbom`        | `sbom.yml`    | The SBOMs of the released components. Not a required check. See "SBOMs"                                                                                                                                   |
 | `audit`               | `zizmor.yml`  | zizmor on the workflows, `renovate.json`, npm lock files against `package.json`, npm registry signatures, a recompile of the requirements, their hashes, versions in two files, and the action pins above |
 | `lockfile-review`     | `zizmor.yml`  | What a pull request changes in the npm lock files of `backend` and `gui`; pull requests only. See "npm dependencies in a pull request"                                                                    |
 | `requirements-review` | `zizmor.yml`  | What a pull request changes in the Python requirements of `rdf_api`, `nlp_api/API_NLP` and `contracts`; pull requests only. See "Python dependencies in a pull request"                                   |
@@ -144,6 +147,44 @@ rules: `gh api repos/open-regels/norm-editor/rules/branches/acc`.
 
 The repository allows merge commits only. Production depends on that: it takes the
 commit to roll out from the merge.
+
+## SBOMs
+
+`docs/sbom/` has a list of the packages in `gui`, `backend`, `rdf-api` and `nlp-api`, in
+CycloneDX: one file for every released version, `<component>-<version>.cdx.json`, with the
+version in `versions.json`. When an advisory is published later, they show which released
+versions had the package. The first four describe `acc` on 24 December 2026. The same
+version numbers were in use before, with older packages; those have no SBOM. So the first
+release bumps all four components, because one number must not stand for two sets of
+packages (README.md, "Cutting a release").
+
+The release pull request writes them (README.md, "Cutting a release"). `release-sbom`
+checks them:
+
+- on every pull request that starts it, a file that is already on `main` must stay as it
+  is: not changed, renamed or deleted. That version is released;
+- on a pull request into `acc`, a file that the pull request changes must match the lock
+  file or `requirements.txt` exactly, and every version in `versions.json` must have a
+  file;
+- on a pull request into `main` and after its merge, every version must have a file. When
+  the packages have changed since it was written, that is a warning. After the merge
+  the files of the current versions, as they are in git, are also kept as an artifact of
+  the run, for 90 days.
+
+A pull request that only updates packages, as Renovate's do, does not touch the SBOMs and
+does not start the check. The files describe released versions, not the current state of
+`acc`. The check does not stop the deploy to production, which starts at the same merge,
+so look at it before merging a promotion.
+
+The files are the same whoever writes them: no time, serial number or path, and
+everything sorted. The check ignores which version of npm or cyclonedx-bom wrote them.
+
+What they do not list:
+
+- the base images with their system packages, `pm2` in the `backend` image, and the
+  `nginx` component, which has no packages of its own;
+- development dependencies. For `gui` those include the tools that build the page;
+- for `rdf-api` and `nlp-api`, the licences, and which package needs which.
 
 ## Cooldown
 
@@ -354,8 +395,8 @@ An accepted risk does get a row.
 
 - **GitLab becomes a mirror without a pipeline.** CI/CD is off in the GitLab project since
   24 December 2026, and `acc` no longer has a `.gitlab-ci.yml`; `main` has one until the
-  first promotion from `acc`. The mirror is to be updated at each release, after that
-  promotion. Until then GitLab is behind GitHub.
+  first promotion from `acc`. The mirror is updated by hand as the last step of a release
+  (README.md, "Cutting a release"). Until the first one GitLab is behind GitHub.
 - **Old `latest` images.** The registry still has images tagged `latest`. The GitLab
   pipeline pushed them, last on 14 December 2026, and no workflow here pushes or rolls
   out that tag, so they only get older. Never deploy them: give `./deploy.sh` an

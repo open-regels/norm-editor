@@ -12,6 +12,8 @@ const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'check-versions.mjs
 const FILES = {
   'scripts/pip-compile.sh': 'PIP_TOOLS_VERSION=7.7.0\n',
   'renovate.json': '{ "constraints": { "pipTools": "==7.7.0" } }\n',
+  'scripts/write-sbom.py': 'TOOL = "cyclonedx-bom==8.0.1"\n',
+  '.github/workflows/sbom.yml': '        run: pip install cyclonedx-bom==8.0.1\n',
 }
 
 // Runs the command on FILES with some of them changed; null leaves a file out.
@@ -54,6 +56,16 @@ for (const [name, changes, message] of [
     'no pip-tools in either file',
     { 'scripts/pip-compile.sh': '\n', 'renovate.json': '{}\n' },
     /pip-tools.*nothing.*nothing/s,
+  ],
+  [
+    'another cyclonedx-bom in the workflow',
+    replaced('.github/workflows/sbom.yml', '8.0.1', '8.0.2'),
+    /cyclonedx-bom.*8\.0\.1.*8\.0\.2/s,
+  ],
+  [
+    'no cyclonedx-bom in either file',
+    { 'scripts/write-sbom.py': '\n', '.github/workflows/sbom.yml': '\n' },
+    /cyclonedx-bom.*nothing.*nothing/s,
   ],
   ['a missing file', { 'scripts/pip-compile.sh': null }, /ENOENT/],
 ]) {
