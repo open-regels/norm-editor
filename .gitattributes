@@ -4,3 +4,7 @@
 # Shell scripts are also copied into images; CRLF breaks them when the image is
 # built on Windows.
 *.sh text eol=lf
+# Compiled by scripts/pip-compile.sh on Linux. pip-compile keeps the line endings
+# of the file it replaces, so a CRLF checkout on Windows would be written back.
+requirements*.txt text eol=lf
+requirements.in text eol=lf

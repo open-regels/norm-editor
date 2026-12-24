@@ -78,7 +78,7 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.13.0
+          node-version: 24.24.0
 
       # A full sha only: a short one is ambiguous, and the images are tagged with
       # the full one. By hand, only a commit on main's history, so a branch that
