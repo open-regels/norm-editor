@@ -52,6 +52,14 @@
             "integration_id": 15368
           },
           {
+            "context": "lockfile-review",
+            "integration_id": 15368
+          },
+          {
+            "context": "requirements-review",
+            "integration_id": 15368
+          },
+          {
             "context": "scan",
             "integration_id": 15368
           },

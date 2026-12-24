@@ -1,5 +1,131 @@
 {
-  "$comment": "The assessed direct dependencies of contracts. A pull request that adds a direct dependency to contracts needs an entry here; scripts/dependency_gate.py checks it in the requirements-review job. Empty on 24 December 2026: the dependencies contracts had then were not assessed. SECURITY-PIPELINE.md shows what an entry looks like.",
-  "dependencies": [],
+  "$comment": "The assessed direct dependencies of contracts. A pull request that adds a direct dependency to contracts needs an entry here; scripts/dependency_gate.py checks it in the requirements-review job. SECURITY-PIPELINE.md shows what an entry looks like.",
+  "dependencies": [
+    {
+      "name": "jsonschema",
+      "manifest": "requirements.in",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "4.26.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "test_schema.py checks with it that every example interpretation follows editor-task.schema.json. It is the usual library for JSON Schema in Python."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "pytest",
+      "manifest": "requirements.in",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "9.2.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It runs the tests of the contracts, also in ci.yml on every pull request. No image has anything of this directory."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "openapi-spec-validator",
+      "manifest": "requirements.in",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "0.9.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "The version is still 0.9, so any new version can change what it accepts. The version is fixed, and it runs in the tests only."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "test_openapi.py checks with it that openapi.yaml is a valid description of the API. A check of our own would have to follow the whole OpenAPI standard."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "pyyaml",
+      "manifest": "requirements.in",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "6.0.4"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "test_openapi.py reads openapi.yaml with it, using safe_load. Python cannot read YAML itself."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
   "cooldownOverrides": []
 }

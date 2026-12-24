@@ -1,5 +1,951 @@
 {
-  "$comment": "The assessed direct dependencies of gui. A pull request that adds a direct dependency to gui needs an entry here; scripts/dependency-gate.mjs checks it in the lockfile-review job. Empty on 24 December 2026: the dependencies gui had then were not assessed. SECURITY-PIPELINE.md shows what an entry looks like.",
-  "dependencies": [],
+  "$comment": "The assessed direct dependencies of gui. A pull request that adds a direct dependency to gui needs an entry here; scripts/dependency-gate.mjs checks it in the lockfile-review job. SECURITY-PIPELINE.md shows what an entry looks like.",
+  "dependencies": [
+    {
+      "name": "@fontsource/roboto-mono",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "5.3.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": false,
+          "why": "OFL-1.1, the usual licence for fonts, is not on the list of licences. It allows using and shipping the font with an application; only selling the font by itself is forbidden."
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/boot/fonts.js loads the fixed-width font from it, so that the browser does not fetch it from a server of somebody else."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@quasar/extras",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "1.18.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "quasar.config.js takes the Material and MDI icons and the Roboto font from it. The components show their icons with it, and it is the package that Quasar expects."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "d3-array",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.2.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "Network.vue, FactOrBooleanConstructPlot.vue and underlining.js find the highest value in a list with it. It is a small part of D3, of which we use other parts as well."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "d3-fetch",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.0.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/stores/regel.js loads sources.json and the example files with it. The fetch of the browser could do the same in a few lines; it is small and part of the same D3 family."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "d3-force",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "ForceDirectedGraph.vue and forceSimulation.js place the frames in the graph view with it. Writing a force simulation ourselves is not worth it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "d3-selection",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "ForceDirectedGraph.vue and NodeLinkDiagram.vue connect the drawing in the page to d3-zoom with it. The zoom of D3 works only on such a selection."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "d3-zoom",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "ForceDirectedGraph.vue and NodeLinkDiagram.vue let the user zoom and drag the graph with it, with a mouse as well as on a touch screen."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "file-saver",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.0.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "No release since November 2020. The package is small and finished, has no dependencies, and its two uses can be replaced by a few lines of our own."
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/stores/regel.js lets the user save an interpretation as JSON or TriG with it. A link with a download attribute does the same in current browsers, so it can be replaced by a few lines."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "pinia",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.0.4"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It holds the state of the application: src/stores/regel.js and src/stores/layout.js. It is the store that Vue recommends."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "pinia-plugin-persistedstate",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "4.7.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "No release for over a year, and the repository on GitHub is archived because the project moved to Codeberg, where our check cannot look."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One person maintains it, without an organisation. We do not use it, so nothing has to take its place."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": false,
+          "why": "src/stores/index.js loads it, but no store has the option persist, so it saves nothing. It can be removed."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 47,
+      "status": "assessed"
+    },
+    {
+      "name": "quasar",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.36.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It is the component library of the whole interface: the pages, dialogs, buttons and notifications are made with it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "quasar-app-extension-qdraggabletree",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.0.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "No release for four years, and the registry names no repository, so nobody can look at the code or report a problem."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One person published it, without an organisation. We do not use it, so nothing has to take its place."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "It asks for the newest version of quasar-ui-qdraggabletree, whatever that is. A new major of that package would come in without a new version of this one."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": false,
+          "why": "No component uses it: draggableTreeView.vue is our own, and the extension is not switched on. It can be removed."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 47,
+      "status": "assessed"
+    },
+    {
+      "name": "uuid",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "13.0.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "The files in src/model give every new frame, annotation and fragment its id with it. The browser has crypto.randomUUID, but only on a secure connection."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vue",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.5.47"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It is the framework of the whole interface: every component and page is written in it, and Quasar is built on it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vue-i18n",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "11.4.28"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/boot/i18n.js offers the texts of the interface in the chosen language with it. It is the usual library for that in Vue."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vue-router",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "5.7.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/router/index.js moves between the pages with it. It is the router of Vue itself, and Quasar expects it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@eslint/js",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "9.39.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "eslint.config.js takes the recommended rules of ESLint from it. It belongs to ESLint and moves to a new major together with it."
+        }
+      },
+      "outcome": "keep",
+      "followUp": 49,
+      "status": "assessed"
+    },
+    {
+      "name": "@intlify/unplugin-vue-i18n",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "4.0.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "quasar.config.js prepares the texts in src/i18n with it during the build, so that the browser does not have to compile them."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@quasar/app-vite",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.4.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": false,
+          "why": "It brings esbuild, which has an install script that puts the right binary in place. It runs on our machines, in the workflows and in the image build, and is not in the final image."
+        },
+        "needed": {
+          "holds": true,
+          "why": "It builds the interface and runs the development server: npm run build and npm run dev. The boot files, icons and settings in quasar.config.js work only with this tool."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@vue/eslint-config-prettier",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "10.2.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "No release for almost two years, but the repository of the Vue organisation is active. It is a short list of settings that has little reason to change."
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "eslint.config.js switches off the rules of ESLint about formatting with it, because Prettier takes care of that."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "autoprefixer",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "10.7.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "postcss.config.js adds the prefixes to the styles with it that older versions of the browsers need."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "eslint",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "9.39.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "ESLint supports only its newest majors, and version 9 is marked as no longer supported. It gets no fixes, so an update to version 10 is planned."
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "npm run lint checks the components and scripts with it, and the workflow ci.yml runs that on every pull request. Nothing else finds these mistakes."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 49,
+      "status": "assessed"
+    },
+    {
+      "name": "eslint-plugin-vue",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "10.13.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "eslint.config.js takes the rules for Vue components from it. Without it ESLint cannot read a .vue file."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "globals",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "16.5.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "eslint.config.js takes the names that the browser and Node define from it. Without that list ESLint reports window and document as undefined."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "postcss",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "8.5.34"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "autoprefixer works only as a part of it and asks for it as a peer dependency. Vite brings it too; this fixes the version that both use."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "prettier",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.10.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "npm run format formats the components, styles and texts with it. There is no other tool for that in gui."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vite-plugin-checker",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "0.14.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "The version is 0.14, and in 0.x every minor can change how it works. There is a version 1 by now, which we do not need either."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": false,
+          "why": "Its lines in quasar.config.js are switched off with comments, so nothing uses it. npm run lint does the same check. It can be removed."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 47,
+      "status": "assessed"
+    },
+    {
+      "name": "vitest",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "4.1.12"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": false,
+          "why": "It brings esbuild, which has an install script that puts the right binary in place, and for macOS fsevents. They run on our machines and in the workflows, not in the image."
+        },
+        "needed": {
+          "holds": true,
+          "why": "npm test runs the unit tests in test/unit with it, and ci.yml runs that on every pull request. It uses the same build tool as the application."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vue-eslint-parser",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "10.5.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "eslint-plugin-vue reads the components with it and asks for it as a peer dependency, so it has to be installed next to it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
   "cooldownOverrides": []
 }

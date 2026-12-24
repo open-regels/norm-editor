@@ -1,5 +1,429 @@
 {
-  "$comment": "The assessed direct dependencies of backend. A pull request that adds a direct dependency to backend needs an entry here; scripts/dependency-gate.mjs checks it in the lockfile-review job. Empty on 24 December 2026: the dependencies backend had then were not assessed. SECURITY-PIPELINE.md shows what an entry looks like.",
-  "dependencies": [],
+  "$comment": "The assessed direct dependencies of backend. A pull request that adds a direct dependency to backend needs an entry here; scripts/dependency-gate.mjs checks it in the lockfile-review job. SECURITY-PIPELINE.md shows what an entry looks like.",
+  "dependencies": [
+    {
+      "name": "@triply/triplydb",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "13.0.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/triply.js reads and saves the tasks and sources in TriplyDB with it. It is the client of the maker of TriplyDB; without it we would write its uploads and graph handling ourselves."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "cors",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.8.6"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/app.js uses it to allow only the origins in ALLOWED_ORIGINS. It has no code we would like to keep ourselves: a mistake in these headers opens the API to other sites."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "dotenv",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "16.6.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/app.js reads the .env file of a developer with it. Node can do that itself since version 20.12, so it can go when that code is touched; it is small and has no dependencies."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "express",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "4.22.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It is the web server of the backend: src/app.js and both files in src/routes are built on it. Version 4 still gets fixes; version 5 is a separate step."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "n3",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "1.26.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/rdf.js, src/triply.js and src/routes/tasks.js parse and write RDF (Turtle and TriG) with it. Writing an RDF parser ourselves is not an option."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "superagent",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "10.4.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "src/triply.js sends its SPARQL query with it, with a limit on how long TriplyDB may be silent. The fetch of Node could do this too, with more code for the time limit."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@eslint/js",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "9.39.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "eslint.config.js takes the recommended rules of ESLint from it. It belongs to ESLint and moves to a new major together with it."
+        }
+      },
+      "outcome": "keep",
+      "followUp": 49,
+      "status": "assessed"
+    },
+    {
+      "name": "eslint",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "9.39.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "ESLint supports only its newest majors, and version 9 is marked as no longer supported. It gets no fixes, so an update to version 10 is planned."
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "npm run lint checks src and test with it, and the workflow ci.yml runs that on every pull request. Nothing else finds these mistakes in JavaScript."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 49,
+      "status": "assessed"
+    },
+    {
+      "name": "globals",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "16.5.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "eslint.config.js takes the names that Node defines from it. Without that list ESLint reports every use of process or Buffer as undefined."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "light-my-request",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "6.8.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "test/unit/routes.test.js sends requests to the Express app with it, without opening a port. That keeps the tests of the routes fast and independent of each other."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "nodemon",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.0.22"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One person maintains it, without an organisation. It is a tool for developers only, not in the image, and node --watch can take its place."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": false,
+          "why": "Its optional dependency fsevents, for macOS only, has an install script. It is not installed on Linux or Windows, so not in our images or workflows."
+        },
+        "needed": {
+          "holds": true,
+          "why": "npm run dev restarts the server with it when a file changes. Node can do that itself with --watch, which is what we would use if this package stopped."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "prettier",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.10.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": false,
+          "why": "No script, workflow or configuration of backend uses it: the formatting of backend is not checked. It can be removed."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 47,
+      "status": "assessed"
+    },
+    {
+      "name": "vitest",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "4.1.12"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": false,
+          "why": "Its optional dependency fsevents, for macOS only, has an install script. It is not installed on Linux or Windows, so not in our images or workflows."
+        },
+        "needed": {
+          "holds": true,
+          "why": "npm test runs the unit tests in test/unit with it, and ci.yml runs that on every pull request. It is the same test runner as in gui."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
   "cooldownOverrides": []
 }

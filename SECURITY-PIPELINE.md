@@ -142,10 +142,8 @@ nobody is exempt:
 - the branch changes only through a pull request, merged with a merge commit. No
   approval is required;
 - the branch cannot be deleted or force-pushed;
-- `test`, `build`, `audit` and `scan` must have succeeded, reported by GitHub Actions.
-
-On `acc`, `lockfile-review` and `requirements-review` are required as well. On `main` they
-are not yet (24 December 2026), so look at them before merging a promotion.
+- `test`, `build`, `audit`, `scan`, `lockfile-review` and `requirements-review` must have
+  succeeded, reported by GitHub Actions.
 
 `.github/rulesets/acc.json` and `main.json` are the record of what the rulesets should
 be. Nothing applies them by itself: change the file through a pull request, and then an
@@ -454,10 +452,9 @@ An accepted risk does get a row.
   pipeline pushed them, last on 14 December 2026, and no workflow here pushes or rolls
   out that tag, so they only get older. Never deploy them: give `./deploy.sh` an
   `IMAGE_TAG` with the full commit sha of images that a workflow pushed.
-- **Empty registers.** The registers of assessed dependencies that `lockfile-review`
-  and `requirements-review` read are empty: the direct dependencies of `backend`, `gui`,
-  `rdf_api`, `nlp_api/API_NLP` and `contracts` on 24 December 2026 have not been
-  assessed.
+- **Dependencies to replace.** All direct dependencies were assessed on 24 December 2026.
+  The entries with `"outcome": "replace"` in the five `dependency-register.json` files name
+  the issue in which that is done.
 - **`[CLS]` as an entity.** `nlp_api/API_NLP/labeling.py` drops the model's special
   tokens `[CLS]` and `[SEP]` only when they have the label `O`. When the model gives
   `[CLS]` another label, the API returns it as an entity.
