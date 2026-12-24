@@ -27,7 +27,7 @@ describe('storeToString', () => {
   it('resolves Turtle with the flint prefix', async () => {
     const out = await storeToString(store, 'text/turtle')
     expect(out).toContain('@prefix flint:')
-    expect(out).toContain('flint:Act')
+    expect(out).toContain('flint:NotAnAct')
   })
 
   it('resolves TriG including the graph name', async () => {
