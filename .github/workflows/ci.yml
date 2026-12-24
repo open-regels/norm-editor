@@ -170,7 +170,7 @@ jobs:
       # `ruff format .` with it on that pull request. Without a hash, like the other
       # tools SECURITY-PIPELINE.md lists.
       - name: Install ruff
-        run: pip install ruff==0.17.6
+        run: pip install ruff==0.17.7
 
       - name: Python lint
         run: ruff check .
