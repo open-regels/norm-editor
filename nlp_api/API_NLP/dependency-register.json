@@ -1,0 +1,5 @@
+{
+  "$comment": "The assessed direct dependencies of nlp_api/API_NLP. A pull request that adds a direct dependency to nlp_api/API_NLP needs an entry here; scripts/dependency_gate.py checks it in the requirements-review job. Empty on 24 December 2026: the dependencies nlp_api/API_NLP had then were not assessed. SECURITY-PIPELINE.md shows what an entry looks like.",
+  "dependencies": [],
+  "cooldownOverrides": []
+}

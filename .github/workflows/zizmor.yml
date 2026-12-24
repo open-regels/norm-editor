@@ -105,7 +105,8 @@ jobs:
         # Recompiles with the command a developer uses, keeping the pinned versions,
         # and fails when the committed files differ: edited by hand, or not
         # recompiled. pip-compile keeps the hashes of a version it keeps, so a wrong
-        # hash is not found here but by pip: in the next step and the image build.
+        # hash is not found here but by requirements-review, and by pip in the next
+        # step and the image build.
         run: |
           status=0
           for dir in rdf_api nlp_api/API_NLP contracts; do
@@ -159,7 +160,7 @@ jobs:
   # Renovate's are, would start two runs on one commit. Renovate adds its `security`
   # label just after opening, so the gate asks the API for it and waits.
   lockfile-review:
-    # Required on pull requests only, matched by name. A push skips it, and GitHub then
+    # Meant to be required, on pull requests only. A push skips it, and GitHub then
     # lists it as the expression below, because it does not evaluate the name of a
     # skipped job. That is what we need: the head of a promotion pull request is an acc
     # commit, and a skipped `lockfile-review` on that commit would count as passed.
@@ -198,6 +199,13 @@ jobs:
             printf '❌ Expected the lock files of backend and gui, and found:\n%s\n' "$found"
             exit 1
           fi
+
+      - name: Every reviewed file is a regular file
+        # Git compares the target of a symbolic link, npm reads what it points to.
+        run: |
+          sh scripts/check-regular-files.sh lockfile-review.json \
+            backend/package.json backend/package-lock.json backend/dependency-register.json \
+            gui/package.json gui/package-lock.json gui/dependency-register.json
 
       - name: Check both registers
         # The next step skips a project that did not change. A malformed
@@ -368,6 +376,194 @@ jobs:
             REPORT=$(printf '%s\n## Lockfile review\n\nThis pull request does not change the npm packages of backend or gui.' "$marker")
           elif [ -z "$REPORT" ]; then
             REPORT=$(printf '%s\n## Lockfile review\n\n**✗ The lockfile review could not run** — the check fails. See the [job log](%s).' "$marker" "$RUN_URL")
+          fi
+          id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$id" -f body="$REPORT" > /dev/null
+          elif [ "$create" = true ]; then
+            gh api --method POST "repos/$REPO/issues/$PR/comments" -f body="$REPORT" > /dev/null
+          fi
+
+  # The same for the Python packages of rdf_api, nlp_api and contracts, in the same two
+  # jobs. scripts/requirements_review.py lists the changes and refuses a line that
+  # pip-compile would not write; scripts/dependency_gate.py compares the hashes with
+  # PyPI and has the rules about assessments and the 14 days.
+  requirements-review:
+    # For the name, see lockfile-review.
+    name: ${{ github.event_name == 'pull_request' && 'requirements-review' || 'requirements-review (pull requests only)' }}
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read # register issues and Renovate's labels
+      pull-requests: read # the same API, for the number of a pull request
+    outputs:
+      changed: ${{ steps.gate.outputs.changed }}
+      report: ${{ steps.gate.outputs.report }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Nothing is installed here: a package this pull request brings must not run
+      # before it is reviewed. So the tests of these scripts run in the lint job.
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Every file with Python dependencies is one of the reviewed
+        # Also the files of other tools, those that setuptools reads next to a
+        # pyproject.toml, and the settings of pip and pip-tools.
+        run: |
+          found=$(git ls-files -- '*requirements*.txt' '*requirements*.in' '*constraints*.txt' \
+            '*pyproject.toml' '*setup.py' '*setup.cfg' '*Pipfile*' '*pylock*.toml' '*poetry.lock' '*uv.lock' \
+            '*pip-tools*.toml' '*pip.conf' '*pip.ini')
+          expected='contracts/requirements.in
+          contracts/requirements.txt
+          nlp_api/API_NLP/pyproject.toml
+          nlp_api/API_NLP/requirements-dev.txt
+          nlp_api/API_NLP/requirements.txt
+          rdf_api/pyproject.toml
+          rdf_api/requirements-dev.txt
+          rdf_api/requirements.txt'
+          if [ "$found" != "$expected" ]; then
+            printf '❌ Expected:\n%s\n\nand found:\n%s\n' "$expected" "$found"
+            exit 1
+          fi
+
+      - name: Every reviewed file is a regular file
+        # As in lockfile-review.
+        run: |
+          sh scripts/check-regular-files.sh lockfile-review.json \
+            contracts/requirements.in contracts/requirements.txt contracts/dependency-register.json \
+            nlp_api/API_NLP/pyproject.toml nlp_api/API_NLP/requirements.txt \
+            nlp_api/API_NLP/requirements-dev.txt nlp_api/API_NLP/dependency-register.json \
+            rdf_api/pyproject.toml rdf_api/requirements.txt \
+            rdf_api/requirements-dev.txt rdf_api/dependency-register.json
+
+      - name: Check the registers
+        # The next step skips a component that did not change. A malformed or missing
+        # register must fail even then. All are checked, so one run names every
+        # broken one.
+        run: |
+          status=0
+          for dir in rdf_api nlp_api/API_NLP contracts; do
+            code=0
+            python scripts/dependency_gate.py --check-register --register "$dir/dependency-register.json" || code=$?
+            if [ "$code" -gt "$status" ]; then status=$code; fi
+          done
+          exit "$status"
+
+      - name: Compare the requirements with the base
+        id: gate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Read-only, and used as in lockfile-review.
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          t="$RUNNER_TEMP/requirements-review"
+          mkdir -p "$t"
+          worst=0
+          changed=false
+          # For --combine: a component, a part of its report and the status of that part.
+          parts=()
+          for dir in rdf_api nlp_api/API_NLP contracts; do
+            files=()
+            for f in pyproject.toml requirements.in requirements.txt requirements-dev.txt dependency-register.json; do
+              files+=("$dir/$f")
+            done
+            if git diff --quiet "$BASE_SHA" HEAD -- "${files[@]}"; then
+              echo "$dir: unchanged by this pull request."
+              parts+=("$dir" unchanged 0)
+              continue
+            fi
+            changed=true
+            base="$t/$dir/base"
+            mkdir -p "$base"
+            # A file the base does not have stays absent, and counts as empty.
+            for file in "${files[@]}"; do
+              if git cat-file -e "$BASE_SHA:$file" 2> /dev/null; then
+                git show "$BASE_SHA:$file" > "$base/${file##*/}"
+              fi
+            done
+            # The gate runs whatever the review said, so one comment shows the findings
+            # of both. A script without a report did not run, whatever its status said.
+            for script in dependency_gate requirements_review; do
+              report="$t/$dir/$script.md"
+              status=0
+              python "scripts/$script.py" "$base" "$dir" --config lockfile-review.json --out "$report" || status=$?
+              if [ ! -s "$report" ]; then
+                status=2
+                printf '#### %s\n\n**✗ This script could not run** — the check fails. See the job log.\n' "$script" > "$report"
+              fi
+              parts+=("$dir" "$report" "$status")
+              if [ "$status" -gt "$worst" ]; then worst=$status; fi
+            done
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = false ]; then
+            echo "The Python requirements of rdf_api, nlp_api/API_NLP and contracts are unchanged by this pull request." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # One comment for all: the marker the comment job finds it by, a verdict per
+          # component that a cut never reaches, then a section per changed component.
+          # Without it the job is red and has no report, which the comment then says.
+          code=0
+          python scripts/dependency_gate.py --combine "${parts[@]}" \
+            --out "$t/comment.md" --summary "$t/summary.md" || code=$?
+          if [ "$code" -gt "$worst" ]; then worst=$code; fi
+          if [ ! -s "$t/comment.md" ] || [ ! -s "$t/summary.md" ]; then
+            echo "❌ The report could not be put together."
+            exit 2
+          fi
+          cat "$t/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          # A delimiter per run, so no report content can end the value early.
+          delim="EOF_$(openssl rand -hex 16)"
+          { echo "report<<$delim"; cat "$t/comment.md"; echo; echo "$delim"; } >> "$GITHUB_OUTPUT"
+          # Anything above 2 is a crash, reported as 2.
+          if [ "$worst" -gt 2 ]; then worst=2; fi
+          exit "$worst"
+
+  requirements-review-comment:
+    # The same job as lockfile-review-comment, for the other report.
+    name: requirements-review-comment
+    needs: requirements-review
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write # to post or update the one comment
+    steps:
+      - name: Post or update the requirements review comment
+        # No checkout: this job runs no repository code. The report arrives through
+        # env, never ${{ }} inside the script (template injection).
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT: ${{ needs.requirements-review.outputs.report }}
+          RESULT: ${{ needs.requirements-review.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker='<!-- requirements-review -->'
+          # Without a report: the check stopped before the end, or no requirements
+          # differ from the base. The second needs a text only when an earlier push
+          # left a comment.
+          create=true
+          if [ -z "$REPORT" ] && [ "$RESULT" = success ]; then
+            create=false
+            REPORT=$(printf '%s\n## Requirements review\n\nThis pull request does not change the Python packages of rdf_api, nlp_api or contracts.' "$marker")
+          elif [ -z "$REPORT" ]; then
+            REPORT=$(printf '%s\n## Requirements review\n\n**✗ The requirements review could not run** — the check fails. See the [job log](%s).' "$marker" "$RUN_URL")
           fi
           id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
             --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n1)
