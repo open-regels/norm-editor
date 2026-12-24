@@ -33,9 +33,11 @@ defaults:
     shell: bash
 
 env:
-  # The version both Dockerfiles build on (node:24.24.0).
+  # The version both Dockerfiles build on (node:24.24.0). Renovate moves them
+  # together, and zizmor.yml and deploy-production.yml with them.
   NODE_VERSION: 24.24.0
-  # The version .gitlab-ci.yml tests on and the requirements are compiled for.
+  # Renovate moves this together with the Python image the Dockerfiles build on. It
+  # starts at the version .gitlab-ci.yml tests on, which stays as it is.
   PYTHON_VERSION: 3.14.6
 
 jobs:
@@ -138,7 +140,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      # requirements.in names the same versions as test_contracts in .gitlab-ci.yml.
+      # requirements.in names the same versions as test_contracts in .gitlab-ci.yml;
+      # the audit job fails when they differ.
       - name: Install dependencies
         run: pip install --require-hashes -r contracts/requirements.txt
 
@@ -164,6 +167,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      # The same version as lint_python in .gitlab-ci.yml; the audit job fails when
+      # they differ. Without a hash, like the other tools SECURITY-PIPELINE.md lists.
       - name: Install ruff
         run: pip install ruff==0.17.6
 

@@ -56,6 +56,8 @@ code=none
 while [ "$(date +%s)" -lt "$deadline" ]; do
   [ "$(docker inspect -f '{{.State.Running}}' "$id")" = true ] || fail "the container stopped"
   address=$(docker port "$id" "$port/tcp" | head -n 1)
+  # Safe: this calls a container on this machine.
+  # nosemgrep: trailofbits.generic.curl-unencrypted-url.curl-unencrypted-url
   code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://$address$path") || true
   if [ "$code" = 200 ]; then
     echo "✅ $component answers 200 on :$port$path"

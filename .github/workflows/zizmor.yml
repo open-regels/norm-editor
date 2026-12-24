@@ -1,0 +1,137 @@
+name: Supply-chain audit
+
+# Ported from open-regels/lvg 5b3e124, the Python steps from open-regels/cprmv
+# 71fb758. SECURITY-PIPELINE.md says what is pinned and who updates it.
+#
+# Deliberately no branches or paths filter on pull_request. `audit` is a required
+# check, and a pull request that matched no trigger would carry no check at all.
+on:
+  pull_request:
+  push:
+    branches:
+      - acc
+      - main
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # -e and pipefail: a command that fails inside a pipe fails the step
+    shell: bash
+
+env:
+  # The same versions as in ci.yml; Renovate moves them together.
+  NODE_VERSION: 24.24.0
+  PYTHON_VERSION: 3.14.6
+
+jobs:
+  zizmor:
+    # Required checks match by name. Renaming this job means updating the rulesets.
+    name: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        with:
+          # The action defaults to "latest". Update this after the action itself,
+          # because the action only runs versions in its own digest table.
+          version: '1.29.0'
+          # SARIF upload would need security-events: write.
+          advanced-security: false
+          annotations: true
+          online-audits: false
+
+      # Every step below uses `if: always()`, so one run reports on every part of
+      # the policy instead of stopping at the first failure. For the same reason
+      # the loops go on after a failure and report it at the end.
+      - name: Setup Node.js
+        if: always()
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup Python
+        if: always()
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Validate renovate.json
+        if: always()
+        # Pinned by hand, because Renovate does not manage an inline npx argument.
+        # No filename: passing one switches the validator to global config rules.
+        run: npx --yes --package renovate@44.50.3 renovate-config-validator --strict
+
+      - name: Lockfiles match package.json
+        if: always()
+        # --ignore-scripts because a dry run creates no node_modules for postinstall.
+        run: |
+          status=0
+          for component in backend gui; do
+            echo "== $component"
+            npm --prefix "$component" ci --dry-run --ignore-scripts || status=1
+          done
+          exit "$status"
+
+      - name: Verify registry signatures
+        if: always()
+        # audit-signatures.sh reads the installed packages. No install script runs.
+        run: |
+          status=0
+          for component in backend gui; do
+            echo "== $component"
+            (cd "$component" && npm ci --ignore-scripts && ../scripts/audit-signatures.sh) || status=1
+          done
+          exit "$status"
+
+      - name: Requirements match what they are compiled from
+        if: always()
+        # Recompiles with the command a developer uses, keeping the pinned versions,
+        # and fails when the committed files differ: edited by hand, or not
+        # recompiled. pip-compile keeps the hashes of a version it keeps, so a wrong
+        # hash is not found here but by pip: in the next step and the image build.
+        run: |
+          status=0
+          for dir in rdf_api nlp_api/API_NLP contracts; do
+            echo "== $dir"
+            { scripts/pip-compile.sh "$dir" && git diff --exit-code -- "$dir"; } || status=1
+          done
+          exit "$status"
+
+      - name: Every requirement is hashed
+        if: always()
+        # --require-hashes makes pip refuse an entry without a hash and check the
+        # files against it. --dry-run still runs the setup.py of a source
+        # distribution, to read its metadata; --only-binary refuses those, so no
+        # downloaded code runs. For nlp_api this would download several GB, so there
+        # only the presence of the hashes is checked.
+        run: |
+          status=0
+          for file in rdf_api/requirements.txt rdf_api/requirements-dev.txt contracts/requirements.txt; do
+            echo "== $file"
+            pip install --dry-run --ignore-installed --require-hashes --only-binary=:all: --no-deps -r "$file" || status=1
+          done
+          node scripts/check-hashes.mjs nlp_api/API_NLP/requirements.txt nlp_api/API_NLP/requirements-dev.txt || status=1
+          exit "$status"
+
+      - name: Versions written in two files are equal
+        if: always()
+        run: node scripts/check-versions.mjs
+
+      - name: Verify pin truth and register agreement
+        if: always()
+        # zizmor checks that a reference is a commit hash, not that it is the right
+        # one. This resolves each hash and compares SECURITY-PIPELINE.md with the
+        # workflows. Update that file on the same branch as any action bump.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-supply-chain.mjs
