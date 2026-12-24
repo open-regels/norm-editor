@@ -100,7 +100,7 @@ For frontend-only development against a running backend:
 
 ```bash
 cd gui
-npm install
+npm ci
 npm run dev
 ```
 
