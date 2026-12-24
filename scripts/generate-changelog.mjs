@@ -17,6 +17,7 @@
  * Output shape:
  *   {
  *     "generatedAt": "<iso>",
+ *     "build": { "sha": "<commit>", "run": "<number>", "runId": "<id>" } | null,
  *     "versions": { ...current versions.json... },
  *     "releases": [
  *       {
@@ -47,6 +48,18 @@ function git(args) {
 function readVersions() {
   const f = join(ROOT, 'versions.json')
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}
+}
+
+// The commit and the GitHub Actions run this is generated in, or null on a
+// developer's machine. The images are built right after it, in the same run.
+// Production gets the images of acceptance, so it shows the run that built them.
+function readBuild() {
+  const { GITHUB_SHA: sha, GITHUB_RUN_NUMBER: run, GITHUB_RUN_ID: runId } = process.env
+  if (!sha && !run && !runId) return null
+  if (!/^[0-9a-f]{40}$/.test(sha ?? '') || !/^\d+$/.test(run ?? '') || !/^\d+$/.test(runId ?? '')) {
+    throw new Error('GITHUB_SHA, GITHUB_RUN_NUMBER and GITHUB_RUN_ID must be set together, as GitHub Actions does')
+  }
+  return { sha, run, runId }
 }
 
 const RELEASE_RE = /^\d{4}\.\d{2}\.\d+$/
@@ -177,6 +190,7 @@ const outPath = outIdx !== -1 ? join(ROOT, args[outIdx + 1]) : join(ROOT, 'chang
 
 const changelog = {
   generatedAt: new Date().toISOString(),
+  build: readBuild(),
   versions: readVersions(),
   releases: buildReleases(),
 }

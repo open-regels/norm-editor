@@ -602,6 +602,8 @@ Components: `gui`, `backend`, `nlp-api`, `rdf-api`, `nginx`.
 
 `scripts/generate-changelog.mjs` builds a JSON changelog from git history for display in the app. Releases are grouped by git tag (newest first); commits after the latest tag — or all commits if there are no tags — are named after the `RELEASE` file, or go under `"Unreleased"`. Commit subjects are parsed as [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: description`) so the UI can group changes by type.
 
+On GitHub Actions it also records the commit and the run. The header shows them after the address and the release, as in `acc.example.nl · v2026.12.5 · build 2a625d0 · #21`; the last two are links. Commits after the last release show `unreleased`, and on your own machine it says `local build`. Production runs the images that were built for acceptance, so it shows the run that built them, not the promotion.
+
 `RELEASE` at the repository root is optional and holds one line, `YYYY.MM.patch`. It names the release being built, because the images are built before the release tag exists. Once a tag of that name exists, later commits are `"Unreleased"` again. Any other content makes the generator fail.
 
 `gui/public/changelog.json` is generated, not committed (it is in `.gitignore`). The workflows generate it before they build the GUI image. For a local image build, or to see the changelog page in development, make it yourself first:
