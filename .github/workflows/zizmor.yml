@@ -12,6 +12,13 @@ on:
       - acc
       - main
 
+# A new push to a pull request makes the running checks pointless, and an older run
+# could replace a newer comment, so it is cancelled. Every push to acc and main is a
+# group of its own, so none of those is cancelled or skipped.
+concurrency:
+  group: audit-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -135,3 +142,237 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/check-supply-chain.mjs
+
+  # What a pull request changes in the npm lock files. The page of a pull request
+  # shows `prettier ^3.9.7 -> ^3.9.8`; what moves is package-lock.json, and nobody
+  # reads that diff. scripts/lockfile-diff.mjs lists the changes, and
+  # scripts/dependency-gate.mjs refuses a new direct dependency without an
+  # assessment and a version younger than 14 days. SECURITY-PIPELINE.md says what to
+  # do when it is red. When no lock file or package.json changed, it succeeds at once,
+  # so it can be a required check.
+  #
+  # Two jobs, for the trust boundary: this one runs code from the pull request with a
+  # read-only token. The comment job has the write token and runs no code from the
+  # repository at all.
+  #
+  # The trigger deliberately has no `labeled`: a pull request opened with labels, as
+  # Renovate's are, would start two runs on one commit. Renovate adds its `security`
+  # label just after opening, so the gate asks the API for it and waits.
+  lockfile-review:
+    # Required on pull requests only, matched by name. A push skips it, and GitHub then
+    # lists it as the expression below, because it does not evaluate the name of a
+    # skipped job. That is what we need: the head of a promotion pull request is an acc
+    # commit, and a skipped `lockfile-review` on that commit would count as passed.
+    name: ${{ github.event_name == 'pull_request' && 'lockfile-review' || 'lockfile-review (pull requests only)' }}
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Is the issue that a register entry cites still open, and who put the
+      # `security` label on a pull request by Renovate?
+      issues: read # register issues and Renovate's labels
+      pull-requests: read # the same API, for the number of a pull request
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      report: ${{ steps.diff.outputs.report }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Test the lockfile diff and the dependency gate
+        run: node --test scripts/lockfile-diff.test.mjs scripts/dependency-gate.test.mjs
+
+      - name: Every npm lock file is one of the two reviewed
+        # npm also reads npm-shrinkwrap.json, and prefers it to package-lock.json.
+        run: |
+          found=$(git ls-files -- '*package-lock.json' '*npm-shrinkwrap.json')
+          if [ "$found" != "$(printf 'backend/package-lock.json\ngui/package-lock.json')" ]; then
+            printf '❌ Expected the lock files of backend and gui, and found:\n%s\n' "$found"
+            exit 1
+          fi
+
+      - name: Check both registers
+        # The next step skips a project that did not change. A malformed
+        # register must fail even then. Both are checked, so one run names every
+        # broken one.
+        run: |
+          status=0
+          for register in backend/dependency-register.json gui/dependency-register.json; do
+            code=0
+            node scripts/dependency-gate.mjs --check-register --register "$register" || code=$?
+            if [ "$code" -gt "$status" ]; then status=$code; fi
+          done
+          exit "$status"
+
+      - name: Compare both lock files with the base
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Read-only (see permissions). The gate uses the author and the number to
+          # ask the API whether renovate[bot] labelled this pull request `security`.
+          # The labels in the event are not used: they are too old on the first run.
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          worst=0
+          changed=false
+          # One line per project: its name, a tab, then "unchanged" or its section file.
+          sections="$RUNNER_TEMP/sections.txt"
+          : > "$sections"
+          # One pass per project, as name:directory.
+          for project in backend:backend gui:gui; do
+            name="${project%%:*}"
+            dir="${project#*:}"
+            lock="$dir/package-lock.json"
+            manifest="$dir/package.json"
+            register="$dir/dependency-register.json"
+            # Both files: a dependency can be added to package.json alone.
+            if git diff --quiet "$BASE_SHA" HEAD -- "$lock" "$manifest"; then
+              echo "$name: $lock and $manifest are unchanged by this pull request."
+              echo "$name: \`$lock\` and \`$manifest\` are unchanged by this pull request." >> "$GITHUB_STEP_SUMMARY"
+              printf '%s\tunchanged\n' "$name" >> "$sections"
+              continue
+            fi
+            changed=true
+            t="$RUNNER_TEMP/$name"
+            mkdir -p "$t"
+            # A pull request that adds the first lockfile has none at the base: compare
+            # against an empty one, so it reads as "everything added" instead of
+            # failing the step with no report.
+            if git cat-file -e "$BASE_SHA:$lock" 2> /dev/null; then
+              git show "$BASE_SHA:$lock" > "$t/base-lock.json"
+            else
+              echo '{"lockfileVersion":3,"packages":{}}' > "$t/base-lock.json"
+            fi
+            status=0
+            node scripts/lockfile-diff.mjs "$t/base-lock.json" "$lock" \
+              --manifest "$manifest" \
+              --config lockfile-review.json \
+              --out "$t/report.md" || status=$?
+            # The gate runs whatever the diff said, so one section shows both findings;
+            # the pass then counts the larger status. On exit 2 the gate writes its own
+            # "could not run" section, saying why.
+            gate_status=0
+            node scripts/dependency-gate.mjs "$t/base-lock.json" "$lock" \
+              --manifest "$manifest" \
+              --config lockfile-review.json \
+              --register "$register" \
+              --out "$t/gate.md" || gate_status=$?
+            if [ ! -f "$t/gate.md" ]; then
+              # No report means the gate did not run, whatever its status said.
+              gate_status=2
+              printf '#### Dependency gate\n\n**✗ The dependency gate could not run** — the check fails. See the job log.\n' > "$t/gate.md"
+            fi
+            # combineComment() puts the gate's section right under the verdict, and no
+            # "✓ No blocking findings" stands above a gate that blocks. It starts its
+            # report with the marker and "### Lockfile review"; those two lines are
+            # swapped for "### <project>" here, so the joined comment below carries the
+            # marker exactly once. The untruncated summary is used: the comment is cut
+            # as a whole, once. A failure here fails the step (exit 2).
+            T="$t" PROJECT="$name" GATE_STATUS="$gate_status" node -e '
+              const fs = require("fs");
+              Promise.all([import("./scripts/dependency-gate.mjs"), import("./scripts/lockfile-diff.mjs")])
+                .then(([{ combineComment }, { MARKER }]) => {
+                  const t = process.env.T;
+                  const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "");
+                  const { summary } = combineComment(
+                    read(t + "/report.md"), read(t + "/gate.md"), Number(process.env.GATE_STATUS));
+                  const lines = summary.split("\n");
+                  while (lines.length && [MARKER, "### Lockfile review"].includes(lines[0])) lines.shift();
+                  fs.writeFileSync(t + "/section.md", ["### " + process.env.PROJECT, ...lines].join("\n"));
+                }).catch((e) => { console.error(e); process.exit(2); });
+            '
+            printf '%s\t%s\n' "$name" "$t/section.md" >> "$sections"
+            if [ "$gate_status" -gt "$status" ]; then status=$gate_status; fi
+            if [ "$status" -gt "$worst" ]; then worst=$status; fi
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = false ]; then
+            exit 0
+          fi
+          # One comment: the marker the comment job finds it by, once; then one verdict
+          # line per project; then a section per changed project. A comment that is too
+          # long loses its end, which can be the whole gui section. The verdict lines
+          # come first, so every project's verdict is always in it.
+          SECTIONS="$sections" node -e '
+            const fs = require("fs");
+            import("./scripts/lockfile-diff.mjs").then(({ MARKER, truncateForComment }) => {
+              const t = process.env.RUNNER_TEMP;
+              const rows = fs.readFileSync(process.env.SECTIONS, "utf8").split("\n").filter(Boolean)
+                .map((l) => l.split("\t"))
+                .map(([name, f]) => [name, f === "unchanged" ? "" : fs.readFileSync(f, "utf8").trim()]);
+              // A section verdict: its bold ✓/✗ lines before the first subsection.
+              const verdict = (text) => {
+                const lines = text.split("\n");
+                const end = lines.findIndex((l) => l.startsWith("####"));
+                return lines.slice(0, end < 0 ? lines.length : end)
+                  .filter((l) => l.startsWith("**✓") || l.startsWith("**✗")).join(" ");
+              };
+              const list = rows.map(([name, text]) => "- " + name + ": " + (text ? verdict(text) : "unchanged"));
+              const parts = rows.filter(([, text]) => text).map(([, text]) => text);
+              const body = [MARKER, "## Lockfile review", "", ...list, "", parts.join("\n\n"), ""].join("\n");
+              fs.writeFileSync(t + "/summary.md", body);
+              fs.writeFileSync(t + "/comment.md", truncateForComment(body));
+            }).catch((e) => { console.error(e); process.exit(2); });
+          '
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          # A delimiter per run, so no report content can end the value early.
+          delim="EOF_$(openssl rand -hex 16)"
+          { echo "report<<$delim"; cat "$RUNNER_TEMP/comment.md"; echo; echo "$delim"; } >> "$GITHUB_OUTPUT"
+          # The worst status of both passes; anything above 2 is a crash, reported as 2.
+          if [ "$worst" -gt 2 ]; then worst=2; fi
+          exit "$worst"
+
+  lockfile-review-comment:
+    name: lockfile-review-comment
+    needs: lockfile-review
+    # !cancelled(): a red check still gets the comment that says why. Branches of this
+    # repository only: the token of a pull request from a fork is read-only. There the
+    # report is in the job summary.
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write # to post or update the one comment
+    steps:
+      - name: Post or update the lockfile review comment
+        # No checkout: this job runs no repository code. The report arrives through
+        # env, never ${{ }} inside the script (template injection).
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT: ${{ needs.lockfile-review.outputs.report }}
+          RESULT: ${{ needs.lockfile-review.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker='<!-- lockfile-review -->'
+          # Without a report: the check stopped before the comparison, or no lock file
+          # differs from the base. The second needs a text only when an earlier push
+          # left a comment.
+          create=true
+          if [ -z "$REPORT" ] && [ "$RESULT" = success ]; then
+            create=false
+            REPORT=$(printf '%s\n## Lockfile review\n\nThis pull request does not change the npm packages of backend or gui.' "$marker")
+          elif [ -z "$REPORT" ]; then
+            REPORT=$(printf '%s\n## Lockfile review\n\n**✗ The lockfile review could not run** — the check fails. See the [job log](%s).' "$marker" "$RUN_URL")
+          fi
+          id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$id" -f body="$REPORT" > /dev/null
+          elif [ "$create" = true ]; then
+            gh api --method POST "repos/$REPO/issues/$PR/comments" -f body="$REPORT" > /dev/null
+          fi
