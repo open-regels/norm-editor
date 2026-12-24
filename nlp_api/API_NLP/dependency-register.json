@@ -1,5 +1,263 @@
 {
-  "$comment": "The assessed direct dependencies of nlp_api/API_NLP. A pull request that adds a direct dependency to nlp_api/API_NLP needs an entry here; scripts/dependency_gate.py checks it in the requirements-review job. Empty on 24 December 2026: the dependencies nlp_api/API_NLP had then were not assessed. SECURITY-PIPELINE.md shows what an entry looks like.",
-  "dependencies": [],
+  "$comment": "The assessed direct dependencies of nlp_api/API_NLP. A pull request that adds a direct dependency to nlp_api/API_NLP needs an entry here; scripts/dependency_gate.py checks it in the requirements-review job. SECURITY-PIPELINE.md shows what an entry looks like.",
+  "dependencies": [
+    {
+      "name": "flask",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.1.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "app.py is a Flask application with one route that returns the predictions of the model. It is the same library as in rdf_api."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "flask-cors",
+      "manifest": "runtime",
+      "licence": "MIT",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "6.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "app.py uses it to allow only the origins in ALLOWED_ORIGINS. A mistake in these headers of our own would open the service to other sites."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "transformers",
+      "manifest": "runtime",
+      "licence": "Apache-2.0",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "5.25.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "Minor versions have changed how a model is loaded or what it returns before. The version has an upper limit, and ci.yml compares a prediction after each deploy."
+        },
+        "footprint": {
+          "holds": false,
+          "why": "It is a pure wheel itself, but it needs torch, and together they make up most of the image. There is no smaller library that loads this model as it is."
+        },
+        "needed": {
+          "holds": true,
+          "why": "app.py and labeling.py load the BERT model and its tokenizer with it. The model was made with this library and cannot be used without it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "torch",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.13.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": false,
+          "why": "A combination of permissive licences (Apache-2.0, BSD, BSL-1.0 and MIT) for the code it contains. Each of them allows our use; the combination as such is not on the list."
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "PyTorch removes what it announced as outdated in a minor version as well. The version has an upper limit, and ci.yml compares a prediction after each deploy."
+        },
+        "footprint": {
+          "holds": false,
+          "why": "It is by far the largest package here and brings the CUDA packages of NVIDIA, which our servers without a graphics card do not use. A CPU version would be smaller."
+        },
+        "needed": {
+          "holds": true,
+          "why": "app.py runs the model on it: transformers does the calculation with it. Leaving it out would mean converting the model for another library."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "flask-swagger-ui",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "5.32.9"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One person maintains it, without an organisation. It only wraps the files of Swagger UI, and the service works without that page if it stops."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "app.py shows the description of the API at /swagger with it, so that others can try the service in the browser."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "gunicorn",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "27.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "The Dockerfile starts the service with it. The server that Flask brings itself is meant for development only."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "tokenizers",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "0.23.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "The version is 0.23, and in 0.x every minor can change how it works. That is the reason for the upper limit in pyproject.toml."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "Our code does not import it; transformers needs it. It is named only to set an upper limit, so that an update cannot change how a text is split unnoticed."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "pytest",
+      "manifest": "dev",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "9.2.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It runs the tests of labeling.py and of the path to the model, also in ci.yml on every pull request. It is not in the released image."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
   "cooldownOverrides": []
 }

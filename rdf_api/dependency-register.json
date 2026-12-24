@@ -1,5 +1,362 @@
 {
-  "$comment": "The assessed direct dependencies of rdf_api. A pull request that adds a direct dependency to rdf_api needs an entry here; scripts/dependency_gate.py checks it in the requirements-review job. Empty on 24 December 2026: the dependencies rdf_api had then were not assessed. SECURITY-PIPELINE.md shows what an entry looks like.",
-  "dependencies": [],
+  "$comment": "The assessed direct dependencies of rdf_api. A pull request that adds a direct dependency to rdf_api needs an entry here; scripts/dependency_gate.py checks it in the requirements-review job. SECURITY-PIPELINE.md shows what an entry looks like.",
+  "dependencies": [
+    {
+      "name": "flask",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.1.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "rdf_api/app.py is a Flask application: it offers the two conversions, from and to RDF, to the interface. It is small and does just that."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "flask-cors",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "6.0.5"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "rdf_api/app.py uses it to allow only the origins in ALLOWED_ORIGINS. A mistake in these headers of our own would open the service to other sites."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "gunicorn",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "27.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "The Dockerfile starts the service with it. The server that Flask brings itself is meant for development only."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "pyld",
+      "manifest": "runtime",
+      "licence": "BSD-3-Clause",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "3.1.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "Version 3.3 refused input that 3.1 accepted, which would have broken loading every saved task (#43). So read a minor of it like a major, and test it with real tasks."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "from_rdf.py and to_rdf.py bring the sources in the shape that the interface needs with it (JSON-LD framing and expansion). RDFLib cannot do framing."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "python-dateutil",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2.9.0.post0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": false,
+          "why": "from_rdf.py reads one date with isoparse of it. Python can do that itself with datetime.fromisoformat since version 3.11, so it can go."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 47,
+      "status": "assessed"
+    },
+    {
+      "name": "pytz",
+      "manifest": "runtime",
+      "repository": "stub42/pytz",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "2026.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One person maintains it, without an organisation. We use one constant of it that Python has itself, so nothing has to take its place."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": false,
+          "why": "to_rdf.py uses only pytz.utc of it, for the time in an identifier. Python has datetime.UTC for that, so it can go."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 47,
+      "status": "assessed"
+    },
+    {
+      "name": "rdflib",
+      "manifest": "runtime",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "7.6.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It is the heart of the service: app.py, from_rdf.py, to_rdf.py and vocab.py read, build and write the RDF graphs with it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "rfc3987",
+      "manifest": "runtime",
+      "licence": "GPL-3.0-or-later",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "1.3.8"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "No release since July 2018, and the repository on GitHub is archived: nobody solves a problem in it any more."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One person maintained it and stopped. A small check of our own takes its place, so nobody has to take over."
+        },
+        "licence": {
+          "holds": false,
+          "why": "GPL-3.0-or-later is not on the list of licences: whoever passes on a program with it has to offer all of it under the GPL. This project does not want that condition."
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": false,
+          "why": "vocab.py asks it one thing: whether a text is an IRI already. RDFLib or a short check of our own can do that, so it has to go."
+        }
+      },
+      "outcome": "replace",
+      "followUp": 48,
+      "status": "assessed"
+    },
+    {
+      "name": "pytest",
+      "manifest": "dev",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "9.0.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "It runs the tests of the conversions in rdf_api/tests, also in ci.yml on every pull request. It is not in the image."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "parameterized",
+      "manifest": "dev",
+      "licence": "BSD-2-Clause",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "0.9.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "No release since March 2023. It is small and finished, runs in the tests only, and still works with the Python and pytest that we use."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One person maintains it, without an organisation. When it stops working, parametrize of pytest can take its place."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "The version is still 0.9, so any new version can change how it works. The version is fixed, and an update shows in the tests."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "tests/to_rdf/test_wrap_up.py runs one test for many files with it. pytest can do that itself with parametrize when that test is written again."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "jsonschema",
+      "manifest": "dev",
+      "assessed": {
+        "date": "2026-12-24",
+        "version": "4.26.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "tests/test_round_trip.py checks with it that a converted task follows contracts/editor-task.schema.json. It is the usual library for JSON Schema in Python."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
   "cooldownOverrides": []
 }
