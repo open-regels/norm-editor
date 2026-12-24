@@ -145,8 +145,20 @@ nobody is exempt:
 - `test`, `build`, `audit` and `scan` must have succeeded, reported by GitHub Actions.
 
 On `acc`, `lockfile-review` and `requirements-review` are required as well. On `main` they
-are not yet (24 December 2026), so look at them before merging a promotion. To see the
-rules: `gh api repos/open-regels/norm-editor/rules/branches/acc`.
+are not yet (24 December 2026), so look at them before merging a promotion.
+
+`.github/rulesets/acc.json` and `main.json` are the record of what the rulesets should
+be. Nothing applies them by itself: change the file through a pull request, and then an
+admin applies it. The id of `acc` is 30440557, that of `main` 30440558.
+
+```bash
+gh api -X PUT repos/open-regels/norm-editor/rulesets/30440557 --input .github/rulesets/acc.json
+gh api repos/open-regels/norm-editor/rules/branches/acc      # what is active now
+```
+
+A check can be required only after it has reported on a pull request into that branch: one
+that never reports blocks every merge. For the same reason merges stop when semgrep.dev is
+unreachable or its token is revoked, until that is solved or an admin changes the rules.
 
 The repository allows merge commits only. Production depends on that: it takes the
 commit to roll out from the merge.
