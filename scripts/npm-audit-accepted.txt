@@ -1,0 +1,9 @@
+# npm advisories that scripts/audit-tree.mjs reports but does not fail on, one per line:
+# the id (GHSA-..., from the address of the advisory), a `#`, and the reason. Any other
+# line stops the audit. Another advisory in the same package still fails.
+#
+# Each needs a row in "Accepted advisories" of SECURITY-PIPELINE.md too, with the date
+# and when to look at it again. The audits of acc and of main both use this file as it is
+# on acc. Remove a line, and its row, when a run says that no audited package has it.
+#
+# There are none.

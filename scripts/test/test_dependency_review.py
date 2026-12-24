@@ -276,8 +276,8 @@ def test_renovate_quarter_lists_security_and_logged_pins(tmp_path):
     _, report = review(tmp_path, component(tmp_path), w)
     part = section(report, "### Renovate, 2026-Q4")
     assert "3 Renovate pull requests merged." in part
-    assert "- #62 fix(deps): urllib3 — merged 2026-12-01" in part
-    assert "- #61 Lock file maintenance — merged 2026-11-02" in part
+    assert "- #62 `fix(deps): urllib3` — merged 2026-12-01" in part
+    assert "- #61 `Lock file maintenance` — merged 2026-11-02" in part
     assert "  - rdf_api: `idna` `3.12` — uploaded 2026-10-30, 3 days old" in part
     assert "- #63: comments could not be read" in part
 
@@ -330,6 +330,16 @@ def test_renovate_quarter_needs_a_token(tmp_path):
         tmp_path, component(tmp_path), world(), env={"GITHUB_REPOSITORY": REPOSITORY}
     )
     assert "Not checked: no GITHUB_TOKEN." in report
+
+
+def test_renovate_can_be_left_out_or_be_all(tmp_path):
+    w = world()
+    _, report = review(tmp_path, component(tmp_path), w, extra=("--no-renovate",))
+    assert "Renovate" not in report and "All direct dependencies" in report
+    out = tmp_path / "renovate.md"
+    argv = ["--only-renovate", "--out", str(out)]
+    assert V.main(argv, env=ENV, now=NOW, fetch=w, sleep=lambda s: None) == 0
+    assert out.read_text(encoding="utf-8").startswith("### Renovate, 2026-Q4\n")
 
 
 def test_logged_pins_reads_only_the_exceptions_section():
