@@ -110,6 +110,9 @@ fi
 # them. For a cooldown, set the environment variable PIP_UPLOADED_PRIOR_TO=P14D;
 # pip applies it and pip-compile does not record it.
 
+# --no-config: pip-compile would also read options from .pip-tools.toml or
+# [tool.pip-tools] in <dir>. requirements-review refuses both.
+
 # linux/amd64 also on an arm64 machine: the files are compiled for what runs them.
 # --user: the files belong to the caller, not to root. MSYS_NO_PATHCONV stops
 # Git Bash from rewriting the container's paths.
@@ -128,7 +131,7 @@ MSYS_NO_PATHCONV=1 docker run --rm -i --platform linux/amd64 \
 
     compile() {
       echo "pip-compile $*"
-      /tmp/venv/bin/pip-compile --quiet --generate-hashes --allow-unsafe --strip-extras "$@"
+      /tmp/venv/bin/pip-compile --no-config --quiet --generate-hashes --allow-unsafe --strip-extras "$@"
     }
 
     if [ -f pyproject.toml ]; then

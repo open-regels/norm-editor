@@ -187,6 +187,13 @@ jobs:
       - name: Script tests
         run: node --test scripts/*.test.mjs
 
+      # Only pytest is needed. This file has it with hashes, like the contracts job.
+      - name: Install pytest
+        run: pip install --require-hashes -r contracts/requirements.txt
+
+      - name: Python script tests
+        run: python -m pytest scripts/test
+
   secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -314,9 +321,10 @@ jobs:
             -e PYTHONPATH=/pytest \
             "$IMAGE" python -m pytest -p no:cacheprovider test_app.py test_model_path.py
 
-  # Required check, like `test`, for the images. A push to acc skips it, and gives
-  # it another name there: the head of a promotion pull request is an acc commit,
-  # and a skipped `build` on that commit would count as passed before the pull
+  # Required check, like `test`, for the images. A push to acc skips it, and GitHub
+  # then lists it as the expression below, because it does not evaluate the name of a
+  # skipped job. That is what we need: the head of a promotion pull request is an acc
+  # commit, and a skipped `build` on that commit would count as passed before the pull
   # request's own images are built.
   build:
     name: ${{ github.event_name == 'pull_request' && 'build' || 'build (pull requests only)' }}

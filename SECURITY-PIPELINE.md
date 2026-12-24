@@ -26,7 +26,7 @@ owner's script reported that day.
 | Environment `acceptance`                               | accepts `acc` only                                                                 |
 | Environment `production`                               | accepts `main`, and `acc` for the scheduled certificate renewal                    |
 | Azure identities `norm-editor-acc`, `norm-editor-prod` | four narrow roles each and no role on the subscription, since 24 December 2026     |
-| Branch rulesets                                        | **not there yet**; see "Branch rulesets"                                           |
+| Branch rulesets                                        | active on `acc` and `main`, since 24 December 2026; see "Branch rulesets"          |
 
 To check the first ones:
 `gh api repos/open-regels/norm-editor --jq '{default_branch, security_and_analysis}'`.
@@ -45,7 +45,7 @@ To check the first ones:
 | Python in the workflows            | `PYTHON_VERSION` in `ci.yml` and `zizmor.yml`                                             | there   | Renovate, with the Python image                                                                                            |
 | npm packages                       | `backend/package-lock.json`, `gui/package-lock.json`: exact versions and integrity hashes | there   | Renovate                                                                                                                   |
 | Python packages, `rdf_api`         | `requirements.txt` and `requirements-dev.txt`: exact versions and hashes                  | there   | Renovate                                                                                                                   |
-| Python packages, `nlp_api/API_NLP` | the same                                                                                  | there   | **by hand** for now; Renovate for security updates only (see below)                                                        |
+| Python packages, `nlp_api/API_NLP` | the same                                                                                  | there   | **by hand**; Renovate for security updates only (see below)                                                                |
 | pm2                                | `npm i -g` in `backend/Dockerfile`; its own dependencies float                            | there   | Renovate (custom manager)                                                                                                  |
 | certbot Azure plugin               | commit in `docker/certbot/Dockerfile`; its own dependencies float                         | there   | Renovate (custom manager), follows the plugin's `main`                                                                     |
 | pip-tools                          | `scripts/pip-compile.sh` and `constraints` in `renovate.json`; its own dependencies float | there   | Renovate (custom manager), both files in one pull request                                                                  |
@@ -78,12 +78,14 @@ version of the updated one has moved too.
 compiles on the Python image of `rdf_api/Dockerfile`. The `audit` job does the same
 and fails on any difference, so a version edited by hand or a forgotten compile is
 refused. pip-compile keeps the hashes of a version it keeps, so a wrong hash is found
-by pip instead, when it installs. A new Python minor needs a recompile with
-`--upgrade`, pushed onto Renovate's pull request.
+by `requirements-review` instead, and by pip when it installs. A new Python minor needs
+a recompile with `--upgrade`, pushed onto Renovate's pull request. `TARGET_MINOR` and
+`TARGET_GLIBC` in `scripts/pypi_evidence.py` describe the image too and change with it; a
+test compares the first with the Dockerfiles.
 
 **How `nlp_api` moves.** `torch` needs exact versions of some twenty CUDA packages,
 so Renovate does not update the lines of its lock files one by one. They have to be
-compiled together, and for now that is done by hand (see "Cooldown"). Renovate still
+compiled together, and that is done by hand (see "Cooldown"). Renovate still
 proposes to raise the limits in `pyproject.toml`; that alone does not move the lock
 files. Security updates arrive per package, and one of `torch` or a CUDA package
 needs a compile on the same branch.
@@ -93,36 +95,50 @@ Dashboard. No check covers them, and `infra/main.json` is compiled by hand.
 
 ## Checks
 
-| Check   | Workflow      | Covers                                                                                                                                                                                                    |
-| ------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `test`  | `ci.yml`      | Unit and contract tests, linters, shellcheck, the tests of the scripts, and gitleaks over the full history                                                                                                |
-| `build` | `ci.yml`      | Builds and starts all five images; pull requests only                                                                                                                                                     |
-| `audit` | `zizmor.yml`  | zizmor on the workflows, `renovate.json`, npm lock files against `package.json`, npm registry signatures, a recompile of the requirements, their hashes, versions in two files, and the action pins above |
-| `scan`  | `semgrep.yml` | Semgrep Code and Supply Chain, with the policy set on semgrep.dev. On a pull request only new findings count                                                                                              |
+| Check                 | Workflow      | Covers                                                                                                                                                                                                    |
+| --------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test`                | `ci.yml`      | Unit and contract tests, linters, shellcheck, the tests of the scripts, and gitleaks over the full history                                                                                                |
+| `build`               | `ci.yml`      | Builds and starts all five images; pull requests only                                                                                                                                                     |
+| `audit`               | `zizmor.yml`  | zizmor on the workflows, `renovate.json`, npm lock files against `package.json`, npm registry signatures, a recompile of the requirements, their hashes, versions in two files, and the action pins above |
+| `lockfile-review`     | `zizmor.yml`  | What a pull request changes in the npm lock files of `backend` and `gui`; pull requests only. See "npm dependencies in a pull request"                                                                    |
+| `requirements-review` | `zizmor.yml`  | What a pull request changes in the Python requirements of `rdf_api`, `nlp_api/API_NLP` and `contracts`; pull requests only. See "Python dependencies in a pull request"                                   |
+| `scan`                | `semgrep.yml` | Semgrep Code and Supply Chain, with the policy set on semgrep.dev. On a pull request only new findings count                                                                                              |
 
 Required checks match by job name, so renaming a job means updating the rulesets.
-`audit` and `scan` run on every pull request, whatever its base branch or paths.
+`audit`, `scan`, `lockfile-review` and `requirements-review` run on every pull request,
+whatever its base branch or paths.
 
 Limits:
 
 - For `nlp_api/API_NLP`, `audit` checks that every package has a hash, not the hash
-  itself, because that would download several GB. The image build checks it.
+  itself, because that would download several GB. The image build checks it, and
+  `requirements-review` compares the hashes that a pull request changes with PyPI.
 - `npm ci` in `audit` runs no install scripts, and the check of the hashes accepts
   wheels only, because pip runs the code of a source distribution even in a dry run.
   Compiling has no such guard: `--only-binary` would end up in the files. It would run
   the code of a package that has no wheel, inside a container that sees only that
   directory. On 24 December 2026 every package had a wheel.
 - GitHub gives no secrets to a pull request from a fork, so `scan` fails there. Push
-  the branch to this repository instead.
+  the branch to this repository instead. `lockfile-review` and `requirements-review` do
+  work there, but their reports are in the job summary only, not in a comment.
+- `lockfile-review` needs the npm registry and GitHub, `requirements-review` PyPI and
+  GitHub. When one does not answer, the check fails; run it again.
 - When semgrep.dev is unreachable or the token is revoked, `scan` fails.
 
 ## Branch rulesets
 
-None yet (24 December 2026). `acc` and `main` can technically still be pushed to;
-that they change through pull requests only is an agreement. The rulesets come once
-every check has reported, because a required check that has never reported blocks
-every merge. They will require `test`, `build`, `audit`, `scan`, `lockfile-review`
-and `requirements-review`; the last two do not exist yet.
+Two are active since 24 December 2026: "acc supply-chain gate" on `acc` and "main
+promotion gate" on `main`. They have the same rules, and nobody is exempt:
+
+- the branch changes only through a pull request, merged with a merge commit. No
+  approval is required;
+- the branch cannot be deleted or force-pushed;
+- `test`, `build`, `audit` and `scan` must have succeeded, reported by GitHub Actions.
+
+`lockfile-review` and `requirements-review` are not required yet (24 December 2026). A
+required check that has never reported blocks every merge, so they first have to report
+on GitHub. Until they are required, look at them before merging. To see the rules:
+`gh api repos/open-regels/norm-editor/rules/branches/acc`.
 
 The repository allows merge commits only. Production depends on that: it takes the
 commit to roll out from the merge.
@@ -131,7 +147,9 @@ commit to roll out from the merge.
 
 Renovate offers a version when it has been public for 14 days
 (`minimumReleaseAge`). Majors also wait for approval in the Dependency Dashboard,
-and `X.0.0` is never offered for npm and PyPI packages.
+and `X.0.0` is never offered for npm and PyPI packages. In every pull request,
+`lockfile-review` checks the 14 days for npm and `requirements-review` for Python; "npm
+dependencies in a pull request" has the ways through, which are the same for both.
 
 Exceptions:
 
@@ -143,16 +161,178 @@ Exceptions:
 
 **Lock-file maintenance** moves the transitive npm packages every Monday, with the
 same 14 days. Its pull request opens even when the limit of five open Renovate pull
-requests is reached, as security updates do. For Python it is off: Renovate cannot
-pass the 14 days on to pip-compile, and nothing refuses a younger version yet. It can
-go on when `requirements-review` exists.
+requests is reached, as security updates do. For Python it is off, and stays off:
+Renovate cannot pass the 14 days on to pip-compile, which then takes the newest versions
+however young, and `requirements-review` refuses those. On 24 December 2026 that would
+have been two packages of `rdf_api`, nine of `nlp_api/API_NLP` and one of `contracts`.
 
-Until then, compile `nlp_api/API_NLP` and `contracts` by hand, at least every quarter:
-`PIP_UPLOADED_PRIOR_TO=P14D sh scripts/pip-compile.sh <dir> --upgrade`, or
-`-P <package>` for one package. The variable applies the 14 days. Never use
-`--uploaded-prior-to` instead: that ends up in the header of the file, and Renovate
-then stops maintaining it. Nothing yet refuses a younger version in a person's pull
-request.
+So compile `nlp_api/API_NLP` and `contracts` by hand, at least every quarter:
+
+1. For `contracts`, raise the four versions in `requirements.in` and `.gitlab-ci.yml`
+   together, to versions that are at least 14 days old.
+2. Run `PIP_UPLOADED_PRIOR_TO=P14D sh scripts/pip-compile.sh <dir> --upgrade`, or
+   `-P <package>` instead of `--upgrade` for one package. The variable applies the 14
+   days. Never use `--uploaded-prior-to` instead: that ends up in the header of the file,
+   and Renovate then stops maintaining it.
+3. Open a pull request. `requirements-review` lists what moved.
+
+## npm dependencies in a pull request
+
+`lockfile-review` compares `backend/package-lock.json` and `gui/package-lock.json` with
+the base branch and puts the result in one comment. It fails on:
+
+- a package whose address is not the npm registry's tarball of exactly that name and
+  version, or that has no integrity hash. Only a package inside the tarball of another
+  one, which lists it in `bundleDependencies`, may be without both;
+- another address, hash or `bundleDependencies` for a version that was already there, or
+  a hash or `bundleDependencies` of a new version that differs from what the registry
+  publishes;
+- a link to anything but a directory of the project that the lock file describes, or a
+  package with a lock file of its own;
+- a third npm lock file, or an `npm-shrinkwrap.json`, anywhere in the repository;
+- a `package.json`, lock file or register that is not a regular file in git, but a
+  symbolic link for example;
+- dependencies in `package.json` that differ from the copy of them in the lock file;
+- a direct dependency that `package.json` did not have yet, without a valid entry in the
+  register: `backend/dependency-register.json` or `gui/dependency-register.json`;
+- a version that this pull request adds or changes and that is younger than 14 days
+  (`minReleaseAgeDays` in `lockfile-review.json`);
+- a register, `package.json` or lock file it cannot read.
+
+An update of a dependency that was already there needs no entry, also when the register
+does not have it. New install scripts, new aliases (a package under another name),
+downgrades, changed licences and new packages with a licence that is not in
+`lockfile-review.json` are listed for the reviewer and do not fail the check.
+
+**Adding a dependency.** Assess it against the
+[dependency criteria](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/dependency-criteria.md)
+and add the entry in the same pull request:
+
+```json
+{
+  "name": "some-package",
+  "manifest": "(root)",
+  "field": "dependencies",
+  "assessed": { "date": "2026-12-24", "version": "1.2.3" },
+  "criteria": {
+    "maintained": { "holds": true },
+    "maintainers": { "holds": true },
+    "licence": { "holds": true },
+    "releasePolicy": { "holds": true },
+    "footprint": { "holds": true },
+    "needed": { "holds": true, "why": "What it is for, and why we do not write it ourselves." }
+  },
+  "outcome": "keep",
+  "status": "assessed"
+}
+```
+
+`needed`, and every criterion that does not hold, needs a `why` of at least 40
+characters. The check compares the entry with the npm registry, GitHub and the lock file,
+and refuses a criterion that they contradict: write `false` with the reason then. A
+deprecated or archived package needs `"outcome": "replace"` and a `followUp` with the
+number of an open issue. The major version must be the one in the lock file.
+
+When there is no time to assess first, open an issue for it and use
+`"status": "override"` with `"override": { "reason": "...", "issue": 123 }` instead of
+`assessed`, `criteria` and `outcome`.
+
+**A security update younger than 14 days.**
+
+1. In a security pull request that Renovate opened itself, there is nothing to do. The
+   check lets young versions through and lists them under "Cooldown exceptions". A new
+   direct dependency without an entry is a warning there; add the entry afterwards.
+2. In any other pull request, open an issue in this repository that says why the update
+   cannot wait. It must be an issue, not a pull request, and stay open until the merge.
+3. Add one line per young version to `cooldownOverrides` in the register of the same
+   component, on the branch of the pull request. The comment lists the versions.
+
+   ```json
+   { "package": "some-package", "version": "1.2.4", "reason": "Fixes <advisory>", "issue": 123 }
+   ```
+
+4. Once the versions are 14 days old, remove the lines and close the issue.
+
+The promotion pull request from `acc` to `main` is one of the "other" pull requests. If
+`acc` has a version younger than 14 days, wait with the promotion, or do steps 2 and 3 on
+`acc` first. A new direct dependency that passed with a warning in a security pull request
+by Renovate blocks the promotion until its register entry is on `acc`.
+
+If the version is not urgent, wait and run the check again: it counts the days at the
+moment it runs.
+
+## Python dependencies in a pull request
+
+`requirements-review` compares the requirements of `rdf_api`, `nlp_api/API_NLP` and
+`contracts` with the base branch and puts the result in one comment. A component is
+compared when its `pyproject.toml`, `requirements.in`, compiled files or register
+changed. The check fails on:
+
+- a line in a compiled file that pip-compile does not write for a package from PyPI: an
+  option such as `--index-url` or `--no-binary`, another file (`-r`, `-c`), a URL or path,
+  a version that is not exact, a package without a sha256 hash, or a package that is
+  there twice;
+- a compiled file or `requirements.in` that is not plain ASCII text, has a control
+  character or declares an encoding; a `pyproject.toml` that is not plain UTF-8 text;
+- a hash that PyPI does not have for exactly that name and version;
+- a package without the hash of a wheel that fits the image while PyPI has such a wheel.
+  pip would then build the package from source, which runs its code;
+- a version without any wheel that fits the image, for the same reason, unless the
+  register has an exception for it (see below);
+- a dependency in `pyproject.toml` or `requirements.in` that the compiled file does not
+  have, or that is not a name with version limits. pip-compile leaves out a dependency
+  whose environment marker is false on Linux, such as `sys_platform == "win32"`; remove
+  that dependency, because the image never installs it;
+- settings for pip-compile: `[tool.pip-tools]` in `pyproject.toml`. The options are in
+  `scripts/pip-compile.sh`. The same goes for a `pyproject.toml` that leaves the project
+  name or the dependencies to its build backend;
+- a direct dependency that was not there yet, without a valid entry in
+  `dependency-register.json` of that component;
+- a version that this pull request adds or changes and that is younger than 14 days. The
+  newest file that fits the image counts, because files can be added to a version later;
+- another file with the usual name of one for Python dependencies, such as `setup.cfg`
+  or a second `requirements.txt`, or for the settings of pip or pip-tools, such as
+  `.pip-tools.toml` or `pip.conf`, anywhere in the repository;
+- a reviewed file that is not a regular file in git, but a symbolic link for example;
+- a register or requirements file it cannot read, or one that is cut off.
+
+The rules about hashes, wheels and the 14 days apply to the packages that the pull
+request adds or changes, the others to the whole file. A package in a compiled file that
+nothing asks for is found by `audit`, which recompiles.
+
+An update of a dependency that was already there needs no entry. Downgrades, new packages
+without a licence on the list in `lockfile-review.json`, withdrawn (yanked) versions and
+environment markers are listed for the reviewer and do not fail the check.
+
+**Adding a dependency.** Add it to `pyproject.toml` or `requirements.in`, compile with
+`PIP_UPLOADED_PRIOR_TO=P14D sh scripts/pip-compile.sh <dir>`, and add an entry to the
+register. It has the form shown for npm above, with these differences:
+
+- `manifest` is the group: `runtime` for `[project.dependencies]`, the name of the extra
+  (`dev`) for an optional one, or `requirements.in`. `field` is not used;
+- `licence`, an SPDX expression, is needed when PyPI does not give one;
+- `repository`, as `owner/name` on GitHub, is needed when PyPI does not name one. When
+  there is none, use `null` with a `repositoryWhy` of at least 40 characters;
+- no two `why` texts in one entry may be the same;
+- a version withdrawn from PyPI, a project that is not active there and an archived
+  repository need `"outcome": "replace"` and a `followUp`.
+
+**A security update younger than 14 days** goes as described for npm, with
+`cooldownOverrides` in the register of the component. Nothing excuses a wrong hash.
+
+**A version without a wheel for the image.** Installing it runs the build code of the
+package, also in the image build. Look for another version or package first. If there is
+none, read that code, open an issue that says why it is acceptable, and add a line to
+`sourceOverrides` in the register of the component:
+
+```json
+{ "package": "some-package", "version": "1.2.4", "reason": "Only published as source; build code read", "issue": 123 }
+```
+
+The issue must stay open until the version is on `main`, because the promotion is checked
+too. Security pull requests by Renovate also need this line. The step "Every requirement
+is hashed" in `audit` accepts wheels only and stays red for `rdf_api` and `contracts`, so
+there such a version also needs a change of that step.
 
 ## Accepted advisories
 
@@ -174,9 +354,10 @@ An accepted risk does get a row.
   `nlp_api` tests do check them, because their files have them. It also pushes images
   tagged `latest` to the same registry. The GitHub workflows neither push nor roll
   out `latest`; `./deploy.sh` uses it unless given `IMAGE_TAG`.
-- **Empty registers.** The register of assessed dependencies that `lockfile-review`
-  and `requirements-review` will read starts empty: today's direct dependencies have
-  not been assessed.
+- **Empty registers.** The registers of assessed dependencies that `lockfile-review`
+  and `requirements-review` read are empty: the direct dependencies of `backend`, `gui`,
+  `rdf_api`, `nlp_api/API_NLP` and `contracts` on 24 December 2026 have not been
+  assessed.
 - **`[CLS]` as an entity.** `nlp_api/API_NLP/labeling.py` drops the model's special
   tokens `[CLS]` and `[SEP]` only when they have the label `O`. When the model gives
   `[CLS]` another label, the API returns it as an entity.

@@ -230,7 +230,7 @@
       "prHourlyLimit": 0
     },
     {
-      "description": "Off for Python until the check requirements-review exists: Renovate cannot pass the 14 days on to pip-compile, and nothing refuses a younger version yet. Until then, compile by hand (SECURITY-PIPELINE.md, Cooldown). Keep this rule after the one above.",
+      "description": "Off for Python: Renovate cannot pass the 14 days on to pip-compile, which then takes the newest versions however young, and the check requirements-review refuses those. The pull request would be red almost every week. Compile by hand instead (SECURITY-PIPELINE.md, Cooldown). Keep this rule after the one above.",
       "matchManagers": ["pip-compile"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "enabled": false

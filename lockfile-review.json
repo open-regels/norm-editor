@@ -1,0 +1,19 @@
+{
+  "$comment": "The policy of the checks lockfile-review (npm) and requirements-review (Python); scripts/lockfile-diff.mjs, scripts/dependency-gate.mjs, scripts/requirements_review.py and scripts/dependency_gate.py read it. SECURITY-PIPELINE.md explains the checks. minReleaseAgeDays: a package version that a lock file or requirements file adds or changes must have been public for this many days, the same 14 as in renovate.json. allowLicenses: the list of open-regels/lvg. A new package with another licence is a prompt in the comment on the pull request, not a failure. For a new direct dependency the register entry may then not claim that the licence criterion holds.",
+  "minReleaseAgeDays": 14,
+  "allowLicenses": [
+    "MIT",
+    "ISC",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BlueOak-1.0.0",
+    "0BSD",
+    "MIT-0",
+    "Unlicense",
+    "CC0-1.0",
+    "Python-2.0",
+    "CC-BY-4.0",
+    "EUPL-1.2"
+  ]
+}
