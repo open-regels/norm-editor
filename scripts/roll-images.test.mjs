@@ -46,9 +46,18 @@ elif [ "\${query:-}" = properties.latestReadyRevisionName ]; then
 elif [ -n "\${query:-}" ]; then
   echo "unexpected query: $query" >&2; exit 1
 else
-  name=$app; [ "$app" = web ] && name=nginx
-  echo '{"properties":{"template":{"containers":[{"name":"'$name'","image":"r.azurecr.io/interpretation-editor-'$name':old"}]}}}'
+  containers='{"name":"'$app'","image":"r.azurecr.io/interpretation-editor-'$app':old"}'
+  if [ "$app" = web ]; then
+    containers='{"name":"nginx","image":"r.azurecr.io/interpretation-editor-nginx:old"},{"name":"web","image":"r.azurecr.io/interpretation-editor-gui:old"}'
+  fi
+  echo '{"properties":{"template":{"containers":['"$containers"']}}}'
 fi
+`
+
+// Stands in for jq on Windows, which ends its lines with \r\n.
+const WINDOWS_JQ = `#!/usr/bin/env bash
+set -o pipefail
+PATH=\${PATH#*:} jq "$@" | sed 's/$/\\r/'
 `
 
 let count = 0
@@ -57,6 +66,7 @@ function roll(env, tag = TAG) {
   mkdirSync(state)
   writeFileSync(join(state, 'az'), FAKE_AZ, { mode: 0o755 })
   writeFileSync(join(state, 'sleep'), '#!/bin/sh\n', { mode: 0o755 })
+  if (env.WINDOWS) writeFileSync(join(state, 'jq'), WINDOWS_JQ, { mode: 0o755 })
   const result = spawnSync('bash', [SCRIPT, 'some-rg', tag], {
     encoding: 'utf8',
     env: {
@@ -100,6 +110,13 @@ describe(
       const result = roll({})
       assert.equal(result.status, 0, result.stderr)
       assert.deepEqual(result.patched, APPS)
+    })
+
+    test('the line endings of jq on Windows do not matter', () => {
+      const result = roll({ WINDOWS: '1' })
+      assert.equal(result.status, 0, result.stderr)
+      assert.deepEqual(result.patched, APPS)
+      assert.match(result.stdout, /web: nginx=interpretation-editor-nginx:a+, web=interpretation-editor-gui:a+\n/)
     })
 
     test('an app that names its old revision for a while is waited for', () => {
