@@ -430,16 +430,12 @@ any more; closed by hand, it comes back the next day.
 5. **Only `main` fails**: `acc` does not have the advisory any more, and the next promotion
    brings that to production.
 
-`main` is not audited before the first promotion from `acc`, and every run says so. It does
-not have the audit or the hashed requirements yet, and that promotion replaces its packages.
-From then on it is audited like `acc`.
-
 ## Accepted advisories
 
 None. On 24 December 2026, with version 13 of the TriplyDB client, the audit found no known
 advisory in the npm packages that are shipped, nor in any Python package. It did find some
 in npm development packages of `backend` and `gui`, high ones among them; the summary of each
-run lists them. This says nothing about `main`. What cannot be fixed gets a row here, and a
+run lists them. The release of that day brought the same packages to `main`. What cannot be fixed gets a row here, and a
 line in `scripts/npm-audit-accepted.txt` or `scripts/pip-audit-accepted.txt`.
 
 | Package | Advisory | Decision and date | Reason | Revisit when |
@@ -451,12 +447,9 @@ An accepted risk does get a row.
 
 ## Open items
 
-- **Audit of `main`.** After the first promotion from `acc`, remove the block in
-  `dependency-audit.yml` that leaves `main` out until then.
-- **GitLab becomes a mirror without a pipeline.** CI/CD is off in the GitLab project since
-  24 December 2026, and `acc` no longer has a `.gitlab-ci.yml`; `main` has one until the
-  first promotion from `acc`. The mirror is updated by hand as the last step of a release
-  (README.md, "Cutting a release"). Until the first one GitLab is behind GitHub.
+- **GitLab is a mirror without a pipeline.** CI/CD is off in the GitLab project since
+  24 December 2026. The mirror is updated by hand as the last step of a release (README.md,
+  "Cutting a release"), so between releases GitLab is behind GitHub.
 - **Old `latest` images.** The registry still has images tagged `latest`. The GitLab
   pipeline pushed them, last on 14 December 2026, and no workflow here pushes or rolls
   out that tag, so they only get older. Never deploy them: give `./deploy.sh` an
